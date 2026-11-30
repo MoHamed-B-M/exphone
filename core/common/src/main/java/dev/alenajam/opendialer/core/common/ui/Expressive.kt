@@ -1,0 +1,182 @@
+package dev.alenajam.opendialer.core.common.ui
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/**
+ * Shape, motion and spacing tokens shared by the Material 3 Expressive dialer surfaces.
+ *
+ * Keeping the tokens in one place means the call screen, home surface and dialpad stay in
+ * sync when the expressiveness is tuned.
+ */
+object ExpressiveShapes {
+    val pill = RoundedCornerShape(percent = 50)
+    val searchBar = RoundedCornerShape(28.dp)
+    val card = RoundedCornerShape(24.dp)
+    val listItem = RoundedCornerShape(20.dp)
+    val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    val key = RoundedCornerShape(28.dp)
+    val control = RoundedCornerShape(22.dp)
+    val avatar = RoundedCornerShape(percent = 50)
+}
+
+object ExpressiveMotion {
+    const val Short1 = 100
+    const val Short2 = 150
+    const val Medium1 = 250
+    const val Medium2 = 350
+
+    val standard = spring<Float>(
+        dampingRatio = 0.85f,
+        stiffness = 520f
+    )
+
+    val emphasized = spring<Float>(
+        dampingRatio = 0.72f,
+        stiffness = 360f
+    )
+
+    val emphasizedDp = spring<Dp>(
+        dampingRatio = 0.72f,
+        stiffness = 360f
+    )
+
+    val standardColor = spring<androidx.compose.ui.graphics.Color>(
+        dampingRatio = 0.85f,
+        stiffness = 520f
+    )
+
+    val emphasizedColor = spring<androidx.compose.ui.graphics.Color>(
+        dampingRatio = 0.72f,
+        stiffness = 360f
+    )
+}
+
+/**
+ * True when the platform asks for animations to be reduced. Provided once by [AppTheme] so
+ * every expressive motion surface can opt out consistently.
+ */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
+/** Scales a surface while it is pressed, without exceeding the reduced-motion contract. */
+@Composable
+fun Modifier.expressivePressScale(
+    interactionSource: InteractionSource,
+    pressedScale: Float = 0.95f
+): Modifier {
+    val reduceMotion = LocalReduceMotion.current
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && !reduceMotion) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "expressivePressScale"
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/**
+ * A slow breathing scale for the call avatar. Returns [min] when motion is reduced or the
+ * call is not in a state that should draw attention.
+ */
+@Composable
+fun rememberBreathingScale(
+    active: Boolean,
+    min: Float = 1f,
+    max: Float = 1.03f,
+    durationMillis: Int = 2400
+): Float {
+    val reduceMotion = LocalReduceMotion.current
+    val transition = rememberInfiniteTransition(label = "breathing")
+    val value by transition.animateFloat(
+        initialValue = min,
+        targetValue = max,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = durationMillis, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "breathingScale"
+    )
+    return if (reduceMotion || !active) 1f else value
+}
+
+/**
+ * A scalloped circle, close to the soft wavy avatar container used by Material 3 Expressive
+ * call surfaces. The outline is a chain of quadratic curves alternating between an inner and
+ * an outer radius.
+ */
+class ScallopedCircleShape(
+    private val lobes: Int = 18,
+    private val amplitude: Float = 0.035f
+) : Shape {
+    init {
+        require(lobes > 2) { "A scalloped shape needs at least three lobes" }
+    }
+
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
+        val radius = min(size.width, size.height) / 2f
+        if (radius <= 0f) return Outline.Generic(Path())
+
+        val centerX = size.width / 2f
+        val centerY = size.height / 2f
+        val innerRadius = radius * (1f - amplitude)
+        val outerRadius = radius * (1f + amplitude)
+        val lobeSweep = (2.0 * PI / lobes).toFloat()
+        val startAngle = (-PI / 2.0).toFloat()
+
+        val path = Path()
+        path.moveTo(
+            centerX + innerRadius * cos(startAngle),
+            centerY + innerRadius * sin(startAngle)
+        )
+        for (index in 0 until lobes) {
+            val anchorAngle = startAngle + index * lobeSweep
+            val controlAngle = anchorAngle + lobeSweep / 2f
+            val nextAngle = anchorAngle + lobeSweep
+            path.quadraticBezierTo(
+                centerX + outerRadius * cos(controlAngle),
+                centerY + outerRadius * sin(controlAngle),
+                centerX + innerRadius * cos(nextAngle),
+                centerY + innerRadius * sin(nextAngle)
+            )
+        }
+        path.close()
+        return Outline.Generic(path)
+    }
+}
