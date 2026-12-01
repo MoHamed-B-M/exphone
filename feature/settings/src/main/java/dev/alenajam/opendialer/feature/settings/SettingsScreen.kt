@@ -162,7 +162,7 @@ private fun UpdateChecksSection(enabled: Boolean, onEnabledChange: (Boolean) -> 
     )
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         onClick = { onEnabledChange(!enabled) },
@@ -196,10 +196,10 @@ private fun SettingsSection(title: String, items: List<SettingsListItem>) {
             description = item.description,
             onClick = item.onClick,
             shape = RoundedCornerShape(
-                topStart = if (index == 0) 20.dp else 2.dp,
-                topEnd = if (index == 0) 20.dp else 2.dp,
-                bottomStart = if (index == items.lastIndex) 20.dp else 2.dp,
-                bottomEnd = if (index == items.lastIndex) 20.dp else 2.dp
+                topStart = if (index == 0) 28.dp else 4.dp,
+                topEnd = if (index == 0) 28.dp else 4.dp,
+                bottomStart = if (index == items.lastIndex) 28.dp else 4.dp,
+                bottomEnd = if (index == items.lastIndex) 28.dp else 4.dp
             )
         )
     }
@@ -213,7 +213,7 @@ private fun SettingsCard(
     shape: RoundedCornerShape = RoundedCornerShape(20.dp)
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         onClick = onClick,
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
