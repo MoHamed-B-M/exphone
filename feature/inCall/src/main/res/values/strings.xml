@@ -44,4 +44,5 @@
     <string name="call_screen_label" comment="Small label at the top of the call screen.">Phone</string>
     <string name="slide_to_answer_hint" comment="Accessibility hint for the incoming-call slider that answers the call.">Slide right to answer, left to decline</string>
     <string name="slide_to_answer_action" comment="Accessibility action that answers the call from the slider.">Answer call</string>
+    <string name="slide_answer_description" comment="Accessibility description of the incoming-call thumb combining the action and its hint.">%1$s. %2$s</string>
 </resources>

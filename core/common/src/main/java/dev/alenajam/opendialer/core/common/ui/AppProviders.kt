@@ -15,6 +15,7 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 fun AppProviders(
     icons: AppIcons = DefaultAppIcons,
     themeExtension: AppThemeExtension = AppThemeExtension(),
+    dynamicColor: Boolean = false,
     inCallScreen: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -25,7 +26,7 @@ fun AppProviders(
         LocalAppThemeExtension provides themeExtension,
         LocalInCallScreen provides inCallScreen
     ) {
-        AppTheme(darkTheme = darkTheme) {
+        AppTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
             content()
         }
     }

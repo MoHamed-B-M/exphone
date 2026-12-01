@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.AccessTimeFilled
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
@@ -127,6 +128,7 @@ data class AppIcons(
     val block: IconSource,
     val blockCall: IconSource = block,
     val phone: IconSource,
+    val phoneFilled: IconSource = IconSource.Vector(Icons.Filled.Call),
     val message: IconSource,
     val personAdd: IconSource,
     val personAddInContactsList: IconSource = personAdd,
@@ -177,6 +179,7 @@ val DefaultAppIcons = AppIcons(
     voicemailSelected = IconSource.Vector(Icons.Filled.Voicemail),
     block = IconSource.Vector(Icons.Outlined.Block),
     phone = IconSource.Vector(Icons.Outlined.Phone),
+    phoneFilled = IconSource.Vector(Icons.Filled.Call),
     message = IconSource.Vector(Icons.AutoMirrored.Outlined.Message),
     personAdd = IconSource.Vector(Icons.Outlined.PersonAddAlt),
     history = IconSource.Vector(Icons.Outlined.History),

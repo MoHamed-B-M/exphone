@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,12 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
+import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
+import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +41,11 @@ internal fun InCallScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val durationMillis by viewModel.activeCallDuration.collectAsStateWithLifecycle(0L)
     val context = LocalContext.current
+    val contactAccent = Color(
+        contactAvatarColors(
+            contactAvatarColorKey(uiState.callerName, uiState.callerNumber)
+        ).background
+    )
 
     val canMerge = uiState.canMerge
     val telecomCanHold = uiState.canHold
@@ -63,26 +74,46 @@ internal fun InCallScreen(
         if (!canManageConference) showManageSheet = false
     }
 
-    if (showManageSheet && canManageConference) {
-        ModalBottomSheet(
-            onDismissRequest = { showManageSheet = false },
-            sheetState = sheetState
-        ) {
-            ManageConferenceSheet(
-                participants = uiState.conferenceParticipants,
-                showSplit = showSplitInManage,
-                onSplit = { call -> viewModel.split(call) },
-                onHangup = { call -> viewModel.hangup(call) }
-            )
+    AppProviders(dynamicColor = true) {
+        if (showManageSheet && canManageConference) {
+            ModalBottomSheet(
+                onDismissRequest = { showManageSheet = false },
+                sheetState = sheetState
+            ) {
+                ManageConferenceSheet(
+                    participants = uiState.conferenceParticipants,
+                    showSplit = showSplitInManage,
+                    onSplit = { call -> viewModel.split(call) },
+                    onHangup = { call -> viewModel.hangup(call) }
+                )
+            }
         }
-    }
 
-    AppProviders {
+        val colors = MaterialTheme.colorScheme
+        val backgroundAccent = remember(colors.primary, contactAccent) {
+            if (contactAccent == Color.Unspecified) {
+                colors.primary
+            } else {
+                lerp(colors.primary, contactAccent, 0.18f)
+            }
+        }
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = colors.background
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                backgroundAccent.copy(alpha = 0.10f),
+                                Color.Transparent,
+                                colors.tertiary.copy(alpha = 0.08f),
+                            )
+                        )
+                    )
+            ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     InCallDetails(
                         callerName = uiState.callerName,
@@ -113,6 +144,7 @@ internal fun InCallScreen(
                         onHangup = viewModel::hangup,
                         onAnswer = viewModel::answer,
                         onMessage = { viewModel.hangup(it) },
+                        contactAccent = contactAccent,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 } else {
