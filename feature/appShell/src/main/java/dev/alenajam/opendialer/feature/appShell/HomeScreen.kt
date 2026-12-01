@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -27,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMenuOption
 import dev.alenajam.opendialer.core.common.ui.ExpressiveNavItem
 import dev.alenajam.opendialer.core.common.ui.ExpressiveNavigationBar
+import dev.alenajam.opendialer.core.common.ui.ExpressivePopupMenu
 import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
@@ -130,6 +130,11 @@ internal fun HomeScreen(
         it.tab == currentTab || (currentTab == HomeTab.CONTACTS && it.tab == HomeTab.HOME)
     }
 
+    fun selectTab(tab: HomeTab) {
+        if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
+        currentTab = tab
+    }
+
     Scaffold(
         topBar = {
             if (currentTab == HomeTab.HOME || currentTab == HomeTab.CONTACTS) {
@@ -146,6 +151,9 @@ internal fun HomeScreen(
                     onOpenAbout = onOpenAbout,
                     onOpenVoicemail = onOpenVoicemail,
                     showVoicemailInOverflow = configuration.showVoicemailInOverflow,
+                    currentTab = currentTab,
+                    onSelectTab = ::selectTab,
+                    onOpenContacts = { selectTab(HomeTab.CONTACTS) },
                 )
             }
         },
@@ -224,10 +232,52 @@ private fun HomeSearchBar(
     onOpenAbout: () -> Unit,
     onOpenVoicemail: () -> Unit,
     showVoicemailInOverflow: Boolean,
+    currentTab: HomeTab,
+    onSelectTab: (HomeTab) -> Unit,
+    onOpenContacts: () -> Unit,
 ) {
     val icons = LocalAppIcons.current
     val isSearchActive = query.isNotEmpty()
     var menuExpanded by remember { mutableStateOf(false) }
+    val viewOptions = buildList {
+        add(
+            ExpressiveMenuOption(
+                label = stringResource(R.string.recents),
+                icon = icons.recents,
+                selected = currentTab == HomeTab.HOME,
+                onClick = { onSelectTab(HomeTab.HOME) },
+            )
+        )
+        add(
+            ExpressiveMenuOption(
+                label = stringResource(R.string.contacts),
+                icon = icons.contacts,
+                selected = currentTab == HomeTab.CONTACTS,
+                onClick = { onSelectTab(HomeTab.CONTACTS) },
+            )
+        )
+        if (showVoicemailInOverflow) {
+            add(
+                ExpressiveMenuOption(
+                    label = stringResource(R.string.voicemail),
+                    icon = icons.voicemail,
+                    onClick = onOpenVoicemail,
+                )
+            )
+        }
+    }
+    val actionOptions = listOf(
+        ExpressiveMenuOption(
+            label = stringResource(R.string.screen_settings_title),
+            icon = icons.settings,
+            onClick = onOpenSettings,
+        ),
+        ExpressiveMenuOption(
+            label = stringResource(R.string.screen_about_title),
+            icon = icons.info,
+            onClick = onOpenAbout,
+        ),
+    )
 
     Box(
         modifier = Modifier
@@ -264,7 +314,7 @@ private fun HomeSearchBar(
                     }
                 } else {
                     Surface(
-                        onClick = onOpenSettings,
+                        onClick = onOpenContacts,
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
@@ -274,7 +324,7 @@ private fun HomeSearchBar(
                         Box(contentAlignment = Alignment.Center) {
                             AppIcon(
                                 icon = icons.person,
-                                contentDescription = stringResource(R.string.screen_settings_title),
+                                contentDescription = stringResource(R.string.contacts),
                                 modifier = Modifier.size(22.dp),
                             )
                         }
@@ -283,32 +333,19 @@ private fun HomeSearchBar(
             },
         )
 
-        DropdownMenu(
-            expanded = menuExpanded,
-            onDismissRequest = { menuExpanded = false },
+        // A small zero-touch anchor keeps the popup aligned with the hamburger instead of
+        // letting it drift to the screen edge or cover the search field.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 4.dp, top = 4.dp)
+                .size(48.dp)
         ) {
-            if (showVoicemailInOverflow) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.voicemail)) },
-                    onClick = {
-                        onOpenVoicemail()
-                        menuExpanded = false
-                    },
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.screen_settings_title)) },
-                onClick = {
-                    menuExpanded = false
-                    onOpenSettings()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.screen_about_title)) },
-                onClick = {
-                    menuExpanded = false
-                    onOpenAbout()
-                },
+            ExpressivePopupMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+                selectedOptions = viewOptions,
+                actionOptions = actionOptions,
             )
         }
     }

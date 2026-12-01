@@ -50,11 +50,13 @@ import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PhonePaused
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapCalls
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Voicemail
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
@@ -171,7 +173,9 @@ data class AppIcons(
     val info: IconSource = IconSource.Vector(Icons.Filled.Info),
     val help: IconSource = IconSource.Vector(Icons.Outlined.HelpOutline),
     val menu: IconSource = IconSource.Vector(Icons.Outlined.Menu),
-    val mic: IconSource = IconSource.Vector(Icons.Outlined.Mic)
+    val mic: IconSource = IconSource.Vector(Icons.Outlined.Mic),
+    val check: IconSource = IconSource.Vector(Icons.Rounded.Check),
+    val settings: IconSource = IconSource.Vector(Icons.Outlined.Settings)
 )
 
 val DefaultAppIcons = AppIcons(
