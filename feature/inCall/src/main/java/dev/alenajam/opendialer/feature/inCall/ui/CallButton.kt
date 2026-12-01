@@ -1,35 +1,24 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
-import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.IconSource
-import dev.alenajam.opendialer.core.common.ui.expressiveButtonShape
-import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.feature.inCall.R
 
 @Composable
@@ -40,28 +29,9 @@ internal fun CallButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val active = isActive == true && enabled
-    val containerColor by animateColorAsState(
-        targetValue = if (active) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        animationSpec = ExpressiveMotion.standardColor,
-        label = "Call control container"
-    )
-    val contentColor by animateColorAsState(
-        targetValue = when {
-            !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            active -> MaterialTheme.colorScheme.onPrimaryContainer
-            else -> MaterialTheme.colorScheme.onSurface
-        },
-        animationSpec = ExpressiveMotion.standardColor,
-        label = "Call control content"
-    )
+    val checked = isActive == true
     val stateDescription = stringResource(
-        if (active) R.string.control_state_on else R.string.control_state_off
+        if (checked) R.string.control_state_on else R.string.control_state_off
     )
 
     Column(
@@ -69,33 +39,19 @@ internal fun CallButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        Surface(
-            onClick = onClick,
+        FilledIconToggleButton(
+            checked = checked,
+            onCheckedChange = { onClick() },
             enabled = enabled,
-            interactionSource = interactionSource,
             modifier = Modifier
                 .size(64.dp)
-                .expressivePressScale(interactionSource = interactionSource, pressedScale = 0.92f)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = label
-                    this.stateDescription = stateDescription
-                    role = Role.Button
-                },
-            shape = expressiveButtonShape(
-                interactionSource = interactionSource,
-                defaultRadius = 32.dp,
-                pressedRadius = 20.dp,
-            ),
-            color = containerColor
+                .semantics { this.stateDescription = stateDescription },
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                AppIcon(
-                    icon = icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
+            AppIcon(
+                icon = icon,
+                contentDescription = label,
+                modifier = Modifier.size(26.dp),
+            )
         }
 
         Text(
