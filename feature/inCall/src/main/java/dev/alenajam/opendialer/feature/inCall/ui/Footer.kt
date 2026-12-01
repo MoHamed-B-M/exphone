@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,24 +24,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.Dialpad
@@ -76,6 +74,8 @@ fun InCallControls(
     onManageConference: () -> Unit = {},
     onDigitPress: (digit: Char) -> Unit,
     onDigitRelease: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit = {},
+    maxHeight: Dp = Dp.Unspecified,
     modifier: Modifier = Modifier
 ) {
     val icons = LocalAppIcons.current
@@ -85,6 +85,12 @@ fun InCallControls(
 
     DisposableEffect(onDigitRelease) {
         onDispose(onDigitRelease)
+    }
+
+    // Let the caller compact the header while a panel is open so the caller name
+    // never gets clipped behind the expanded sheet.
+    LaunchedEffect(openSection.value) {
+        onExpandedChange(openSection.value != null)
     }
     val hasExternalAudioRoute = audioRoutes.any {
         it.type == android.telecom.CallAudioState.ROUTE_BLUETOOTH ||
@@ -110,6 +116,9 @@ fun InCallControls(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .then(
+                    if (maxHeight != Dp.Unspecified) Modifier.heightIn(max = maxHeight) else Modifier
+                )
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
         ) {
@@ -207,25 +216,35 @@ fun InCallControls(
                         }
                     }
 
-                    TextField(
+                    Row(
                         modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .fillMaxWidth(),
-                        value = TextFieldValue(text = dialpadInput.value),
-                        onValueChange = { dialpadInput.value = it.text },
-                        textStyle = LocalTextStyle.current.copy(
-                            textAlign = TextAlign.Center,
-                            fontSize = MaterialTheme.typography.headlineMedium.fontSize
-                        ),
-                        colors = TextFieldDefaults.colors(
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                            errorIndicatorColor = Color.Transparent
-                        )
-                    )
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = dialpadInput.value,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        ExpressiveIconButton(
+                            onClick = { dialpadInput.value = dialpadInput.value.dropLast(1) },
+                            enabled = dialpadInput.value.isNotEmpty()
+                        ) {
+                            AppIcon(
+                                icon = icons.backspace,
+                                contentDescription = stringResource(R.string.action_delete_digit)
+                            )
+                        }
+                    }
 
                     Dialpad(
                         onDigitClick = ::handleDialpadDigit,

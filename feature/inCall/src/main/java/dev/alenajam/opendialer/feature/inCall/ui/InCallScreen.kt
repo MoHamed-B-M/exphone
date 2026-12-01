@@ -3,6 +3,7 @@ package dev.alenajam.opendialer.feature.inCall.ui
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,7 +67,13 @@ internal fun InCallScreen(
     val showSplitInManage = canManageConference && !hasSecondaryCall
 
     var showManageSheet by remember { mutableStateOf(false) }
+    var isControlsExpanded by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val compactHeader = !uiState.isIncoming && (
+        isControlsExpanded ||
+            uiState.status == CallStatus.DISCONNECTING ||
+            uiState.status == CallStatus.DISCONNECTED
+        )
 
     // Dismiss the sheet when there is no longer a conference to manage, so a
     // stale `showManageSheet = true` can't re-open it when a new conference forms.
@@ -101,7 +108,7 @@ internal fun InCallScreen(
             modifier = Modifier.fillMaxSize(),
             color = colors.background
         ) {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
@@ -123,10 +130,12 @@ internal fun InCallScreen(
                         durationMillis = durationMillis,
                         callerImageUri = uiState.callerImageUri,
                         isConference = canManageConference,
+                        showCallerImage = !compactHeader,
+                        useCompactCallerText = compactHeader,
                         modifier = Modifier
                             .fillMaxWidth()
                             .statusBarsPadding()
-                            .padding(top = 32.dp)
+                            .padding(top = if (compactHeader) 16.dp else 32.dp)
                     )
                 }
 
@@ -175,6 +184,8 @@ internal fun InCallScreen(
                         onManageConference = { showManageSheet = true },
                         onDigitPress = viewModel::startDtmf,
                         onDigitRelease = viewModel::stopDtmf,
+                        onExpandedChange = { isControlsExpanded = it },
+                        maxHeight = maxHeight * 0.68f,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }

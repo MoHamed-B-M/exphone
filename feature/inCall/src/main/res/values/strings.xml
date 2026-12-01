@@ -21,6 +21,7 @@
     <string name="action_end_call" comment="In-call button that ends the current call.">End call</string>
     <string name="action_message" comment="Incoming-call button that declines the call with a text response.">Message</string>
     <string name="action_close" comment="Button that closes the finished-call screen.">Close</string>
+    <string name="action_delete_digit" comment="In-call dialpad button that deletes the last entered digit.">Delete last digit</string>
     <string name="action_split" comment="Conference-call action that separates a participant into a private call.">Split</string>
     <string name="control_state_on" comment="Accessibility state indicating that an in-call control is enabled.">On</string>
     <string name="control_state_off" comment="Accessibility state indicating that an in-call control is disabled.">Off</string>
