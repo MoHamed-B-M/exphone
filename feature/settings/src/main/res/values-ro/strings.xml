@@ -10,6 +10,7 @@
     <string name="light" comment="Theme option that always uses the light color scheme.">Luminos</string>
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Întunecat</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Folosește setarea sistemului</string>
+    <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">Sistem</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Temă</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Opțiuni de afișare</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Alege aspectul %1$s</string>

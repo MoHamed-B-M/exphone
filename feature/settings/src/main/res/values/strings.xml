@@ -13,6 +13,7 @@
     <string name="light" comment="Theme option that always uses the light color scheme.">Light</string>
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Dark</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Use system setting</string>
+    <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">System</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Theme</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Display options</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Choose how %1$s appears</string>

@@ -10,6 +10,7 @@
     <string name="light" comment="Theme option that always uses the light color scheme.">浅色</string>
     <string name="dark" comment="Theme option that always uses the dark color scheme.">深色</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">跟随系统设置</string>
+    <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">系统</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">主题</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">显示选项</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">选择 %1$s 的显示方式</string>

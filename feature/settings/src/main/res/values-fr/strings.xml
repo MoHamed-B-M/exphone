@@ -10,6 +10,7 @@
     <string name="light" comment="Theme option that always uses the light color scheme.">Clair</string>
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Sombre</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Utiliser le paramètre système</string>
+    <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">Système</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Thème</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Options d’affichage</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Choisissez l’apparence d’%1$s</string>

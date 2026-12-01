@@ -10,6 +10,7 @@
     <string name="light" comment="Theme option that always uses the light color scheme.">Hell</string>
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Dunkel</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Systemeinstellung verwenden</string>
+    <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">System</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Design</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Anzeigeoptionen</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Wähle das Erscheinungsbild von %1$s</string>
