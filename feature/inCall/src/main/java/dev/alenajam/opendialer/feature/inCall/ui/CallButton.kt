@@ -56,8 +56,8 @@ internal fun CallButton(
             interactionSource = interactionSource,
             shape = expressiveButtonShape(
                 interactionSource = interactionSource,
-                defaultRadius = if (checked) 18.dp else 24.dp,
-                pressedRadius = 12.dp,
+                defaultRadius = 32.dp,
+                pressedRadius = 20.dp,
             ),
             colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
                 containerColor = colors.surfaceContainerHigh,
