@@ -18,4 +18,30 @@
     <string name="favorites_permission_prompt" comment="Message shown when contacts permission is required to manage favorites.">To manage favorites, turn on the contacts permissions</string>
     <string name="your_info" comment="Label for the device owner's contact profile.">Your info</string>
     <string name="share_contact" comment="Accessibility label for sharing a contact.">Share contact</string>
+
+    <string name="contact_details_name" comment="Sample contact name shown in the Contact Details preview.">Ne Ne</string>
+    <string name="contact_details_unknown_contact" comment="Fallback name when a contact has no display name.">Unknown contact</string>
+    <string name="contact_details_emergency_contact" comment="Badge shown for contacts marked as emergency contacts.">Emergency contact</string>
+    <string name="contact_details_edit" comment="Accessibility label for editing the current contact.">Edit contact</string>
+    <string name="contact_details_add_favorite" comment="Accessibility label for adding the current contact to favorites.">Add to favorites</string>
+    <string name="contact_details_remove_favorite" comment="Accessibility label for removing the current contact from favorites.">Remove from favorites</string>
+    <string name="contact_details_more_options" comment="Accessibility label for the Contact Details overflow menu.">More options</string>
+    <string name="contact_details_share" comment="Overflow action that shares the current contact.">Share</string>
+    <string name="contact_details_copy_number" comment="Overflow action that copies the current contact's phone number.">Copy number</string>
+    <string name="contact_details_copy_weather" comment="Overflow action that copies the local weather summary.">Copy weather details</string>
+    <string name="contact_details_weather_options" comment="Accessibility label for the weather card menu.">Weather options</string>
+    <string name="contact_details_call" comment="Quick action label that starts a phone call.">Call</string>
+    <string name="contact_details_text" comment="Quick action label that starts a text message.">Text</string>
+    <string name="contact_details_video" comment="Quick action label that starts a video call.">Video</string>
+    <string name="contact_details_email" comment="Quick action label that starts an email.">Email</string>
+    <string name="contact_details_directions" comment="Quick action label that opens directions.">Directions</string>
+    <string name="contact_details_city" comment="City whose local time and weather are shown in the sample weather card.">Уфа</string>
+    <string name="contact_details_sample_time" comment="Sample local time shown in the weather card.">11:05 PM</string>
+    <string name="contact_details_local_time" comment="Weather card header. %1$s is a city and %2$s is the local time.">%1$s · %2$s</string>
+    <string name="contact_details_temperature" comment="Temperature value shown in the weather card. %1$d is degrees Celsius.">%1$d°</string>
+    <string name="contact_details_weather_description" comment="Weather summary. %1$s is a formatted temperature.">It’s currently %1$s and partly cloudy.</string>
+    <string name="contact_details_info" comment="Heading for the contact information card.">Contact info</string>
+    <string name="contact_details_phone" comment="Label for a contact phone number.">Phone</string>
+    <string name="contact_details_sample_phone" comment="Sample phone number shown in the Contact Details preview.">+7 987 654-32-10</string>
+    <string name="contact_details_sample_email" comment="Sample email address shown in the Contact Details preview.">ne@example.com</string>
 </resources>

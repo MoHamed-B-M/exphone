@@ -85,6 +85,7 @@ fun ContactsSearchScreen(
     onOpenHistory: (callIds: List<Int>) -> Unit = {},
     onDialpadCallStarted: () -> Unit = {},
     embedded: Boolean = false,
+    onOpenContact: ((Int) -> Unit)? = null,
 ) {
     val icons = LocalAppIcons.current
     val result = viewModel.result.collectAsStateWithLifecycle()
@@ -95,6 +96,13 @@ fun ContactsSearchScreen(
     var pendingCallNumber by remember { mutableStateOf<String?>(null) }
     var callAccounts by remember { mutableStateOf<List<CallAccount>?>(null) }
     val context = LocalContext.current
+    val openContact = { contactId: Int ->
+        if (onOpenContact != null) {
+            onOpenContact(contactId)
+        } else {
+            viewModel.openContact(context.getActivity() as Activity, contactId)
+        }
+    }
     val requestCallPermissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             if (PermissionUtils.makeCallPermissions.all { result[it] == true }) {
@@ -195,7 +203,7 @@ fun ContactsSearchScreen(
                     onCall = { makeCall(it.number) },
                     onMessage = { viewModel.sendMessage(context.getActivity() as Activity, it.number) },
                     onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
-                    onOpenContact = { viewModel.openContact(context.getActivity() as Activity, it.contactId) },
+                    onOpenContact = { contact -> openContact(contact.contactId) },
                     onHistory = {
                         viewModel.getHistoryIds(it.number)
                             .takeIf { ids -> ids.isNotEmpty() }
@@ -235,6 +243,7 @@ fun ContactsTextSearchResults(
     query: String,
     viewModel: SearchContactsViewModel = hiltViewModel(),
     onOpenHistory: (callIds: List<Int>) -> Unit = {},
+    onOpenContact: ((Int) -> Unit)? = null,
 ) {
     val icons = LocalAppIcons.current
     val result = viewModel.result.collectAsStateWithLifecycle()
@@ -243,6 +252,13 @@ fun ContactsTextSearchResults(
     var pendingCallNumber by remember { mutableStateOf<String?>(null) }
     var callAccounts by remember { mutableStateOf<List<CallAccount>?>(null) }
     val context = LocalContext.current
+    val openContact = { contactId: Int ->
+        if (onOpenContact != null) {
+            onOpenContact(contactId)
+        } else {
+            viewModel.openContact(context.getActivity() as Activity, contactId)
+        }
+    }
     val requestCallPermissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
             if (PermissionUtils.makeCallPermissions.all { permissions[it] == true }) {
@@ -307,7 +323,7 @@ fun ContactsTextSearchResults(
         onCall = { makeCall(it.number) },
         onMessage = { viewModel.sendMessage(context.getActivity() as Activity, it.number) },
         onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
-        onOpenContact = { viewModel.openContact(context.getActivity() as Activity, it.contactId) },
+        onOpenContact = { contact -> openContact(contact.contactId) },
         onHistory = {
             viewModel.getHistoryIds(it.number)
                 .takeIf { ids -> ids.isNotEmpty() }

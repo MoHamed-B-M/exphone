@@ -15,17 +15,21 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.AccessTimeFilled
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.AddIcCall
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CallEnd
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Dialpad
+import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.Menu
@@ -40,7 +44,9 @@ import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PhonePaused
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapCalls
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -145,6 +151,12 @@ data class AppIcons(
     val arrowUp: IconSource,
     val arrowDown: IconSource,
     val favorite: IconSource,
+    val favoriteBorder: IconSource = IconSource.Vector(Icons.Outlined.StarBorder),
+    val emergency: IconSource = IconSource.Vector(Icons.Filled.MedicalServices),
+    val video: IconSource = IconSource.Vector(Icons.Outlined.Videocam),
+    val email: IconSource = IconSource.Vector(Icons.Outlined.Email),
+    val directions: IconSource = IconSource.Vector(Icons.Outlined.Directions),
+    val weather: IconSource = IconSource.Vector(Icons.Outlined.Cloud),
     val menu: IconSource = IconSource.Vector(Icons.Outlined.Menu),
     val mic: IconSource = IconSource.Vector(Icons.Outlined.Mic)
 )

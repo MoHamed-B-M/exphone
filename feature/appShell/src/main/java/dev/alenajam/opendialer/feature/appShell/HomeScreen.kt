@@ -77,6 +77,7 @@ internal fun HomeScreen(
     onAddFavorite: () -> Unit = {},
     onOpenSettingsSubpage: (String, String?) -> Unit = { _, _ -> },
     onOpenVoicemail: () -> Unit = {},
+    onOpenContact: (Int) -> Unit = {},
     configuration: HomeScreenConfiguration = HomeScreenConfiguration(),
 ) {
     var currentTab by rememberSaveable { mutableStateOf(HomeTab.HOME) }
@@ -180,7 +181,11 @@ internal fun HomeScreen(
     ) { innerPadding ->
         Surface(modifier = Modifier.padding(innerPadding)) {
             if (showSearchResults) {
-                ContactsTextSearchResults(query = searchQuery, onOpenHistory = onOpenHistory)
+                ContactsTextSearchResults(
+                    query = searchQuery,
+                    onOpenHistory = onOpenHistory,
+                    onOpenContact = onOpenContact,
+                )
             } else {
                 when (currentTab) {
                     HomeTab.HOME -> CallsScreen(
@@ -192,11 +197,13 @@ internal fun HomeScreen(
                     HomeTab.KEYPAD -> ContactsSearchScreen(
                         onOpenHistory = onOpenHistory,
                         embedded = true,
+                        onOpenContact = onOpenContact,
                     )
                     HomeTab.CONTACTS -> ContactsScreen(
                         onOpenHistory = onOpenHistory,
                         contactRowTrailingContent = configuration.contactRowTrailingContent,
                         onOpenSettingsSubpage = onOpenSettingsSubpage,
+                        onOpenContact = onOpenContact,
                     )
                     HomeTab.VOICEMAIL -> VoicemailScreen()
                     HomeTab.CUSTOM -> configuration.customNavigationItem?.content(onOpenSettingsSubpage)

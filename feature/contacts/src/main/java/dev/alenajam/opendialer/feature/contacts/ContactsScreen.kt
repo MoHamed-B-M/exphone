@@ -72,6 +72,7 @@ fun ContactsScreen(
     @Suppress("UNUSED_PARAMETER") onOpenHistory: (callIds: List<Int>) -> Unit = {},
     contactRowTrailingContent: ContactRowTrailingContent? = null,
     onOpenSettingsSubpage: (String, String?) -> Unit = { _, _ -> },
+    onOpenContact: ((Int) -> Unit)? = null,
 ) {
     val requestPermissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -186,7 +187,13 @@ fun ContactsScreen(
                             contact = item.contact,
                             roundTop = item.isFirstInSection,
                             roundBottom = item.isLastInSection,
-                            onOpenContact = { viewModel.openContact(item.contact.id) },
+                            onOpenContact = {
+                                if (onOpenContact != null) {
+                                    onOpenContact(item.contact.id)
+                                } else {
+                                    viewModel.openContact(item.contact.id)
+                                }
+                            },
                             trailingContent = contactRowTrailingContent?.let { trailingContent ->
                                 { trailingContent.content(item.contact, onOpenSettingsSubpage) }
                             },

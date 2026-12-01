@@ -47,6 +47,8 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.callDetail.CallDetailRoute
 import dev.alenajam.opendialer.feature.callDetail.CallDetailScreen
 import dev.alenajam.opendialer.feature.contacts.AddFavoriteScreen
+import dev.alenajam.opendialer.feature.contacts.ContactDetailsRoute
+import dev.alenajam.opendialer.feature.contacts.ContactDetailsScreen
 import dev.alenajam.opendialer.feature.contactsSearch.ContactsSearchRoute
 import dev.alenajam.opendialer.feature.contactsSearch.ContactsSearchScreen
 import dev.alenajam.opendialer.feature.settings.SettingsRoute
@@ -85,6 +87,7 @@ data class HomeScreenCallbacks(
     val onAddFavorite: () -> Unit,
     val onOpenSettingsSubpage: (String, String?) -> Unit,
     val onOpenVoicemail: () -> Unit,
+    val onOpenContact: (Int) -> Unit,
 )
 
 data class SettingsScreenCallbacks(
@@ -219,6 +222,7 @@ fun DialerApp(
                         onAddFavorite = { navController.navigate(AddFavoriteRoute) },
                         onOpenSettingsSubpage = { pageId, payload -> navController.navigate(SettingsSubpageRoute(pageId, payload)) },
                         onOpenVoicemail = { navController.navigate(VoicemailRoute) },
+                        onOpenContact = { contactId -> navController.navigate(ContactDetailsRoute(contactId)) },
                     )
                     homeContent?.invoke(callbacks) ?: HomeScreen(
                         onOpenDialpad = callbacks.onOpenDialpad,
@@ -228,11 +232,19 @@ fun DialerApp(
                         onAddFavorite = callbacks.onAddFavorite,
                         onOpenSettingsSubpage = callbacks.onOpenSettingsSubpage,
                         onOpenVoicemail = callbacks.onOpenVoicemail,
+                        onOpenContact = callbacks.onOpenContact,
                         configuration = homeScreenConfiguration,
                     )
                 }
                 composable<AddFavoriteRoute> {
                     AddFavoriteScreen(onNavigateBack = { navController.popBackStack() })
+                }
+                composable<ContactDetailsRoute> { backStackEntry ->
+                    val route = backStackEntry.toRoute<ContactDetailsRoute>()
+                    ContactDetailsScreen(
+                        contactId = route.contactId,
+                        onNavigateBack = { navController.popBackStack() },
+                    )
                 }
                 composable<VoicemailRoute> {
                     Scaffold(
@@ -261,7 +273,8 @@ fun DialerApp(
                         { navController.popBackStack() },
                     ) ?: ContactsSearchScreen(
                         onOpenHistory = { navController.navigate(CallDetailRoute(callIds = it)) },
-                        onDialpadCallStarted = { navController.popBackStack() }
+                        onDialpadCallStarted = { navController.popBackStack() },
+                        onOpenContact = { contactId -> navController.navigate(ContactDetailsRoute(contactId)) },
                     )
                 }
                 composable<CallDetailRoute> {
