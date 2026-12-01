@@ -2,7 +2,6 @@ package dev.alenajam.opendialer.feature.inCall.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
@@ -47,11 +46,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -82,12 +77,10 @@ import dev.alenajam.opendialer.feature.inCall.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -222,7 +215,7 @@ private fun SlideToAnswerTrack(
     val declineSeed = colors.error
     val answerTint = remember(answerSeed, trackColor) { ensureContrast(answerSeed, trackColor) }
     val declineTint = remember(declineSeed, trackColor) { ensureContrast(declineSeed, trackColor) }
-    val idleWaveTint = remember(colors.tertiary, contactAccent) {
+    val idleCapsuleTint = remember(colors.tertiary, contactAccent) {
         if (contactAccent == Color.Unspecified) colors.tertiary else lerp(colors.tertiary, contactAccent, 0.35f)
     }
     val thumbColor = Color.White
@@ -240,14 +233,12 @@ private fun SlideToAnswerTrack(
     val idleRotation = remember { Animatable(0f) }
     val idleNudge = remember { Animatable(0f) }
     val idlePulse = remember { Animatable(0f) }
-    val wavePhase = remember { Animatable(0f) }
 
     LaunchedEffect(isDragging, settled, reduceMotion) {
         if (reduceMotion || isDragging || settled) {
             idleRotation.snapTo(0f)
             idleNudge.snapTo(0f)
             idlePulse.snapTo(0f)
-            wavePhase.snapTo(0f)
             return@LaunchedEffect
         }
         while (isActive && !isDragging && !settled) {
@@ -282,11 +273,6 @@ private fun SlideToAnswerTrack(
                     0f at 700
                 }
             )
-            wavePhase.animateTo(
-                targetValue = (PI * 2f).toFloat(),
-                animationSpec = tween(durationMillis = 2400, easing = LinearEasing)
-            )
-            wavePhase.snapTo(0f)
             pulseJob.join()
             delay(400)
         }
@@ -309,17 +295,10 @@ private fun SlideToAnswerTrack(
         val actionProgress = abs(progress)
 
         val activeTint = if (progress >= 0f) answerTint else declineTint
-        val waveTint = lerp(idleWaveTint, activeTint, actionProgress)
-        val waveAmplitude = if (reduceMotion) {
-            0f
-        } else {
-            with(density) {
-                (1.dp + 5.dp * idlePulse.value + 7.dp * actionProgress).toPx()
-            }
-        }
-        val waveAlpha = (0.10f + idlePulse.value * 0.06f + actionProgress * 0.16f).coerceIn(0f, 0.34f)
-        val capsuleAlpha = (0.08f + actionProgress * 0.24f).coerceIn(0f, 0.32f)
-        val wavePhaseValue = wavePhase.value + progress * PI.toFloat() * 1.6f
+        val capsuleTint = lerp(idleCapsuleTint, activeTint, actionProgress)
+        val capsuleAlpha = (
+            0.07f + (if (reduceMotion) 0f else idlePulse.value * 0.03f) + actionProgress * 0.25f
+            ).coerceIn(0f, 0.32f)
 
         val answerAlpha = (1f - leftProgress * 1.4f).coerceIn(0f, 1f)
         val declineAlpha = (1f - rightProgress * 1.4f).coerceIn(0f, 1f)
@@ -371,36 +350,6 @@ private fun SlideToAnswerTrack(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val centerY = size.height / 2f
-                    val pi = PI.toFloat()
-                    val wavePath = Path().apply {
-                        val segments = 48
-                        for (index in 0..segments) {
-                            val x = size.width * index / segments.toFloat()
-                            val normalized = x / size.width
-                            val envelope = sin(normalized * pi).coerceIn(0f, 1f)
-                            val y = centerY +
-                                sin(normalized * pi * 3f + wavePhaseValue) * waveAmplitude * envelope
-                            if (index == 0) moveTo(x, y) else lineTo(x, y)
-                        }
-                    }
-                    drawPath(
-                        path = wavePath,
-                        brush = Brush.horizontalGradient(
-                            listOf(
-                                waveTint.copy(alpha = 0f),
-                                waveTint.copy(alpha = waveAlpha * 0.55f),
-                                waveTint.copy(alpha = waveAlpha),
-                                waveTint.copy(alpha = waveAlpha * 0.55f),
-                                waveTint.copy(alpha = 0f),
-                            )
-                        ),
-                        style = Stroke(
-                            width = with(density) { 8.dp.toPx() },
-                            cap = StrokeCap.Round
-                        )
-                    )
-
                     val capsuleWidth = (
                         thumbWidthPx + (trackWidthPx - thumbWidthPx) * 0.72f * actionProgress
                         )
@@ -414,7 +363,7 @@ private fun SlideToAnswerTrack(
                         topLeft = Offset(capsuleCenterX - capsuleWidth / 2f, capsuleTop),
                         size = Size(capsuleWidth, capsuleHeight),
                         cornerRadius = CornerRadius(capsuleRadius, capsuleRadius),
-                        color = activeTint.copy(alpha = capsuleAlpha)
+                        color = capsuleTint.copy(alpha = capsuleAlpha)
                     )
                 }
 
@@ -499,7 +448,6 @@ private fun SlideToAnswerTrack(
                                         idleRotation.snapTo(0f)
                                         idleNudge.snapTo(0f)
                                         idlePulse.snapTo(0f)
-                                        wavePhase.snapTo(0f)
                                     }
                                 },
                                 onDragStopped = {

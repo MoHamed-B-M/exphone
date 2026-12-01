@@ -12,11 +12,15 @@ import androidx.compose.material.icons.automirrored.outlined.Message
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.AccessTimeFilled
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Voicemail
@@ -111,10 +115,13 @@ fun AppIcon(
 data class AppIcons(
     val hangup: IconSource,
     val dialpad: IconSource,
-    val dialpadActive: IconSource = dialpad,
+    val dialpadActive: IconSource = IconSource.Vector(Icons.Filled.Dialpad),
     val mute: IconSource,
+    val muteActive: IconSource = IconSource.Vector(Icons.Filled.MicOff),
     val speaker: IconSource,
+    val speakerActive: IconSource = IconSource.Vector(Icons.AutoMirrored.Filled.VolumeUp),
     val more: IconSource,
+    val moreActive: IconSource = IconSource.Vector(Icons.Filled.MoreVert),
     val backspace: IconSource = IconSource.Vector(Icons.AutoMirrored.Outlined.Backspace),
     val pause: IconSource,
     val addCall: IconSource,

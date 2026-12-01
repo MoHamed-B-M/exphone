@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalTextStyle
@@ -41,10 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,8 +48,6 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
-import dev.alenajam.opendialer.core.common.ui.expressiveButtonShape
-import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.feature.inCall.R
 import dev.alenajam.opendialer.feature.inCall.service.CallAudioRouteUiState
 
@@ -98,9 +90,6 @@ fun InCallControls(
         it.type == android.telecom.CallAudioState.ROUTE_BLUETOOTH ||
             it.type == android.telecom.CallAudioState.ROUTE_WIRED_HEADSET
     }
-    val currentAudioRoute = audioRoutes.firstOrNull { it.isSelected }
-    val endCallDescription = stringResource(R.string.action_end_call)
-    val endCallInteractionSource = remember { MutableInteractionSource() }
 
     fun handleDialpadDigit(digit: Char) {
         dialpadInput.value = dialpadInput.value.plus(digit)
@@ -246,49 +235,36 @@ fun InCallControls(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.SpaceAround,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp, top = 16.dp)
-            ) {
-                CallButton(
-                    icon = if (openSection.value == OpenSection.DIALPAD) {
-                        icons.dialpadActive
-                    } else {
-                        icons.dialpad
-                    },
-                    label = stringResource(R.string.control_dialpad),
-                    isActive = openSection.value == OpenSection.DIALPAD,
-                    enabled = controlsEnabled,
-                    onClick = { toggleSectionButton(OpenSection.DIALPAD) }
-                )
-
-                CallButton(
-                    icon = icons.mute,
-                    label = stringResource(R.string.control_mute),
-                    isActive = isMuted,
-                    enabled = controlsEnabled,
-                    onClick = onMute
-                )
-
-                Box {
-                    CallButton(
-                        icon = icons.speaker,
-                        label = currentAudioRoute?.label ?: stringResource(R.string.control_speaker),
-                        isActive = isSpeaker == true || hasExternalAudioRoute,
-                        enabled = controlsEnabled,
-                        onClick = {
-                            if (hasExternalAudioRoute) audioRoutesExpanded.value = true else onSpeaker()
-                        }
-                    )
+            CallActionGroup(
+                isDialpadOpen = openSection.value == OpenSection.DIALPAD,
+                isMuted = isMuted == true,
+                isSpeakerOn = isSpeaker == true || hasExternalAudioRoute,
+                isMoreOpen = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
+                enabled = controlsEnabled,
+                canEndCall = canHangup,
+                onToggleDialpad = { toggleSectionButton(OpenSection.DIALPAD) },
+                onToggleMute = onMute,
+                onToggleSpeaker = {
+                    if (hasExternalAudioRoute) audioRoutesExpanded.value = true else onSpeaker()
+                },
+                onToggleMore = { toggleSectionButton(OpenSection.ADDITIONAL_ACTIONS) },
+                onEndCall = onHangup,
+                speakerMenu = {
                     DropdownMenu(
                         expanded = audioRoutesExpanded.value,
                         onDismissRequest = { audioRoutesExpanded.value = false }
                     ) {
                         audioRoutes.forEach { route ->
                             DropdownMenuItem(
-                                text = { Text(if (route.isSelected) "${route.label} ✓" else route.label) },
+                                text = {
+                                    Text(
+                                        if (route.isSelected) {
+                                            stringResource(R.string.audio_route_selected, route.label)
+                                        } else {
+                                            route.label
+                                        }
+                                    )
+                                },
                                 onClick = {
                                     audioRoutesExpanded.value = false
                                     onAudioRouteSelected(route)
@@ -296,55 +272,9 @@ fun InCallControls(
                             )
                         }
                     }
-                }
-
-                CallButton(
-                    icon = icons.more,
-                    label = stringResource(R.string.control_more),
-                    isActive = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
-                    enabled = controlsEnabled,
-                    onClick = { toggleSectionButton(OpenSection.ADDITIONAL_ACTIONS) }
-                )
-            }
-
-            Surface(
-                onClick = onHangup,
-                enabled = canHangup,
-                interactionSource = endCallInteractionSource,
-                color = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-                shape = expressiveButtonShape(
-                    interactionSource = endCallInteractionSource,
-                    defaultRadius = 32.dp,
-                    pressedRadius = 20.dp,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-                    .expressivePressScale(endCallInteractionSource, pressedScale = 0.98f)
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                        contentDescription = endCallDescription
-                    }
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    AppIcon(
-                        icon = icons.hangup,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onError
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = endCallDescription,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onError,
-                    )
-                }
-            }
+                },
+                modifier = Modifier.padding(bottom = 16.dp, top = 16.dp),
+            )
         }
     }
 }

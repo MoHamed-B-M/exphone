@@ -36,6 +36,8 @@
     <string name="control_dialpad" comment="In-call control that opens the numeric dialpad.">Tastatur</string>
     <string name="control_mute" comment="In-call control that mutes or unmutes the microphone.">Demp</string>
     <string name="control_speaker" comment="In-call control that enables or disables speakerphone.">Høyttaler</string>
+    <string name="control_phone" comment="Short label for the in-call audio-route control in the action row.">Telefon</string>
+    <string name="audio_route_selected" comment="Audio-route option that is currently selected.">%1$s ✓</string>
     <string name="control_more" comment="In-call control that opens additional call actions.">Mer</string>
     <string name="reply_with_message" comment="Title of the panel for declining an incoming call with a text response.">Svar med en melding</string>
     <string name="action_send" comment="Button that sends the typed quick-response message.">Send</string>
