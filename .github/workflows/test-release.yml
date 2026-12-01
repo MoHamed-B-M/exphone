@@ -104,4 +104,4 @@ jobs:
           name: exphone-release-apk
           path: ${{ steps.apk.outputs.directory }}/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
