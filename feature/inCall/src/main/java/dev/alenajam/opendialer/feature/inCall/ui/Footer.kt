@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +54,8 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.expressiveButtonShape
+import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.feature.inCall.R
 import dev.alenajam.opendialer.feature.inCall.service.CallAudioRouteUiState
 
@@ -93,6 +100,7 @@ fun InCallControls(
     }
     val currentAudioRoute = audioRoutes.firstOrNull { it.isSelected }
     val endCallDescription = stringResource(R.string.action_end_call)
+    val endCallInteractionSource = remember { MutableInteractionSource() }
 
     fun handleDialpadDigit(digit: Char) {
         dialpadInput.value = dialpadInput.value.plus(digit)
@@ -302,12 +310,22 @@ fun InCallControls(
             Surface(
                 onClick = onHangup,
                 enabled = canHangup,
+                interactionSource = endCallInteractionSource,
                 color = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError,
-                shape = ExpressiveShapes.pill,
+                shape = expressiveButtonShape(
+                    interactionSource = endCallInteractionSource,
+                    defaultRadius = 32.dp,
+                    pressedRadius = 20.dp,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp)
+                    .expressivePressScale(endCallInteractionSource, pressedScale = 0.98f)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        contentDescription = endCallDescription
+                    }
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
