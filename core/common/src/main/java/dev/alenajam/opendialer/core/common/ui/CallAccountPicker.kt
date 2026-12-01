@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import dev.alenajam.opendialer.core.common.R
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 
 @Composable
 fun CallAccountPicker(
@@ -21,7 +22,7 @@ fun CallAccountPicker(
         text = {
             Column {
                 accounts.forEach { account ->
-                    TextButton(onClick = { onAccountSelected(account) }) {
+                    ExpressiveTextButton(onClick = { onAccountSelected(account) }) {
                         Text(account.number?.let { "${account.label} · $it" } ?: account.label)
                     }
                 }
@@ -29,7 +30,7 @@ fun CallAccountPicker(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            ExpressiveTextButton(onClick = onDismiss) {
                 Text(stringResource(android.R.string.cancel))
             }
         },

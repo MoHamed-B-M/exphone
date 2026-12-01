@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 val LocalSettingsSubpageNavigator = staticCompositionLocalOf<SettingsSubpageNavigator?> { null }
 val LocalSettingsRootNavigator = staticCompositionLocalOf<((String, String?) -> Unit)?> { null }
@@ -66,7 +67,7 @@ fun SettingsSubpageScreen(
                         }
                     }
                 }, navigationIcon = {
-                    IconButton(onClick = {
+                    ExpressiveIconButton(onClick = {
                         if (!backInterceptor.consumesBackNavigation()) onNavigateBack()
                     }) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)

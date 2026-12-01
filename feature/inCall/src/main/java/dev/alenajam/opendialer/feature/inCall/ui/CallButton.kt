@@ -2,13 +2,14 @@ package dev.alenajam.opendialer.feature.inCall.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.IconSource
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.feature.inCall.R
 
@@ -41,6 +43,13 @@ internal fun CallButton(
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val reduceMotion = LocalReduceMotion.current
+    val pressed by interactionSource.collectIsPressedAsState()
+    val cornerRadius by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (pressed && !reduceMotion) 20.dp else 32.dp,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.emphasizedDp,
+        label = "Call control shape"
+    )
     val active = isActive == true && enabled
     val containerColor by animateColorAsState(
         targetValue = if (active) {
@@ -81,7 +90,7 @@ internal fun CallButton(
                     this.stateDescription = stateDescription
                     role = Role.Button
                 },
-            shape = CircleShape,
+            shape = RoundedCornerShape(cornerRadius),
             color = containerColor
         ) {
             Box(contentAlignment = Alignment.Center) {

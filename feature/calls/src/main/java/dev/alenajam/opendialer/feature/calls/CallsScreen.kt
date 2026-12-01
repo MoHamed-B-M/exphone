@@ -69,6 +69,9 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.ContactInfo
 import dev.alenajam.opendialer.data.calls.DialerCall
@@ -195,7 +198,7 @@ fun CallsScreen(
                     text = stringResource(R.string.placeholder_call_log),
                     textAlign = TextAlign.Center,
                 )
-                Button(
+                ExpressiveButton(
                     onClick = { requestPermissions.launch(input = PermissionUtils.recentsPermissions) }
                 ) {
                     Text(text = stringResource(R.string.turn_on))
@@ -359,7 +362,7 @@ private fun FavoritesSection(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            IconButton(onClick = onToggleExpand) {
+            ExpressiveIconButton(onClick = onToggleExpand) {
                 AppIcon(
                     icon = if (expanded) LocalAppIcons.current.arrowUp else LocalAppIcons.current.arrowDown,
                     contentDescription = stringResource(
@@ -797,14 +800,14 @@ private fun CallRow(
             title = { Text(stringResource(R.string.block_confirmation_title, call.contactInfo.number.orEmpty())) },
             text = { Text(stringResource(R.string.block_confirmation_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                ExpressiveTextButton(onClick = {
                     showBlockConfirmation = false
                     blockNumber()
                     isNumberBlocked = true
                     onBlockStatusChanged(true)
                 }) { Text(stringResource(R.string.blockThisCaller)) }
             },
-            dismissButton = { TextButton(onClick = { showBlockConfirmation = false }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { ExpressiveTextButton(onClick = { showBlockConfirmation = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
     if (showDeleteConfirmation) {
@@ -813,9 +816,9 @@ private fun CallRow(
             title = { Text(stringResource(R.string.delete_call_title)) },
             text = { Text(stringResource(R.string.delete_call_message)) },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirmation = false; deleteCall() }) { Text(stringResource(R.string.delete)) }
+                ExpressiveTextButton(onClick = { showDeleteConfirmation = false; deleteCall() }) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { ExpressiveTextButton(onClick = { showDeleteConfirmation = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }

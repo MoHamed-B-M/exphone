@@ -3,6 +3,7 @@ package dev.alenajam.opendialer.core.common.ui
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -105,6 +106,23 @@ fun Modifier.expressivePressScale(
         scaleX = scale
         scaleY = scale
     }
+}
+
+/** M3 Expressive button shape: morphs to a smaller corner radius while pressed. */
+@Composable
+fun expressiveButtonShape(
+    interactionSource: InteractionSource,
+    defaultRadius: Dp = 20.dp,
+    pressedRadius: Dp = 12.dp,
+): RoundedCornerShape {
+    val reduceMotion = LocalReduceMotion.current
+    val pressed by interactionSource.collectIsPressedAsState()
+    val radius by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (pressed && !reduceMotion) pressedRadius else defaultRadius,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.emphasizedDp,
+        label = "expressiveButtonShape"
+    )
+    return RoundedCornerShape(radius)
 }
 
 /**

@@ -43,6 +43,7 @@ import dev.alenajam.opendialer.core.common.ui.AppThemeExtension
 import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.callDetail.CallDetailRoute
 import dev.alenajam.opendialer.feature.callDetail.CallDetailScreen
 import dev.alenajam.opendialer.feature.contacts.AddFavoriteScreen
@@ -239,7 +240,7 @@ fun DialerApp(
                             TopAppBar(
                                 title = { Text(stringResource(R.string.voicemail)) },
                                 navigationIcon = {
-                                    IconButton(onClick = { navController.popBackStack() }) {
+                                    ExpressiveIconButton(onClick = { navController.popBackStack() }) {
                                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
                                     }
                                 }

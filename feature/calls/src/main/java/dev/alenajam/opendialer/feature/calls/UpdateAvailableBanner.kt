@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 @Composable
 fun UpdateAvailableBanner(
@@ -50,10 +52,10 @@ fun UpdateAvailableBanner(
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            TextButton(onClick = onUpdateClick) {
+            ExpressiveTextButton(onClick = onUpdateClick) {
                 Text(text = stringResource(R.string.update))
             }
-            IconButton(onClick = onDismiss) {
+            ExpressiveIconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = stringResource(R.string.dismiss_update_notification),

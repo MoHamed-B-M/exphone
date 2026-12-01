@@ -62,6 +62,9 @@ import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveFloatingActionButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.ContactInfo
@@ -209,7 +212,7 @@ private fun TopBar(
             title = { Text(stringResource(R.string.block_confirmation_title, caller)) },
             text = { Text(stringResource(R.string.block_confirmation_message)) },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         showBlockConfirmation = false
                         onBlock()
@@ -219,7 +222,7 @@ private fun TopBar(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBlockConfirmation = false }) {
+                ExpressiveTextButton(onClick = { showBlockConfirmation = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -265,7 +268,7 @@ private fun TopBar(
             }
         },
         navigationIcon = {
-            IconButton(
+            ExpressiveIconButton(
                 onClick = onNavigateBack
             ) {
                 AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
@@ -273,7 +276,7 @@ private fun TopBar(
         },
         actions = {
             if (canBlock || canUnblock) {
-                IconButton(onClick = { menuExpanded = true }) {
+                ExpressiveIconButton(onClick = { menuExpanded = true }) {
                     AppIcon(LocalAppIcons.current.more, contentDescription = stringResource(R.string.more_options))
                 }
                 DropdownMenu(
@@ -383,23 +386,23 @@ private fun BottomBar(
     BottomAppBar(
         actions = {
             if (!isAnon) {
-                IconButton(onClick = sendMessage) {
+                ExpressiveIconButton(onClick = sendMessage) {
                     AppIcon(icons.message, contentDescription = stringResource(R.string.send_message))
                 }
-                IconButton(onClick = copyNumber) {
+                ExpressiveIconButton(onClick = copyNumber) {
                     AppIcon(icons.copy, contentDescription = stringResource(R.string.copy_number))
                 }
-                IconButton(onClick = dialNumber) {
+                ExpressiveIconButton(onClick = dialNumber) {
                     AppIcon(icons.edit, contentDescription = stringResource(R.string.edit_number_before_call))
                 }
             }
-            IconButton(onClick = deleteCalls) {
+            ExpressiveIconButton(onClick = deleteCalls) {
                 AppIcon(icons.delete, contentDescription = stringResource(R.string.delete))
             }
         },
         floatingActionButton = {
             if (!isAnon) {
-                FloatingActionButton(
+                ExpressiveFloatingActionButton(
                     onClick = makeCall,
                     containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
                     elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation()

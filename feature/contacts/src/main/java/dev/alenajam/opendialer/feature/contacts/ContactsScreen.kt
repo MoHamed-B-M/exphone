@@ -57,6 +57,8 @@ import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.CommonUtils
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.contacts.DialerContactSummary
 
 data class ContactRowTrailingContent(
@@ -116,7 +118,7 @@ fun ContactsScreen(
                     text = stringResource(R.string.placeholder_contacts),
                     textAlign = TextAlign.Center,
                 )
-                Button(
+                ExpressiveButton(
                     onClick = { requestPermissions.launch(input = PermissionUtils.contactsPermissions) }
                 ) {
                     Text(text = stringResource(R.string.turn_on))
@@ -287,7 +289,7 @@ private fun ProfileContactCard(
                 )
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
-            IconButton(onClick = onShareProfile) {
+            ExpressiveIconButton(onClick = onShareProfile) {
                 AppIcon(
                     icon = LocalAppIcons.current.share,
                     contentDescription = stringResource(R.string.share_contact),

@@ -36,6 +36,7 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper.ThemeMode
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +49,7 @@ fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.display_options)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
                     }
                 }

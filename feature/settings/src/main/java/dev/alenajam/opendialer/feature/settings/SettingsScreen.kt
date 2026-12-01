@@ -41,6 +41,7 @@ import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 private data class SettingsListItem(
     val title: String,
@@ -118,7 +119,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.screen_settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
                     }
                 }

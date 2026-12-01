@@ -48,6 +48,7 @@ import dev.alenajam.opendialer.core.common.ui.Dialpad
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.inCall.R
 import dev.alenajam.opendialer.feature.inCall.service.CallAudioRouteUiState
 
@@ -146,7 +147,7 @@ fun InCallControls(
                     ) {
                         Text(text = stringResource(R.string.control_more), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
+                        ExpressiveIconButton(
                             onClick = { toggleSectionButton(OpenSection.ADDITIONAL_ACTIONS) }
                         ) {
                             AppIcon(
@@ -199,7 +200,7 @@ fun InCallControls(
                     ) {
                         Text(text = stringResource(R.string.control_dialpad), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
+                        ExpressiveIconButton(
                             onClick = { toggleSectionButton(OpenSection.DIALPAD) }
                         ) {
                             AppIcon(

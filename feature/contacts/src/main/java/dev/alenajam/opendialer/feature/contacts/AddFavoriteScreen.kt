@@ -49,6 +49,8 @@ import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.contacts.DialerContactSummary
 import dev.alenajam.opendialer.feature.contacts.R
 
@@ -142,7 +144,7 @@ fun ContactPickerScreen(
                                 )
                             },
                             trailingIcon = {
-                                IconButton(onClick = {
+                                ExpressiveIconButton(onClick = {
                                     if (searchQuery.isNotEmpty()) {
                                         searchQuery = ""
                                     } else {
@@ -169,12 +171,12 @@ fun ContactPickerScreen(
                 TopAppBar(
                     title = { Text(stringResource(R.string.choose_contact)) },
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack) {
+                        ExpressiveIconButton(onClick = onNavigateBack) {
                             AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = stringResource(R.string.navigate_back))
                         }
                     },
                     actions = {
-                        IconButton(onClick = { isSearching = true }) {
+                        ExpressiveIconButton(onClick = { isSearching = true }) {
                             AppIcon(
                                 LocalAppIcons.current.search,
                                 contentDescription = stringResource(R.string.search),
@@ -271,7 +273,7 @@ private fun PermissionPrompt(
             text = stringResource(R.string.favorites_permission_prompt),
             textAlign = TextAlign.Center
         )
-        Button(onClick = requestPermissions) {
+        ExpressiveButton(onClick = requestPermissions) {
             Text(text = stringResource(R.string.turn_on))
         }
     }

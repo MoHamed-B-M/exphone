@@ -1,8 +1,11 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -22,8 +25,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -31,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -61,7 +69,10 @@ import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.feature.inCall.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -127,7 +138,7 @@ fun IncomingCallControls(
         ModalBottomSheet(onDismissRequest = { showQuickResponses = false }) {
             Column(modifier = Modifier.padding(bottom = 24.dp)) {
                 quickResponses.forEach { response ->
-                    TextButton(
+                    ExpressiveTextButton(
                         onClick = {
                             showQuickResponses = false
                             onMessage(response)
@@ -137,7 +148,7 @@ fun IncomingCallControls(
                         Text(response, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
                     }
                 }
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         showQuickResponses = false
                         showCustomMessage = true
@@ -156,7 +167,7 @@ fun IncomingCallControls(
             title = { Text(stringResource(R.string.reply_with_message)) },
             text = { TextField(value = customMessage, onValueChange = { customMessage = it }) },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     enabled = customMessage.isNotBlank(),
                     onClick = {
                         showCustomMessage = false
@@ -164,7 +175,7 @@ fun IncomingCallControls(
                     }
                 ) { Text(stringResource(R.string.action_send)) }
             },
-            dismissButton = { TextButton(onClick = { showCustomMessage = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { ExpressiveTextButton(onClick = { showCustomMessage = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -178,7 +189,6 @@ private fun SlideToAnswerTrack(
     slideHint: String,
     slideAction: String,
 ) {
-    val icons = LocalAppIcons.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -187,14 +197,56 @@ private fun SlideToAnswerTrack(
     val trackColor = Color(0xFFDDE1EC)
     val labelColor = Color(0xFF1C1B1F)
     val answerGreen = Color(0xFF1E8E3E)
-    val declineRed = MaterialTheme.colorScheme.error
+    val declineRed = Color(0xFFD93025)
 
-    val trackHeight = 76.dp
-    val thumbSize = 60.dp
-    val horizontalPadding = 8.dp
+    val trackHeight = 74.dp
+    val thumbSize = 64.dp
+    val horizontalPadding = 5.dp
 
     val offsetX = remember { Animatable(0f) }
     var settled by remember { mutableStateOf(false) }
+    var isDragging by remember { mutableStateOf(false) }
+
+    val idleRotation = remember { Animatable(0f) }
+    val idleNudge = remember { Animatable(0f) }
+
+    LaunchedEffect(isDragging, settled, reduceMotion) {
+        if (reduceMotion || isDragging || settled) {
+            idleRotation.snapTo(0f)
+            idleNudge.snapTo(0f)
+            return@LaunchedEffect
+        }
+        while (isActive && !isDragging && !settled) {
+            idleRotation.animateTo(
+                targetValue = 0f,
+                animationSpec = keyframes {
+                    durationMillis = 700
+                    0f at 0
+                    -15f at 70 using FastOutSlowInEasing
+                    15f at 140 using FastOutSlowInEasing
+                    -12f at 210 using FastOutSlowInEasing
+                    12f at 280 using FastOutSlowInEasing
+                    -8f at 360 using FastOutSlowInEasing
+                    8f at 440 using FastOutSlowInEasing
+                    -4f at 540 using FastOutSlowInEasing
+                    0f at 700
+                }
+            )
+            idleNudge.animateTo(
+                targetValue = 0f,
+                animationSpec = keyframes {
+                    durationMillis = 700
+                    0f at 0
+                    5f at 120
+                    -5f at 240
+                    4f at 360
+                    -4f at 480
+                    0f at 700
+                }
+            )
+            delay(1800)
+        }
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -211,13 +263,19 @@ private fun SlideToAnswerTrack(
         val leftProgress = abs(progress.coerceAtMost(0f))
 
         val blendedTrackColor = when {
-            progress > 0f -> lerp(trackColor, Color(0xFFD7E8D8), rightProgress * 0.55f)
-            progress < 0f -> lerp(trackColor, Color(0xFFF0D6D8), leftProgress * 0.55f)
+            progress > 0f -> lerp(trackColor, Color(0xFFD7E8D8), rightProgress * 0.45f)
+            progress < 0f -> lerp(trackColor, Color(0xFFF0D6D8), leftProgress * 0.45f)
             else -> trackColor
         }
 
-        val answerAlpha = (0.55f + rightProgress * 0.45f - leftProgress * 0.35f).coerceIn(0.25f, 1f)
-        val declineAlpha = (0.55f + leftProgress * 0.45f - rightProgress * 0.35f).coerceIn(0.25f, 1f)
+        val answerAlpha = (1f - leftProgress * 1.4f).coerceIn(0f, 1f)
+        val declineAlpha = (1f - rightProgress * 1.4f).coerceIn(0f, 1f)
+        val answerWeight = (1f - rightProgress * 0.15f).let { FontWeight.Medium.weight + (rightProgress * 120).roundToInt() }
+        val declineWeight = FontWeight.Medium.weight + (leftProgress * 120).roundToInt()
+
+        val iconRotation = (-135f * leftProgress) + (if (!isDragging && !settled) idleRotation.value else 0f)
+        val iconTint = lerp(answerGreen, declineRed, leftProgress.coerceIn(0f, 1f))
+        val dragOffset = offsetX.value + (if (!isDragging && !settled) idleNudge.value else 0f)
 
         fun settle(target: Float, action: (() -> Unit)? = null) {
             if (settled) return
@@ -251,13 +309,13 @@ private fun SlideToAnswerTrack(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 28.dp),
+                        .padding(horizontal = 24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = declineDescription,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                        color = lerp(labelColor, declineRed, leftProgress * 0.35f),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(declineWeight.coerceIn(400, 700))),
+                        color = lerp(labelColor, declineRed, leftProgress),
                         modifier = Modifier
                             .weight(1f)
                             .alpha(declineAlpha),
@@ -267,8 +325,8 @@ private fun SlideToAnswerTrack(
                     Spacer(modifier = Modifier.width(thumbSize))
                     Text(
                         text = answerDescription,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                        color = lerp(labelColor, answerGreen, rightProgress * 0.35f),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(answerWeight.coerceIn(400, 700))),
+                        color = lerp(labelColor, answerGreen, rightProgress),
                         modifier = Modifier
                             .weight(1f)
                             .alpha(answerAlpha),
@@ -284,9 +342,10 @@ private fun SlideToAnswerTrack(
                     Surface(
                         shape = CircleShape,
                         color = Color.White,
-                        shadowElevation = 2.dp,
+                        shadowElevation = 0.dp,
+                        tonalElevation = 0.dp,
                         modifier = Modifier
-                            .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                            .offset { IntOffset(dragOffset.roundToInt(), 0) }
                             .size(thumbSize)
                             .semantics {
                                 contentDescription = "$answerDescription. $slideHint"
@@ -311,7 +370,15 @@ private fun SlideToAnswerTrack(
                                     val newValue = (offsetX.value + delta).coerceIn(-maxOffset, maxOffset)
                                     scope.launch { offsetX.snapTo(newValue) }
                                 },
+                                onDragStarted = {
+                                    isDragging = true
+                                    scope.launch {
+                                        idleRotation.snapTo(0f)
+                                        idleNudge.snapTo(0f)
+                                    }
+                                },
                                 onDragStopped = {
+                                    isDragging = false
                                     when {
                                         offsetX.value >= maxOffset * 0.7f -> settle(maxOffset, onAnswer)
                                         offsetX.value <= -maxOffset * 0.7f -> settle(-maxOffset, onDecline)
@@ -321,11 +388,13 @@ private fun SlideToAnswerTrack(
                             )
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            AppIcon(
-                                icon = icons.phone,
+                            Icon(
+                                imageVector = Icons.Rounded.Call,
                                 contentDescription = null,
-                                tint = answerGreen,
-                                modifier = Modifier.size(28.dp)
+                                tint = iconTint,
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .graphicsLayer { rotationZ = iconRotation }
                             )
                         }
                     }

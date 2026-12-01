@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +45,7 @@ fun AboutScreen(
                     Text(text = stringResource(R.string.screen_about_title))
                 },
                 navigationIcon = {
-                    IconButton(
+                    ExpressiveIconButton(
                         onClick = onNavigateBack
                     ) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)

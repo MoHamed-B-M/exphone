@@ -40,6 +40,9 @@ import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveOutlinedButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.voicemail.Voicemail
 import java.text.DateFormat
 import java.util.Date
@@ -128,7 +131,7 @@ private fun PermissionPlaceholder(onTurnOn: () -> Unit) {
             text = stringResource(R.string.placeholder_voicemail),
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onTurnOn) {
+        ExpressiveButton(onClick = onTurnOn) {
             Text(stringResource(R.string.turn_on))
         }
     }
@@ -192,7 +195,7 @@ private fun VoicemailRow(
                     )
                 }
             }
-            IconButton(onClick = onPlay) {
+            ExpressiveIconButton(onClick = onPlay) {
                 Icon(
                     imageVector = Icons.Outlined.PlayArrow,
                     contentDescription = stringResource(
@@ -231,10 +234,10 @@ private fun VoicemailState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Button(onClick = onCallVoicemail) {
+            ExpressiveButton(onClick = onCallVoicemail) {
                 Text(stringResource(R.string.call_voicemail))
             }
-            OutlinedButton(onClick = onRetry) {
+            ExpressiveOutlinedButton(onClick = onRetry) {
                 Text(stringResource(R.string.retry))
             }
         }

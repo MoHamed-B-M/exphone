@@ -31,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.ui.ExpressiveOutlinedButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,7 +147,7 @@ private fun SetupStep(
             )
             if (state == SetupStepState.CURRENT) {
                 Spacer(Modifier.height(12.dp))
-                Button(
+                ExpressiveButton(
                     onClick = onAction,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -160,7 +162,7 @@ private fun SetupStep(
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = onAssistanceAction,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),

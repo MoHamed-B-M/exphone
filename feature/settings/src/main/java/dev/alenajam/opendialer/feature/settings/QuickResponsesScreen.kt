@@ -34,6 +34,8 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +49,7 @@ fun QuickResponsesScreen(onNavigateBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.customize_quick_responses)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
                     }
                 }
@@ -146,13 +148,13 @@ private fun EditQuickResponseDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = { onSave(trimmedResponse) },
                 enabled = trimmedResponse.isNotEmpty()
             ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

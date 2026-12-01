@@ -75,6 +75,8 @@ import dev.alenajam.opendialer.core.common.LocalCustomColorsScheme
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.Dialpad
 import dev.alenajam.opendialer.core.common.ui.DialpadTonePlayer
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.contactsSearch.DialerSearchContact
 
 @Composable
@@ -334,7 +336,7 @@ private fun PermissionPrompt(
         modifier = Modifier.padding(top = 16.dp)
     ) {
         Text(text = stringResource(R.string.placeholder_search_permissions))
-        Button(
+        ExpressiveButton(
             onClick = { requestPermissions.launch(input = PermissionUtils.searchPermissions) }
         ) {
             Text(text = stringResource(R.string.turn_on))
@@ -668,7 +670,7 @@ private fun Footer(
             ) {
                 Box {
                     val isOverflowEnabled = query.isNotBlank()
-                    IconButton(
+                    ExpressiveIconButton(
                         onClick = { overflowExpanded = true },
                         enabled = isOverflowEnabled,
                         modifier = Modifier.alpha(if (isOverflowEnabled) 1f else 0.38f)

@@ -32,6 +32,7 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveNavigationBar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactRowTrailingContent
@@ -246,7 +247,7 @@ private fun HomeSearchBar(
             },
             trailingContent = {
                 if (isSearchActive) {
-                    IconButton(onClick = onClear) {
+                    ExpressiveIconButton(onClick = onClear) {
                         AppIcon(
                             icon = icons.close,
                             contentDescription = stringResource(R.string.clear_search),
