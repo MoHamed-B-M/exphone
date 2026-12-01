@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.AccessTimeFilled
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreVert
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.Menu
@@ -166,6 +168,8 @@ data class AppIcons(
     val email: IconSource = IconSource.Vector(Icons.Outlined.Email),
     val directions: IconSource = IconSource.Vector(Icons.Outlined.Directions),
     val weather: IconSource = IconSource.Vector(Icons.Outlined.Cloud),
+    val info: IconSource = IconSource.Vector(Icons.Filled.Info),
+    val help: IconSource = IconSource.Vector(Icons.Outlined.HelpOutline),
     val menu: IconSource = IconSource.Vector(Icons.Outlined.Menu),
     val mic: IconSource = IconSource.Vector(Icons.Outlined.Mic)
 )

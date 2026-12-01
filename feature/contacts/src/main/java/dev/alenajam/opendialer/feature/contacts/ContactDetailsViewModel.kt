@@ -8,15 +8,16 @@ import dev.alenajam.opendialer.data.contacts.ContactsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ContactDetailsUiState(
     val name: String = "",
     val photoUri: String? = null,
-    val starred: Boolean = false,
     val phoneNumbers: List<String> = emptyList(),
     val email: String? = null,
+    val isProfile: Boolean = false,
 )
 
 @HiltViewModel
@@ -34,22 +35,22 @@ class ContactDetailsViewModel
         viewModelScope.launch {
             val numbers = runCatching { repository.getContactNumbers(contactId) }
                 .getOrDefault(emptyList())
-            repository.getContacts().collect { contacts ->
+            val emails = runCatching { repository.getContactEmails(contactId) }
+                .getOrDefault(emptyList())
+
+            combine(
+                repository.getContacts(),
+                repository.getProfileContact(),
+            ) { contacts, profile ->
                 val contact = contacts.firstOrNull { it.id == contactId }
-                _uiState.value = ContactDetailsUiState(
+                ContactDetailsUiState(
                     name = contact?.name.orEmpty(),
                     photoUri = contact?.photoUri,
-                    starred = contact?.starred == 1,
                     phoneNumbers = numbers,
+                    email = emails.firstOrNull(),
+                    isProfile = profile?.id == contactId,
                 )
-            }
-        }
-    }
-
-    fun toggleFavorite() {
-        if (contactId <= 0) return
-        viewModelScope.launch {
-            repository.toggleFavorite(contactId, !_uiState.value.starred)
+            }.collect { _uiState.value = it }
         }
     }
 }

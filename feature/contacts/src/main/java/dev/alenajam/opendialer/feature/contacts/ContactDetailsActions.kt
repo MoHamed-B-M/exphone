@@ -69,4 +69,11 @@ object ContactDetailsActions {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(Intent.createChooser(intent, null))
     }
+
+    fun help(context: Context) {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.contact_details_help_url)))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
 }

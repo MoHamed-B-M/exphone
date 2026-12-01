@@ -191,6 +191,7 @@ internal fun HomeScreen(
                     HomeTab.HOME -> CallsScreen(
                         onOpenHistory = onOpenHistory,
                         onOpenContacts = { currentTab = HomeTab.CONTACTS },
+                        onOpenContact = onOpenContact,
                         onAddFavorite = onAddFavorite,
                         onEditNumberBeforeCall = onOpenDialpad,
                     )

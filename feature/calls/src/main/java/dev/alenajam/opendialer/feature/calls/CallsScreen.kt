@@ -91,6 +91,7 @@ fun CallsScreen(
     viewModel: CallsViewModel = hiltViewModel(),
     onOpenHistory: (callIds: List<Int>) -> Unit,
     onOpenContacts: () -> Unit = {},
+    onOpenContact: (Int) -> Unit = {},
     onAddFavorite: () -> Unit = {},
     onEditNumberBeforeCall: (String) -> Unit = {},
 ) {
@@ -269,7 +270,14 @@ fun CallsScreen(
                             makeCall = { placeCall(call.contactInfo.number!!) },
                             sendMessage = { viewModel.sendMessage(call.contactInfo.number!!) },
                             addContact = { viewModel.addToContact(call.contactInfo.number!!) },
-                            openContact = { viewModel.openContact(call) },
+                            openContact = {
+                                val contactId = viewModel.findContactId(call)
+                                if (contactId != null) {
+                                    onOpenContact(contactId)
+                                } else {
+                                    viewModel.openContact(call)
+                                }
+                            },
                             openHistory = { onOpenHistory(call.childCalls.map { it.id }) },
                             copyNumber = { viewModel.copyNumber(call.contactInfo.number!!) },
                             editNumberBeforeCall = { onEditNumberBeforeCall(call.contactInfo.number!!) },

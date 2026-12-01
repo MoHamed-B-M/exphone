@@ -70,6 +70,12 @@ class ContactsRepositoryImpl
         } ?: emptyList()
     }
 
+    override suspend fun getContactEmails(contactId: Int): List<String> = withContext(Dispatchers.IO) {
+        ContactsData.getEmailsCursor(app.contentResolver, contactId)?.use {
+            ContactsData.getEmailsData(it)
+        } ?: emptyList()
+    }
+
     override suspend fun contactExists(
         contactId: Int?,
         contactKeys: List<String>

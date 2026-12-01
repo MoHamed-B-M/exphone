@@ -8,5 +8,6 @@ interface ContactsRepository {
     fun getFavoriteContacts(): Flow<List<DialerContactEntity>>
     suspend fun toggleFavorite(contactId: Int, isFavorite: Boolean)
     suspend fun getContactNumbers(contactId: Int): List<String>
+    suspend fun getContactEmails(contactId: Int): List<String>
     suspend fun contactExists(contactId: Int?, contactKeys: List<String>): Boolean
 }

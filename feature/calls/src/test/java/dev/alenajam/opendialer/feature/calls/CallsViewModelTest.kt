@@ -202,6 +202,8 @@ private class FakeContactsRepository : ContactsRepository {
 
     override suspend fun getContactNumbers(contactId: Int): List<String> = emptyList()
 
+    override suspend fun getContactEmails(contactId: Int): List<String> = emptyList()
+
     override suspend fun contactExists(contactId: Int?, contactKeys: List<String>): Boolean = false
 
     fun emit(contacts: List<DialerContactEntity>) {

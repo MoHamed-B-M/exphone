@@ -44,4 +44,11 @@
     <string name="contact_details_phone" comment="Label for a contact phone number.">Phone</string>
     <string name="contact_details_sample_phone" comment="Sample phone number shown in the Contact Details preview.">+7 987 654-32-10</string>
     <string name="contact_details_sample_email" comment="Sample email address shown in the Contact Details preview.">ne@example.com</string>
+    <string name="contact_details_mobile" comment="Badge and phone subtitle shown for a mobile number.">Mobile</string>
+    <string name="contact_details_this_device" comment="Subtitle explaining that a phone number belongs to this device.">This device</string>
+    <string name="contact_details_detail_subtitle" comment="Formatted detail subtitle. %1$s is a label and %2$s is its source.">%1$s · %2$s</string>
+    <string name="contact_details_email_source" comment="Source label shown beneath a contact email address.">Google Account</string>
+    <string name="contact_details_no_details" comment="Message shown when a contact has no phone number or email address.">No phone number or email address saved</string>
+    <string name="contact_details_help_feedback" comment="Action that opens contact help and feedback.">Help &amp; feedback</string>
+    <string name="contact_details_help_url" translatable="false" comment="URL opened by the Contact Details help action.">https://support.google.com/contacts</string>
 </resources>

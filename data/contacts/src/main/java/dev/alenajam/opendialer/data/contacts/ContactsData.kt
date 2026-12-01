@@ -47,6 +47,23 @@ object ContactsData {
         return numbers.distinct()
     }
 
+    fun getEmailsCursor(contentResolver: ContentResolver, contactId: Int): Cursor? =
+        contentResolver.query(
+            ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Email.ADDRESS),
+            "${ContactsContract.CommonDataKinds.Email.CONTACT_ID} = ?",
+            arrayOf(contactId.toString()),
+            null
+        )
+
+    fun getEmailsData(cursor: Cursor): List<String> {
+        val emails = mutableListOf<String>()
+        while (cursor.moveToNext()) {
+            cursor.getString(0)?.takeIf { it.isNotBlank() }?.let(emails::add)
+        }
+        return emails.distinct()
+    }
+
     fun existsByIdCursor(contentResolver: ContentResolver, contactId: Int): Cursor? =
         contentResolver.query(
             ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId.toLong()),

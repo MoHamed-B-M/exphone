@@ -136,10 +136,11 @@ class CallsViewModel
     fun addToContact(number: String) =
         CommonUtils.addContactAsExisting(app, number)
 
+    fun findContactId(call: DialerCall): Int? =
+        ContactsHelper.getContactByPhoneNumber(app, call.contactInfo.number)?.id
+
     fun openContact(call: DialerCall) {
-        ContactsHelper.getContactByPhoneNumber(app, call.contactInfo.number)?.let {
-            CommonUtils.showContactDetail(app, it.id)
-        }
+        findContactId(call)?.let { CommonUtils.showContactDetail(app, it) }
     }
 
     fun unstarContact(contactId: Int) {
