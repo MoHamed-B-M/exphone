@@ -350,6 +350,7 @@ fun ExpressiveButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     defaultRadius: androidx.compose.ui.unit.Dp = 20.dp,
     pressedRadius: androidx.compose.ui.unit.Dp = 12.dp,
+    shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -357,7 +358,7 @@ fun ExpressiveButton(
         onClick = onClick,
         modifier = modifier.expressivePressScale(interactionSource, pressedScale = 0.96f),
         enabled = enabled,
-        shape = expressiveButtonShape(interactionSource, defaultRadius, pressedRadius),
+        shape = shape ?: expressiveButtonShape(interactionSource, defaultRadius, pressedRadius),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
@@ -372,6 +373,7 @@ fun ExpressiveTextButton(
     enabled: Boolean = true,
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     colors: ButtonColors = ButtonDefaults.textButtonColors(),
+    shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -379,7 +381,7 @@ fun ExpressiveTextButton(
         onClick = onClick,
         modifier = modifier.expressivePressScale(interactionSource, pressedScale = 0.96f),
         enabled = enabled,
-        shape = expressiveButtonShape(interactionSource, 16.dp, 10.dp),
+        shape = shape ?: expressiveButtonShape(interactionSource, 16.dp, 10.dp),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
@@ -395,6 +397,7 @@ fun ExpressiveOutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
     border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -402,7 +405,7 @@ fun ExpressiveOutlinedButton(
         onClick = onClick,
         modifier = modifier.expressivePressScale(interactionSource, pressedScale = 0.96f),
         enabled = enabled,
-        shape = expressiveButtonShape(interactionSource, 20.dp, 12.dp),
+        shape = shape ?: expressiveButtonShape(interactionSource, 20.dp, 12.dp),
         colors = colors,
         border = border,
         contentPadding = contentPadding,

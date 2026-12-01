@@ -100,9 +100,9 @@ fun IncomingCallControls(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(bottom = 28.dp, top = 12.dp, start = 20.dp, end = 20.dp),
+            .padding(bottom = 72.dp, top = 12.dp, start = 20.dp, end = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(28.dp)
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         Surface(
             onClick = { showQuickResponses = true },
@@ -199,9 +199,10 @@ private fun SlideToAnswerTrack(
     val answerGreen = Color(0xFF1E8E3E)
     val declineRed = Color(0xFFD93025)
 
-    val trackHeight = 74.dp
-    val thumbSize = 64.dp
-    val horizontalPadding = 5.dp
+    val trackHeight = 88.dp
+    val thumbWidth = 96.dp
+    val thumbHeight = 74.dp
+    val horizontalPadding = 7.dp
 
     val offsetX = remember { Animatable(0f) }
     var settled by remember { mutableStateOf(false) }
@@ -254,9 +255,9 @@ private fun SlideToAnswerTrack(
             .height(trackHeight)
     ) {
         val trackWidthPx = with(density) { maxWidth.toPx() }
-        val thumbSizePx = with(density) { thumbSize.toPx() }
+        val thumbWidthPx = with(density) { thumbWidth.toPx() }
         val paddingPx = with(density) { horizontalPadding.toPx() }
-        val maxOffset = ((trackWidthPx - thumbSizePx) / 2f - paddingPx).coerceAtLeast(1f)
+        val maxOffset = ((trackWidthPx - thumbWidthPx) / 2f - paddingPx).coerceAtLeast(1f)
 
         val progress = (offsetX.value / maxOffset).coerceIn(-1f, 1f)
         val rightProgress = progress.coerceAtLeast(0f)
@@ -309,7 +310,7 @@ private fun SlideToAnswerTrack(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 24.dp),
+                        .padding(horizontal = 28.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -322,7 +323,7 @@ private fun SlideToAnswerTrack(
                         textAlign = TextAlign.Start,
                         maxLines = 1,
                     )
-                    Spacer(modifier = Modifier.width(thumbSize))
+                    Spacer(modifier = Modifier.width(thumbWidth))
                     Text(
                         text = answerDescription,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight(answerWeight.coerceIn(400, 700))),
@@ -340,13 +341,13 @@ private fun SlideToAnswerTrack(
                     contentAlignment = Alignment.Center
                 ) {
                     Surface(
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(50),
                         color = Color.White,
                         shadowElevation = 0.dp,
                         tonalElevation = 0.dp,
                         modifier = Modifier
                             .offset { IntOffset(dragOffset.roundToInt(), 0) }
-                            .size(thumbSize)
+                            .size(width = thumbWidth, height = thumbHeight)
                             .semantics {
                                 contentDescription = "$answerDescription. $slideHint"
                                 role = Role.Button
@@ -393,7 +394,7 @@ private fun SlideToAnswerTrack(
                                 contentDescription = null,
                                 tint = iconTint,
                                 modifier = Modifier
-                                    .size(30.dp)
+                                    .size(34.dp)
                                     .graphicsLayer { rotationZ = iconRotation }
                             )
                         }
