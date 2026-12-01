@@ -27,13 +27,17 @@
     <string name="screen_about_title" comment="Title of the About screen.">About</string>
     <string name="about_section_developer" comment="Heading for developer information on the About screen.">Developer</string>
     <string name="about_section_community" comment="Heading for community links on the About screen.">Community</string>
+    <string name="about_section_fork" comment="Heading for the upstream project credit on the About screen.">Fork</string>
     <string name="about_section_open_source" comment="Heading for source-code and support links on the About screen.">Open source and support</string>
     <string name="about_section_credits" comment="Heading for third-party credits on the About screen.">Credits</string>
     <string name="typography_credit_title" comment="Title of the font credit card on the About screen.">Typography</string>
-    <string name="developer_credit" translatable="false">Alen Ajam</string>
-    <string name="developer_domain" translatable="false">alenajam.dev</string>
+    <string name="developer_credit" translatable="false">Hamma</string>
+    <string name="developer_domain" translatable="false">github.com/MoHamed-B-M</string>
     <string name="developer_website" comment="Description of the developer website link. %1$s is the website domain.">Visit %1$s</string>
-    <string name="url_developer" translatable="false">https://alenajam.dev</string>
+    <string name="url_developer" translatable="false">https://github.com/MoHamed-B-M</string>
+    <string name="forked_from_title" translatable="false">OpenDialer</string>
+    <string name="forked_from_description" comment="Explains that this app is based on the upstream OpenDialer project.">This app is forked from oxcened/opendialer, the original project by Alen Ajam.</string>
+    <string name="url_fork_upstream" translatable="false">https://github.com/oxcened/opendialer</string>
     <string name="join_discord" comment="Title of the community Discord link on the About screen.">Join the Discord</string>
     <string name="discord_description" comment="Description of the community Discord link on the About screen.">Chat with the community and follow development</string>
     <string name="url_discord" translatable="false">https://discord.gg/j9797nCn64</string>
@@ -47,13 +51,13 @@
     <string name="url_feature_requests" translatable="false">https://opendialer.fider.io/</string>
     <string name="view_source_code" comment="Title of the source-code link on the About screen.">View source code</string>
     <string name="open_source_description" comment="Description of the source-code link on the About screen.">%1$s is open source. Explore the code and contribute on GitHub.</string>
-    <string name="url_github_opendialer" translatable="false">https://github.com/oxcened/opendialer</string>
+    <string name="url_github_opendialer" translatable="false">https://github.com/MoHamed-B-M/exphone</string>
     <string name="report_an_issue" comment="Title of the issue-reporting link on the About screen.">Report an issue</string>
     <string name="issues_description" comment="Description of the issue-reporting link on the About screen.">Found a bug or have an idea? Open an issue on GitHub.</string>
-    <string name="url_github_issues" translatable="false">https://github.com/oxcened/opendialer/issues</string>
+    <string name="url_github_issues" translatable="false">https://github.com/MoHamed-B-M/exphone/issues</string>
     <string name="contact_developer" comment="Title of the developer email link on the About screen.">Contact</string>
-    <string name="contact_email" translatable="false">hello@alenajam.dev</string>
-    <string name="url_contact_email" translatable="false">mailto:hello@alenajam.dev</string>
+    <string name="contact_email" translatable="false">benmohamedm715@gmail.com</string>
+    <string name="url_contact_email" translatable="false">mailto:benmohamedm715@gmail.com</string>
     <string name="font_name" translatable="false"></string>
     <string name="font_author" translatable="false"></string>
     <string name="url_font" translatable="false"></string>

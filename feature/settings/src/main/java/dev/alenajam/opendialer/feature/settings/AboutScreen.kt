@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,8 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
-import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,7 +33,7 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
-    val openDialerName = stringResource(R.string.opendialer_name)
+    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
 
     Scaffold(
         topBar = {
@@ -72,8 +69,6 @@ fun AboutScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-
             Text(
                 text = stringResource(R.string.version, packageInfo.versionName.orEmpty()),
                 style = MaterialTheme.typography.bodyLarge
@@ -85,155 +80,115 @@ fun AboutScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Text(
-                modifier = Modifier.padding(top = 12.dp),
+            AboutSectionHeader(
                 text = stringResource(R.string.about_section_developer),
-                style = MaterialTheme.typography.titleMedium
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            AboutLinkCard(
+                title = stringResource(R.string.developer_credit),
+                description = stringResource(
+                    R.string.developer_website,
+                    stringResource(R.string.developer_domain)
+                ),
+                uri = stringResource(R.string.url_developer),
+                roundTop = true,
+                roundBottom = false
+            )
+            AboutLinkCard(
+                title = stringResource(R.string.contact_developer),
+                description = stringResource(R.string.contact_email),
+                uri = stringResource(R.string.url_contact_email),
+                roundTop = false,
+                roundBottom = true
             )
 
-            Column {
-                AboutLinkCard(
-                    title = stringResource(R.string.developer_credit),
-                    description = stringResource(
-                        R.string.developer_website,
-                        stringResource(R.string.developer_domain)
-                    ),
-                    uri = stringResource(R.string.url_developer),
-                    roundTop = true,
-                    roundBottom = true
-                )
-            }
-
-            Text(
-                modifier = Modifier.padding(top = 4.dp),
-                text = stringResource(R.string.about_section_community),
-                style = MaterialTheme.typography.titleMedium
+            AboutSectionHeader(
+                text = stringResource(R.string.about_section_fork),
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            AboutLinkCard(
+                title = stringResource(R.string.forked_from_title),
+                description = stringResource(R.string.forked_from_description),
+                uri = stringResource(R.string.url_fork_upstream),
+                roundTop = true,
+                roundBottom = true
             )
 
-            Column {
-                val additionalTranslationProjectTitle =
-                    stringResource(R.string.additional_translation_project_title)
-                val additionalTranslationProjectDescription =
-                    stringResource(R.string.contribute_translations_description, appName)
-                val additionalTranslationProjectUri =
-                    stringResource(R.string.url_additional_translation_project)
-
-                AboutLinkCard(
-                    title = stringResource(R.string.join_discord),
-                    description = stringResource(R.string.discord_description),
-                    uri = stringResource(R.string.url_discord),
-                    roundTop = true,
-                    roundBottom = false
-                )
-
-                if (additionalTranslationProjectTitle.isNotBlank() &&
-                    additionalTranslationProjectDescription.isNotBlank() &&
-                    additionalTranslationProjectUri.isNotBlank()
-                ) {
-                    AboutLinkCard(
-                        title = additionalTranslationProjectTitle,
-                        description = additionalTranslationProjectDescription,
-                        uri = additionalTranslationProjectUri,
-                        roundTop = false,
-                        roundBottom = false
-                    )
-                }
-
-                AboutLinkCard(
-                    title = stringResource(R.string.contribute_translations),
-                    description = stringResource(
-                        R.string.contribute_translations_description,
-                        openDialerName
-                    ),
-                    uri = stringResource(R.string.url_crowdin_opendialer),
-                    roundTop = false,
-                    roundBottom = false
-                )
-
-                AboutLinkCard(
-                    title = stringResource(R.string.feature_requests),
-                    description = stringResource(R.string.feature_requests_description, appName),
-                    uri = stringResource(R.string.url_feature_requests),
-                    roundTop = false,
-                    roundBottom = true
-                )
-            }
-
-            Text(
-                modifier = Modifier.padding(top = 4.dp),
+            AboutSectionHeader(
                 text = stringResource(R.string.about_section_open_source),
-                style = MaterialTheme.typography.titleMedium
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            AboutLinkCard(
+                title = stringResource(R.string.view_source_code),
+                description = stringResource(R.string.open_source_description, appName),
+                uri = stringResource(R.string.url_github_opendialer),
+                roundTop = true,
+                roundBottom = false
+            )
+            AboutLinkCard(
+                title = stringResource(R.string.report_an_issue),
+                description = stringResource(R.string.issues_description),
+                uri = stringResource(R.string.url_github_issues),
+                roundTop = false,
+                roundBottom = true
             )
 
-            Column {
-                AboutLinkCard(
-                    title = stringResource(R.string.view_source_code),
-                    description = stringResource(R.string.open_source_description, appName),
-                    uri = stringResource(R.string.url_github_opendialer),
-                    roundTop = true,
-                    roundBottom = false
-                )
-
-                AboutLinkCard(
-                    title = stringResource(R.string.report_an_issue),
-                    description = stringResource(R.string.issues_description),
-                    uri = stringResource(R.string.url_github_issues),
-                    roundTop = false,
-                    roundBottom = false
-                )
-
-                AboutLinkCard(
-                    title = stringResource(R.string.contact_developer),
-                    description = stringResource(R.string.contact_email),
-                    uri = stringResource(R.string.url_contact_email),
-                    roundTop = false,
-                    roundBottom = true
-                )
-            }
-
-            val fontName = stringResource(R.string.font_name)
-            val fontAuthor = stringResource(R.string.font_author)
-            val fontUri = stringResource(R.string.url_font)
-            val iconDesigner = stringResource(R.string.icon_designer)
-            val iconDesignerUri = stringResource(R.string.url_icon_designer)
-            val hasFontCredit = fontName.isNotBlank() && fontAuthor.isNotBlank()
-            val hasIconCredit = iconDesigner.isNotBlank()
-            if (hasFontCredit || hasIconCredit) {
-                Text(
-                    modifier = Modifier.padding(top = 4.dp),
-                    text = stringResource(R.string.about_section_credits),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Column {
-                    if (hasFontCredit && fontUri.isBlank()) {
-                        AboutInfoCard(
-                            title = stringResource(R.string.typography_credit_title),
-                            description = stringResource(R.string.font_credit_format, fontName, fontAuthor),
-                            roundTop = true,
-                            roundBottom = !hasIconCredit
-                        )
-                    } else if (hasFontCredit) {
-                        AboutLinkCard(
-                            title = stringResource(R.string.typography_credit_title),
-                            description = stringResource(R.string.font_credit_format, fontName, fontAuthor),
-                            uri = fontUri,
-                            roundTop = true,
-                            roundBottom = !hasIconCredit
-                        )
-                    }
-                    if (hasIconCredit) {
-                        AboutLinkCard(
-                            title = stringResource(R.string.icon_credit_title),
-                            description = stringResource(R.string.icon_credit_format, iconDesigner),
-                            uri = iconDesignerUri,
-                            roundTop = !hasFontCredit,
-                            roundBottom = true
-                        )
-                    }
-                }
-            }
+            AboutCredits()
         }
     }
+}
+
+@Composable
+private fun AboutCredits() {
+    val fontName = stringResource(R.string.font_name)
+    val fontAuthor = stringResource(R.string.font_author)
+    val fontUri = stringResource(R.string.url_font)
+    val iconDesigner = stringResource(R.string.icon_designer)
+    val iconDesignerUri = stringResource(R.string.url_icon_designer)
+    val hasFontCredit = fontName.isNotBlank() && fontAuthor.isNotBlank()
+    val hasIconCredit = iconDesigner.isNotBlank()
+    if (!hasFontCredit && !hasIconCredit) return
+
+    AboutSectionHeader(
+        text = stringResource(R.string.about_section_credits),
+        modifier = Modifier.padding(top = 4.dp)
+    )
+    if (hasFontCredit) {
+        if (fontUri.isBlank()) {
+            AboutInfoCard(
+                title = stringResource(R.string.typography_credit_title),
+                description = stringResource(R.string.font_credit_format, fontName, fontAuthor),
+                roundTop = true,
+                roundBottom = !hasIconCredit
+            )
+        } else {
+            AboutLinkCard(
+                title = stringResource(R.string.typography_credit_title),
+                description = stringResource(R.string.font_credit_format, fontName, fontAuthor),
+                uri = fontUri,
+                roundTop = true,
+                roundBottom = !hasIconCredit
+            )
+        }
+    }
+    if (hasIconCredit) {
+        AboutLinkCard(
+            title = stringResource(R.string.icon_credit_title),
+            description = stringResource(R.string.icon_credit_format, iconDesigner),
+            uri = iconDesignerUri,
+            roundTop = !hasFontCredit,
+            roundBottom = true
+        )
+    }
+}
+
+@Composable
+private fun AboutSectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        modifier = modifier.padding(horizontal = 4.dp),
+        text = text,
+        style = MaterialTheme.typography.titleMedium
+    )
 }
 
 @Composable
@@ -244,10 +199,10 @@ private fun AboutInfoCard(
     roundBottom: Boolean
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         shape = groupedCardShape(roundTop, roundBottom),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
     ) {
@@ -266,11 +221,11 @@ private fun AboutLinkCard(
     val uriHandler = LocalUriHandler.current
 
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         onClick = { uriHandler.openUri(uri) },
         shape = groupedCardShape(roundTop, roundBottom),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
     ) {
@@ -279,10 +234,10 @@ private fun AboutLinkCard(
 }
 
 private fun groupedCardShape(roundTop: Boolean, roundBottom: Boolean) = RoundedCornerShape(
-    topStart = if (roundTop) 20.dp else 2.dp,
-    topEnd = if (roundTop) 20.dp else 2.dp,
-    bottomStart = if (roundBottom) 20.dp else 2.dp,
-    bottomEnd = if (roundBottom) 20.dp else 2.dp
+    topStart = if (roundTop) 28.dp else 4.dp,
+    topEnd = if (roundTop) 28.dp else 4.dp,
+    bottomStart = if (roundBottom) 28.dp else 4.dp,
+    bottomEnd = if (roundBottom) 28.dp else 4.dp
 )
 
 @Composable
