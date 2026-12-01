@@ -150,7 +150,6 @@ private fun SetupStep(
                 ExpressiveButton(
                     onClick = onAction,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
                 ) {
                     Text(text = actionLabel)
                 }
@@ -165,7 +164,6 @@ private fun SetupStep(
                     ExpressiveOutlinedButton(
                         onClick = onAssistanceAction,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
                     ) {
                         Text(text = assistanceActionLabel)
                     }
