@@ -42,4 +42,6 @@
     <string name="action_cancel" comment="Button that closes the quick-response panel without sending a message.">Cancel</string>
     <string name="write_your_own" comment="Option for composing a custom reply instead of using a preset response.">Write your own…</string>
     <string name="call_screen_label" comment="Small label at the top of the call screen.">Phone</string>
+    <string name="slide_to_answer_hint" comment="Accessibility hint for the incoming-call slider that answers the call.">Slide right to answer, left to decline</string>
+    <string name="slide_to_answer_action" comment="Accessibility action that answers the call from the slider.">Answer call</string>
 </resources>

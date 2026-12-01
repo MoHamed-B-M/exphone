@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.core.common.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -99,14 +101,20 @@ private fun RowScope.DigitButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     var handledOnPress by remember { mutableStateOf(false) }
 
+    val reduceMotion = LocalReduceMotion.current
     val containerColor by animateColorAsState(
         targetValue = if (isPressed) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
-        animationSpec = ExpressiveMotion.standardColor,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.standardColor,
         label = "dialpadKeyContainer"
+    )
+    val cornerRadius by animateDpAsState(
+        targetValue = if (isPressed) 34.dp else 28.dp,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.emphasizedDp,
+        label = "dialpadKeyCorner"
     )
 
     LaunchedEffect(isPressed) {
@@ -141,7 +149,7 @@ private fun RowScope.DigitButton(
             )
             .semantics { role = Role.Button },
         color = containerColor,
-        shape = ExpressiveShapes.key
+        shape = RoundedCornerShape(cornerRadius)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

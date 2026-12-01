@@ -41,4 +41,6 @@
     <string name="action_send" comment="Button that sends the typed quick-response message.">Send</string>
     <string name="action_cancel" comment="Button that closes the quick-response panel without sending a message.">Avbryt</string>
     <string name="write_your_own" comment="Option for composing a custom reply instead of using a preset response.">Skriv ditt eget svar…</string>
+    <string name="slide_to_answer_hint" comment="Accessibility hint for the incoming-call slider that answers the call.">Slide to answer</string>
+    <string name="slide_to_answer_action" comment="Accessibility action that answers the call from the slider.">Answer call</string>
 </resources>

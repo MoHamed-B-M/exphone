@@ -655,7 +655,8 @@ private fun Footer(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (embedded) Modifier else Modifier.navigationBarsPadding()),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
