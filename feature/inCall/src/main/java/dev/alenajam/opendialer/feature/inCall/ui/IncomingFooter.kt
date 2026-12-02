@@ -42,7 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +74,11 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+// Reference tints from the Google Dialer swipe control.
+private val AnswerGreen = Color(0xFF1E8E3E)
+private val DeclineRed = Color(0xFFC53929)
+private val HangupRed = Color(0xFFD93025)
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,6 +123,7 @@ fun IncomingCallControls(
             color = colors.surfaceContainerHigh,
             contentColor = messageContentColor,
             interactionSource = messageInteraction,
+            tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             modifier = Modifier.expressivePressScale(
                 interactionSource = messageInteraction,
@@ -209,14 +217,12 @@ private fun SlideToAnswerTrack(
     val colors = MaterialTheme.colorScheme
 
     val trackColor = colors.surfaceContainerHigh
-    val labelColor = colors.onSurface
     val thumbColor = Color.White
-    val thumbIconTint = colors.onSurface
 
     val trackHeight = 88.dp
-    val thumbWidth = 96.dp
-    val thumbHeight = 74.dp
-    val horizontalPadding = 7.dp
+    val thumbWidth = 88.dp
+    val thumbHeight = 72.dp
+    val horizontalPadding = 8.dp
 
     val offsetX = remember { Animatable(0f) }
     var settled by remember { mutableStateOf(false) }
@@ -260,9 +266,14 @@ private fun SlideToAnswerTrack(
         val rightProgress = progress.coerceAtLeast(0f)
         val leftProgress = abs(progress.coerceAtMost(0f))
 
-        val answerAlpha = (1f - leftProgress * 1.4f).coerceIn(0f, 1f)
-        val declineAlpha = (1f - rightProgress * 1.4f).coerceIn(0f, 1f)
+        // Fade each label as the thumb approaches its end of the track.
+        val answerAlpha = (1f - rightProgress * 1.35f).coerceIn(0f, 1f)
+        val declineAlpha = (1f - leftProgress * 1.35f).coerceIn(0f, 1f)
         val dragOffset = offsetX.value + (if (!isDragging && !settled) idleNudge.value else 0f)
+
+        // Green at rest/answer, morphing to hang-up red as the thumb moves toward decline.
+        val thumbIconTint = lerp(AnswerGreen, HangupRed, leftProgress.coerceIn(0f, 1f))
+        val thumbIconRotation = 135f * leftProgress
 
         fun settle(target: Float, action: (() -> Unit)? = null) {
             if (settled) return
@@ -287,7 +298,7 @@ private fun SlideToAnswerTrack(
         Surface(
             shape = ExpressiveShapes.pill,
             color = trackColor,
-            contentColor = labelColor,
+            contentColor = colors.onSurface,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             modifier = Modifier.fillMaxSize()
@@ -303,7 +314,7 @@ private fun SlideToAnswerTrack(
                     Text(
                         text = declineDescription,
                         style = MaterialTheme.typography.titleMedium,
-                        color = labelColor,
+                        color = DeclineRed,
                         modifier = Modifier
                             .weight(1f)
                             .alpha(declineAlpha),
@@ -315,7 +326,7 @@ private fun SlideToAnswerTrack(
                     Text(
                         text = answerDescription,
                         style = MaterialTheme.typography.titleMedium,
-                        color = labelColor,
+                        color = AnswerGreen,
                         modifier = Modifier
                             .weight(1f)
                             .alpha(answerAlpha),
@@ -359,7 +370,12 @@ private fun SlideToAnswerTrack(
                                 orientation = Orientation.Horizontal,
                                 state = rememberDraggableState { delta ->
                                     val newValue = (offsetX.value + delta).coerceIn(-maxOffset, maxOffset)
-                                    scope.launch { offsetX.snapTo(newValue) }
+                                    scope.launch {
+                                        offsetX.snapTo(newValue)
+                                        if (!settled && abs(newValue) >= maxOffset * 0.7f) {
+                                            if (newValue > 0f) settle(maxOffset, onAnswer) else settle(-maxOffset, onDecline)
+                                        }
+                                    }
                                 },
                                 onDragStarted = {
                                     isDragging = true
@@ -369,11 +385,7 @@ private fun SlideToAnswerTrack(
                                 },
                                 onDragStopped = {
                                     isDragging = false
-                                    when {
-                                        offsetX.value >= maxOffset * 0.7f -> settle(maxOffset, onAnswer)
-                                        offsetX.value <= -maxOffset * 0.7f -> settle(-maxOffset, onDecline)
-                                        else -> settle(0f, null)
-                                    }
+                                    if (!settled) settle(0f, null)
                                 }
                             )
                     ) {
@@ -382,7 +394,9 @@ private fun SlideToAnswerTrack(
                                 icon = icons.phoneFilled,
                                 contentDescription = null,
                                 tint = thumbIconTint,
-                                modifier = Modifier.size(34.dp)
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .rotate(thumbIconRotation),
                             )
                         }
                     }
