@@ -6,12 +6,15 @@ import dev.alenajam.opendialer.core.common.functional.Either
 import javax.inject.Inject
 
 class DialerRepositoryImpl
-@Inject constructor(private val app: Application) : DialerRepository {
+@Inject constructor(
+    private val app: Application,
+    private val contactSearchIndex: ContactSearchIndex,
+) : DialerRepository {
     override suspend fun searchContacts(
         query: String
     ): Either<Failure, List<DialerSearchContactEntity>> {
         SearchContactsData.getCursor(app.contentResolver, query)?.use {
-            val data = SearchContactsData.getData(it)
+            val data = SearchContactsData.getData(app, it)
             return Either.Right(data)
         }
 
@@ -20,12 +23,6 @@ class DialerRepositoryImpl
 
     override suspend fun searchContactsDialpad(
         query: String
-    ): Either<Failure, List<DialerSearchContactEntity>> {
-        SearchContactsDialpadData.getCursor(app.contentResolver)?.use {
-            val data = SearchContactsDialpadData.getData(app, it, query)
-            return Either.Right(data)
-        }
-
-        return Either.Left(Failure.NoData)
-    }
+    ): Either<Failure, List<DialerSearchContactEntity>> =
+        Either.Right(contactSearchIndex.search(query))
 }

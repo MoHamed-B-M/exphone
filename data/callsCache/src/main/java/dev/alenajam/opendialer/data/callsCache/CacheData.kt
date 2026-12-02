@@ -2,8 +2,8 @@ package dev.alenajam.opendialer.data.callsCache
 
 import android.content.Context
 import android.provider.ContactsContract
-import android.telephony.PhoneNumberUtils
 import dev.alenajam.opendialer.core.aosp.UriUtils
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 
 object CacheData {
     fun getContactInfoByNumber(
@@ -69,7 +69,11 @@ object CacheData {
     ): ContactInfo {
         val formattedNumber: String =
             ContactInfoHelper(context).formatPhoneNumber(number, null, countryIso)
-        val normalizedNumber = PhoneNumberUtils.formatNumberToE164(number, countryIso)
+        val normalizedNumber = PhoneNumbers.toE164(
+            context,
+            number,
+            countryIso?.takeIf { it.isNotBlank() } ?: PhoneNumbers.region(context),
+        )
         return ContactInfo(
             number = number,
             lookupUri = UriUtils.uriToString(

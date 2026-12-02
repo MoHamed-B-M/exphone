@@ -2,7 +2,6 @@ package dev.alenajam.opendialer.feature.contactsSearch
 
 import android.app.Application
 import android.app.Activity
-import android.telephony.PhoneNumberUtils
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +12,7 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.CallsRepository
 import dev.alenajam.opendialer.data.calls.DialerCallEntity
@@ -46,6 +46,7 @@ class SearchContactsViewModel
     // both navigation owners can create the ViewModel safely.
     val prefilledNumber = savedStateHandle.get<String>("prefilledNumber").orEmpty()
     private var callsJob: Job? = null
+    private var dialpadSearchJob: Job? = null
 
     init {
         _hasRuntimePermission.value = PermissionUtils.hasSearchPermission(app)
@@ -80,16 +81,17 @@ class SearchContactsViewModel
 
     fun searchContactsByDialpad(query: String) {
         if (!hasRuntimePermission.value) return
-        searchContactsDialpadUseCase(
+        dialpadSearchJob?.cancel()
+        // Normalize once: the index matches dialable digits, so prefilled numbers such as
+        // "+216 12 345 678" (tel: intents) behave like numbers typed on the keypad.
+        val normalizedQuery = SmartDialNameMatcher.normalizeNumber(app, query)
+            .ifEmpty { query }
+        dialpadSearchJob = searchContactsDialpadUseCase(
             viewModelScope,
-            SearchContactsDialpadParams(query)
+            SearchContactsDialpadParams(normalizedQuery)
         ) {
             it.fold({}) { res ->
-                handleResult(
-                    SmartDialNameMatcher.normalizeNumber(app, query),
-                    res,
-                    isDialpadSearch = true,
-                )
+                handleResult(normalizedQuery, res, isDialpadSearch = true)
             }
         }
     }
@@ -129,7 +131,7 @@ class SearchContactsViewModel
     }
 
     fun getHistoryIds(number: String): List<Int> = _calls.value
-        .filter { PhoneNumberUtils.compare(it.number, number) }
+        .filter { PhoneNumbers.sameNumber(app, it.number, number) }
         .map { it.id }
 
     fun getLastOutgoingNumber(): String? = _calls.value

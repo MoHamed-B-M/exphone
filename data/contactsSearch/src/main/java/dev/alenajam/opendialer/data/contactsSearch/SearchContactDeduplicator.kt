@@ -1,10 +1,15 @@
 package dev.alenajam.opendialer.data.contactsSearch
 
-import android.telephony.PhoneNumberUtils
+import android.content.Context
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 
 internal object SearchContactDeduplicator {
-    fun deduplicate(contacts: List<DialerSearchContactEntity>): List<DialerSearchContactEntity> =
+    fun deduplicate(
+        context: Context,
+        contacts: List<DialerSearchContactEntity>,
+        region: String = PhoneNumbers.region(context),
+    ): List<DialerSearchContactEntity> =
         contacts.distinctBy { contact ->
-            contact.contactId to PhoneNumberUtils.normalizeNumber(contact.number)
+            contact.contactId to PhoneNumbers.matchKey(context, contact.number, region)
         }
 }

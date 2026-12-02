@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.data.contactsSearch
 
 import android.content.ContentResolver
+import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.provider.ContactsContract
@@ -30,7 +31,7 @@ object SearchContactsData {
             ContactsContract.CommonDataKinds.Phone.SORT_KEY_PRIMARY
         )
 
-    fun getData(cursor: Cursor): List<DialerSearchContactEntity> {
+    fun getData(context: Context, cursor: Cursor): List<DialerSearchContactEntity> {
         val list = mutableListOf<DialerSearchContactEntity>()
         if (cursor.moveToFirst()) {
             do {
@@ -57,6 +58,6 @@ object SearchContactsData {
                 )
             } while (cursor.moveToNext())
         }
-        return SearchContactDeduplicator.deduplicate(list)
+        return SearchContactDeduplicator.deduplicate(context, list)
     }
 }

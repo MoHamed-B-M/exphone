@@ -77,6 +77,28 @@ public class SmartDialNameMatcher {
     }
 
     /**
+     * Maps a display name to its dialpad digit sequence, marking separators (spaces, punctuation,
+     * characters without a dialpad equivalent) with a space. This mirrors the character handling
+     * in {@link #matchesCombination} and lets callers pre-index names without running the full
+     * matcher on every keystroke.
+     */
+    public static String getDialpadDigits(Context context, String displayName) {
+        StringBuilder builder = new StringBuilder(displayName.length());
+        for (int i = 0; i < displayName.length(); i++) {
+            char ch = CompositeSmartDialMap.normalizeCharacter(context, displayName.charAt(i));
+            if (CompositeSmartDialMap.isValidDialpadCharacter(context, ch)) {
+                if (CompositeSmartDialMap.isValidDialpadAlphabeticChar(context, ch)) {
+                    ch = CompositeSmartDialMap.getDialpadNumericCharacter(context, ch);
+                }
+                builder.append(ch);
+            } else {
+                builder.append(' ');
+            }
+        }
+        return builder.toString();
+    }
+
+    /**
      * Constructs empty highlight mask. Bit 0 at a position means there is no match, Bit 1 means there
      * is a match and should be highlighted in the TextView.
      *

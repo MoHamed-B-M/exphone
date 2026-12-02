@@ -76,6 +76,7 @@ import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.rememberAppIsDarkTheme
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.getActivity
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
@@ -464,6 +465,10 @@ private fun ResultRow(
     onHistory: () -> Unit
 ) {
     val context = LocalContext.current
+    val region = remember(context) { PhoneNumbers.region(context) }
+    val displayNumber = remember(contact.number, region) {
+        PhoneNumbers.formatForDisplay(context, contact.number, region)
+    }
     val phoneType = if (
         contact.phoneType == ContactsContract.CommonDataKinds.Phone.TYPE_CUSTOM &&
         !contact.label.isNullOrBlank()
@@ -472,7 +477,7 @@ private fun ResultRow(
     } else {
         stringResource(ContactsContract.CommonDataKinds.Phone.getTypeLabelResource(contact.phoneType))
     }
-    val title = if (contact.name.isNotBlank()) contact.name else contact.number
+    val title = if (contact.name.isNotBlank()) contact.name else displayNumber
     val highlightedTitle = highlightSearchMatch(
         context = context,
         text = title,
@@ -482,7 +487,7 @@ private fun ResultRow(
     )
     val highlightedNumber = highlightSearchMatch(
         context = context,
-        text = contact.number,
+        text = displayNumber,
         query = query,
         isDialpadSearch = isDialpadSearch,
         isPhoneNumber = true,
@@ -726,6 +731,13 @@ private fun Footer(
     val keyColor = lerp(sheetColor, Color.White, if (darkTheme) 0.06f else 0.8f)
     val keySubtitleColor = colors.onSurfaceVariant.copy(alpha = 0.7f)
     val isTyping = query.isNotEmpty()
+    val region = remember(context) { PhoneNumbers.region(context) }
+    val numberTransformation = remember(query, region) {
+        DialpadNumberVisualTransformation(
+            original = query,
+            formatted = PhoneNumbers.formatAsYouType(context, query, region),
+        )
+    }
 
     Surface(
         modifier = Modifier
@@ -780,6 +792,7 @@ private fun Footer(
                         fontSize = MaterialTheme.typography.headlineMedium.fontSize
                     ),
                     cursorBrush = SolidColor(colors.primary),
+                    visualTransformation = numberTransformation,
                     decorationBox = { innerTextField ->
                         Box(
                             modifier = Modifier.fillMaxSize(),

@@ -1,7 +1,6 @@
 package dev.alenajam.opendialer.feature.contacts
 
 import android.app.Application
-import android.telephony.PhoneNumberUtils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,6 +9,7 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 import dev.alenajam.opendialer.data.calls.CallsRepository
 import dev.alenajam.opendialer.data.calls.DialerCallEntity
 import dev.alenajam.opendialer.data.contacts.ContactsRepository
@@ -90,7 +90,7 @@ class ContactsViewModel
     fun sendMessage(number: String) = CommonUtils.makeSms(app, number)
 
     fun getHistoryIds(number: String): List<Int> = _calls.value
-        .filter { PhoneNumberUtils.compare(it.number, number) }
+        .filter { PhoneNumbers.sameNumber(app, it.number, number) }
         .map { it.id }
 
     fun openContact(contactId: Int) {
