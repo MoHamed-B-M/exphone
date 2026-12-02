@@ -106,7 +106,6 @@ fun ContactDetailsScreen(
     AppProviders(
         icons = icons,
         themeExtension = themeExtension,
-        dynamicColor = true,
         inCallScreen = inCallScreen,
     ) {
         ContactDetailsContent(state = state, callbacks = callbacks)
@@ -530,7 +529,7 @@ private fun DetailInfoRow(
 
 @Composable
 private fun ContactDetailsPreviewContent() {
-    AppProviders(dynamicColor = true) {
+    AppProviders {
         ContactDetailsContent(
             state = ContactDetailsUiState(
                 name = stringResource(R.string.contact_details_name),

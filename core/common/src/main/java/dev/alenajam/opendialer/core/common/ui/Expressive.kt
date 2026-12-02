@@ -2,12 +2,13 @@ package dev.alenajam.opendialer.core.common.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
@@ -48,36 +49,47 @@ object ExpressiveShapes {
     val avatar = RoundedCornerShape(percent = 50)
 }
 
+/**
+ * Material 3 Expressive motion scheme tokens.
+ *
+ * The values mirror `androidx.compose.material3.tokens.ExpressiveMotionTokens`:
+ * **spatial** springs move position, size and corner radius, while **effects** springs
+ * (critical damping) carry color, alpha and elevation. Fast tokens handle small, frequent
+ * feedback such as press states; slow tokens handle large surfaces that need to settle
+ * gently. Pick a token with the *scale of the change*, not with the widget.
+ */
 object ExpressiveMotion {
-    const val Short1 = 100
-    const val Short2 = 150
-    const val Medium1 = 250
-    const val Medium2 = 350
+    private const val FastSpatialDamping = 0.6f
+    private const val FastSpatialStiffness = 800f
+    private const val DefaultSpatialDamping = 0.8f
+    private const val DefaultSpatialStiffness = 380f
+    private const val SlowSpatialDamping = 0.8f
+    private const val SlowSpatialStiffness = 200f
 
-    val standard = spring<Float>(
-        dampingRatio = 0.85f,
-        stiffness = 520f
-    )
+    private const val FastEffectsDamping = 1f
+    private const val FastEffectsStiffness = 3800f
+    private const val DefaultEffectsDamping = 1f
+    private const val DefaultEffectsStiffness = 1600f
+    private const val SlowEffectsDamping = 1f
+    private const val SlowEffectsStiffness = 800f
 
-    val emphasized = spring<Float>(
-        dampingRatio = 0.72f,
-        stiffness = 360f
-    )
+    /** Snappy motion for press feedback, toggles and small shape morphs. */
+    fun <T> fastSpatial(): SpringSpec<T> = spring(FastSpatialDamping, FastSpatialStiffness)
 
-    val emphasizedDp = spring<Dp>(
-        dampingRatio = 0.72f,
-        stiffness = 360f
-    )
+    /** Signature expressive motion for pills, sheets, navigation and shared elements. */
+    fun <T> defaultSpatial(): SpringSpec<T> = spring(DefaultSpatialDamping, DefaultSpatialStiffness)
 
-    val standardColor = spring<androidx.compose.ui.graphics.Color>(
-        dampingRatio = 0.85f,
-        stiffness = 520f
-    )
+    /** Long, gentle settling for large surfaces that enter or leave the screen. */
+    fun <T> slowSpatial(): SpringSpec<T> = spring(SlowSpatialDamping, SlowSpatialStiffness)
 
-    val emphasizedColor = spring<androidx.compose.ui.graphics.Color>(
-        dampingRatio = 0.72f,
-        stiffness = 360f
-    )
+    /** Quick color/alpha change paired with [fastSpatial]. */
+    fun <T> fastEffects(): SpringSpec<T> = spring(FastEffectsDamping, FastEffectsStiffness)
+
+    /** Default color/alpha change paired with [defaultSpatial]. */
+    fun <T> defaultEffects(): SpringSpec<T> = spring(DefaultEffectsDamping, DefaultEffectsStiffness)
+
+    /** Slow color/alpha change paired with [slowSpatial]. */
+    fun <T> slowEffects(): SpringSpec<T> = spring(SlowEffectsDamping, SlowEffectsStiffness)
 }
 
 /**
@@ -96,10 +108,7 @@ fun Modifier.expressivePressScale(
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reduceMotion) pressedScale else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastSpatial(),
         label = "expressivePressScale"
     )
     return graphicsLayer {
@@ -117,9 +126,9 @@ fun expressiveButtonShape(
 ): RoundedCornerShape {
     val reduceMotion = LocalReduceMotion.current
     val pressed by interactionSource.collectIsPressedAsState()
-    val radius by androidx.compose.animation.core.animateDpAsState(
+    val radius by animateDpAsState(
         targetValue = if (pressed && !reduceMotion) pressedRadius else defaultRadius,
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.emphasizedDp,
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastSpatial(),
         label = "expressiveButtonShape"
     )
     return RoundedCornerShape(radius)

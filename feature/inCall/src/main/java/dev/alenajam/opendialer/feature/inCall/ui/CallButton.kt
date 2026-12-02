@@ -1,8 +1,8 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
@@ -68,11 +69,17 @@ internal fun CallButton(
     }
     val radius by animateDpAsState(
         targetValue = targetRadius,
-        animationSpec = spring<Dp>(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastSpatial(),
         label = "callButtonCornerRadius",
+    )
+    val labelColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> colors.onSurface.copy(alpha = 0.38f)
+            checked -> colors.onPrimaryContainer
+            else -> colors.onSurface
+        },
+        animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
+        label = "callButtonLabelColor",
     )
 
     Column(
@@ -113,11 +120,7 @@ internal fun CallButton(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelMedium,
-            color = when {
-                !enabled -> colors.onSurface.copy(alpha = 0.38f)
-                checked -> colors.onPrimaryContainer
-                else -> colors.onSurface
-            },
+            color = labelColor,
         )
     }
 }

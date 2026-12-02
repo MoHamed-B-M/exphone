@@ -11,6 +11,13 @@
     <string name="dark" comment="Theme option that always uses the dark color scheme.">深色</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">跟随系统设置</string>
     <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">系统</string>
+    <string name="display_colors" comment="Settings section title for dynamic color and app palette controls.">颜色</string>
+    <string name="dynamic_color" comment="Settings toggle that opts into wallpaper-derived Material You colors.">动态取色</string>
+    <string name="dynamic_color_description" comment="Settings toggle summary for wallpaper-derived colors.">匹配壁纸中的颜色</string>
+    <string name="app_color" comment="Settings section title for choosing a custom seed color.">应用颜色</string>
+    <string name="app_color_description" comment="Settings section summary while dynamic color is off.">选择应用调色板的种子颜色</string>
+    <string name="app_color_description_dynamic" comment="Settings section summary while dynamic color is on.">关闭动态取色以使用自定义颜色</string>
+    <string name="color_selected" comment="Accessibility label of the chosen color swatch checkmark.">已选颜色</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">主题</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">显示选项</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">选择 %1$s 的显示方式</string>

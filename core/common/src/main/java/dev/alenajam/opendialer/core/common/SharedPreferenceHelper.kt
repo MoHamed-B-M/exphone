@@ -11,6 +11,8 @@ import com.google.gson.reflect.TypeToken
 object SharedPreferenceHelper {
     const val SP_QUICK_RESPONSES = "SP_QUICK_RESPONSES"
     const val KEY_SETTING_THEME = "theme"
+    const val KEY_SETTING_DYNAMIC_COLOR = "dynamic_color"
+    const val KEY_SETTING_SEED_COLOR = "seed_color"
     const val KEY_SETTING_DEFAULT = "default"
     const val KEY_SETTING_SOUND_VIBRATION = "sound"
     const val KEY_SETTING_QUICK_RESPONSES = "quick_responses"
@@ -18,6 +20,7 @@ object SharedPreferenceHelper {
     const val KEY_SETTING_NOTIFICATION_SETTINGS = "notificationSettings"
     const val KEY_SETTING_UPDATE_CHECKS = "update_checks"
     private const val KEY_CALL_LOG_FAVORITES_EXPANDED = "call_log_favorites_expanded"
+    private const val SEED_COLOR_NONE = 0
     private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
     private const val KEY_UPDATE_LAST_CHECK_MILLIS = "update_last_check_millis"
     private const val KEY_UPDATE_ETAG = "update_etag"
@@ -93,6 +96,35 @@ object SharedPreferenceHelper {
             .putString(KEY_SETTING_THEME, themeMode.nightMode.toString())
             .apply()
         CommonUtils.setTheme(themeMode.nightMode)
+    }
+
+    fun isDynamicColorEnabled(context: Context): Boolean =
+        getSharedPreferences(context).getBoolean(KEY_SETTING_DYNAMIC_COLOR, false)
+
+    fun setDynamicColorEnabled(context: Context, enabled: Boolean) {
+        getSharedPreferences(context)
+            .edit()
+            .putBoolean(KEY_SETTING_DYNAMIC_COLOR, enabled)
+            .apply()
+    }
+
+    /** The stored seed ARGB, or `null` while the app keeps its built-in expressive palette. */
+    fun getSeedColor(context: Context): Int? =
+        getSharedPreferences(context)
+            .getInt(KEY_SETTING_SEED_COLOR, SEED_COLOR_NONE)
+            .takeUnless { it == SEED_COLOR_NONE }
+
+    fun setSeedColor(context: Context, seedColor: Int?) {
+        getSharedPreferences(context)
+            .edit()
+            .apply {
+                if (seedColor == null) {
+                    remove(KEY_SETTING_SEED_COLOR)
+                } else {
+                    putInt(KEY_SETTING_SEED_COLOR, seedColor)
+                }
+            }
+            .apply()
     }
 
     fun isCallLogFavoritesExpanded(context: Context): Boolean =

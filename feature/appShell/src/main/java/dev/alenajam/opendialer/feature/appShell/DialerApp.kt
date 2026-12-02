@@ -10,7 +10,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -50,6 +49,7 @@ import dev.alenajam.opendialer.core.common.ui.AppThemeExtension
 import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.callDetail.CallDetailRoute
@@ -226,24 +226,30 @@ fun DialerApp(
             val enterTransition = if (reduceMotion) {
                 EnterTransition.None
             } else {
-                fadeIn(tween(durationMillis = 220)) +
-                    scaleIn(tween(durationMillis = 220), initialScale = 0.98f)
+                fadeIn(animationSpec = ExpressiveMotion.fastEffects()) +
+                    scaleIn(
+                        animationSpec = ExpressiveMotion.defaultSpatial(),
+                        initialScale = 0.98f,
+                    )
             }
             val exitTransition = if (reduceMotion) {
                 ExitTransition.None
             } else {
-                fadeOut(tween(durationMillis = 140))
+                fadeOut(animationSpec = ExpressiveMotion.fastEffects())
             }
             val popEnterTransition = if (reduceMotion) {
                 EnterTransition.None
             } else {
-                fadeIn(tween(durationMillis = 220))
+                fadeIn(animationSpec = ExpressiveMotion.fastEffects())
             }
             val popExitTransition = if (reduceMotion) {
                 ExitTransition.None
             } else {
-                fadeOut(tween(durationMillis = 180)) +
-                    scaleOut(tween(durationMillis = 180), targetScale = 0.98f)
+                fadeOut(animationSpec = ExpressiveMotion.fastEffects()) +
+                    scaleOut(
+                        animationSpec = ExpressiveMotion.defaultSpatial(),
+                        targetScale = 0.98f,
+                    )
             }
             NavHost(
                 navController = navController,

@@ -11,6 +11,13 @@
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Mørkt</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Bruk systeminnstillingen</string>
     <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">System</string>
+    <string name="display_colors" comment="Settings section title for dynamic color and app palette controls.">Farger</string>
+    <string name="dynamic_color" comment="Settings toggle that opts into wallpaper-derived Material You colors.">Dynamiske farger</string>
+    <string name="dynamic_color_description" comment="Settings toggle summary for wallpaper-derived colors.">Bruk fargene fra bakgrunnen</string>
+    <string name="app_color" comment="Settings section title for choosing a custom seed color.">Appfarge</string>
+    <string name="app_color_description" comment="Settings section summary while dynamic color is off.">Velg en farge for appens palett</string>
+    <string name="app_color_description_dynamic" comment="Settings section summary while dynamic color is on.">Slå av dynamiske farger for å bruke en egen farge</string>
+    <string name="color_selected" comment="Accessibility label of the chosen color swatch checkmark.">Valgt farge</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Tema</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Visningsalternativer</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Velg hvordan %1$s skal se ut</string>

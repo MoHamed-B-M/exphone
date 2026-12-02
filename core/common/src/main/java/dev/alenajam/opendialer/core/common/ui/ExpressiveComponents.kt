@@ -154,7 +154,7 @@ fun ExpressiveFilterChip(
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
-        animationSpec = ExpressiveMotion.standardColor,
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "filterChipContainer"
     )
     val contentColor by animateColorAsState(
@@ -163,7 +163,7 @@ fun ExpressiveFilterChip(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
-        animationSpec = ExpressiveMotion.standardColor,
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "filterChipContent"
     )
 
@@ -242,7 +242,7 @@ fun ExpressiveNavigationBar(
                 animationSpec = if (reduceMotion) {
                     snap()
                 } else {
-                    ExpressiveMotion.emphasizedDp
+                    ExpressiveMotion.defaultSpatial()
                 },
                 label = "navigationPill"
             )
@@ -269,7 +269,7 @@ fun ExpressiveNavigationBar(
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        animationSpec = ExpressiveMotion.standardColor,
+                        animationSpec = ExpressiveMotion.fastEffects(),
                         label = "navigationContent"
                     )
                     Column(

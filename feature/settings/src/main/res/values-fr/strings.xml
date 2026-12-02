@@ -11,6 +11,13 @@
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Sombre</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Utiliser le paramètre système</string>
     <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">Système</string>
+    <string name="display_colors" comment="Settings section title for dynamic color and app palette controls.">Couleurs</string>
+    <string name="dynamic_color" comment="Settings toggle that opts into wallpaper-derived Material You colors.">Couleur dynamique</string>
+    <string name="dynamic_color_description" comment="Settings toggle summary for wallpaper-derived colors.">Reprendre les couleurs de votre fond d\'écran</string>
+    <string name="app_color" comment="Settings section title for choosing a custom seed color.">Couleur de l\'appli</string>
+    <string name="app_color_description" comment="Settings section summary while dynamic color is off.">Choisissez une couleur source pour la palette de l\'appli</string>
+    <string name="app_color_description_dynamic" comment="Settings section summary while dynamic color is on.">Désactivez la couleur dynamique pour utiliser une couleur personnalisée</string>
+    <string name="color_selected" comment="Accessibility label of the chosen color swatch checkmark.">Couleur sélectionnée</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">Thème</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Options d’affichage</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Choisissez l’apparence d’%1$s</string>

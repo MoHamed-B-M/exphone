@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +45,7 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.feature.inCall.R
 import dev.alenajam.opendialer.feature.inCall.service.CallAudioRouteUiState
 
@@ -107,7 +107,7 @@ fun InCallControls(
     }
 
     Surface(
-        tonalElevation = 8.dp,
+        tonalElevation = 0.dp,
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = ExpressiveShapes.sheet
@@ -134,11 +134,11 @@ fun InCallControls(
             AnimatedVisibility(
                 visible = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
                 enter = expandVertically(
-                    animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f)
-                ) + fadeIn(),
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
                 exit = shrinkVertically(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)
-                ) + fadeOut()
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
             ) {
                 Column(
                     modifier = Modifier
@@ -190,11 +190,11 @@ fun InCallControls(
             AnimatedVisibility(
                 visible = openSection.value == OpenSection.DIALPAD,
                 enter = expandVertically(
-                    animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f)
-                ) + fadeIn(),
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
                 exit = shrinkVertically(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)
-                ) + fadeOut()
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
             ) {
                 Column(
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -314,7 +314,7 @@ private fun MoreActionRow(
             bottomStart = if (roundBottom) 20.dp else 2.dp,
             bottomEnd = if (roundBottom) 20.dp else 2.dp
         ),
-        shadowElevation = 0.5.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

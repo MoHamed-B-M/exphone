@@ -106,7 +106,7 @@ private fun RowScope.DigitButton(
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.standardColor,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.fastEffects(),
         label = "dialpadKeyContainer"
     )
     val shape = expressiveButtonShape(

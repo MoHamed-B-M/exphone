@@ -81,7 +81,7 @@ internal fun InCallScreen(
         if (!canManageConference) showManageSheet = false
     }
 
-    AppProviders(dynamicColor = true) {
+    AppProviders {
         if (showManageSheet && canManageConference) {
             ModalBottomSheet(
                 onDismissRequest = { showManageSheet = false },
@@ -153,7 +153,6 @@ internal fun InCallScreen(
                         onHangup = viewModel::hangup,
                         onAnswer = viewModel::answer,
                         onMessage = { viewModel.hangup(it) },
-                        contactAccent = contactAccent,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 } else {

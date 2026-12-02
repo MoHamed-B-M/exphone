@@ -1,6 +1,5 @@
 package dev.alenajam.opendialer.core.common.ui
 
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -301,8 +300,10 @@ val unspecified_scheme = ColorFamily(
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color stays opt-in so the expressive indigo palette is the default identity.
+    // Dynamic color and a custom seed are both opt-in so the expressive indigo palette
+    // stays the default identity until the user picks something else.
     dynamicColor: Boolean = false,
+    seedColor: Color? = null,
     content: @Composable() () -> Unit
 ) {
     val context = LocalContext.current
@@ -313,14 +314,23 @@ fun AppTheme(
             1f
         ) == 0f
     }
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+    val dynamicScheme = remember(context, dynamicColor, darkTheme) {
+        if (dynamicColor && supportsDynamicColor) {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            null
         }
-
+    }
+    val seededScheme = remember(seedColor, darkTheme) {
+        seedColor?.let { seedColorScheme(it, darkTheme) }
+    }
+    val targetColorScheme = when {
+        dynamicScheme != null -> dynamicScheme
+        seededScheme != null -> seededScheme
         darkTheme -> darkScheme
         else -> lightScheme
     }
+    val colorScheme = rememberAnimatedColorScheme(targetColorScheme, animate = !reduceMotion)
 
     val customColorScheme =
         if (darkTheme) DarkCustomColors

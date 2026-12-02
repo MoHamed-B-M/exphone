@@ -39,7 +39,7 @@ fun ManageConferenceSheet(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        tonalElevation = 8.dp,
+        tonalElevation = 0.dp,
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)

@@ -11,6 +11,13 @@
     <string name="dark" comment="Theme option that always uses the dark color scheme.">داكن</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">استخدام إعداد النظام</string>
     <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">النظام</string>
+    <string name="display_colors" comment="Settings section title for dynamic color and app palette controls.">الألوان</string>
+    <string name="dynamic_color" comment="Settings toggle that opts into wallpaper-derived Material You colors.">الألوان الديناميكية</string>
+    <string name="dynamic_color_description" comment="Settings toggle summary for wallpaper-derived colors.">طابق الألوان الموجودة في خلفية شاشتك</string>
+    <string name="app_color" comment="Settings section title for choosing a custom seed color.">لون التطبيق</string>
+    <string name="app_color_description" comment="Settings section summary while dynamic color is off.">اختر لونًا أساسيًا للوحة ألوان التطبيق</string>
+    <string name="app_color_description_dynamic" comment="Settings section summary while dynamic color is on.">أوقف الألوان الديناميكية لاستخدام لون مخصص</string>
+    <string name="color_selected" comment="Accessibility label of the chosen color swatch checkmark.">اللون المحدد</string>
     <string name="theme" comment="Settings item title for choosing the app color theme.">المظهر</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">خيارات العرض</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">اختر مظهر %1$s</string>
