@@ -3,6 +3,7 @@ package dev.alenajam.opendialer.feature.inCall.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -62,6 +63,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
+import dev.alenajam.opendialer.core.common.ui.CallDeclineRed
+import dev.alenajam.opendialer.core.common.ui.CallHangupRed
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
@@ -74,11 +78,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-// Reference tints from the Google Dialer swipe control.
-private val AnswerGreen = Color(0xFF1E8E3E)
-private val DeclineRed = Color(0xFFC53929)
-private val HangupRed = Color(0xFFD93025)
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -266,13 +265,21 @@ private fun SlideToAnswerTrack(
         val rightProgress = progress.coerceAtLeast(0f)
         val leftProgress = abs(progress.coerceAtMost(0f))
 
-        // Fade each label as the thumb approaches its end of the track.
-        val answerAlpha = (1f - rightProgress * 1.35f).coerceIn(0f, 1f)
-        val declineAlpha = (1f - leftProgress * 1.35f).coerceIn(0f, 1f)
+        // Fade the destination label subtly as the thumb approaches it, but keep the thumb crisp.
+        val answerAlpha by animateFloatAsState(
+            targetValue = (1f - rightProgress * 1.15f).coerceIn(0.35f, 1f),
+            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
+            label = "answerLabelAlpha",
+        )
+        val declineAlpha by animateFloatAsState(
+            targetValue = (1f - leftProgress * 1.15f).coerceIn(0.35f, 1f),
+            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
+            label = "declineLabelAlpha",
+        )
         val dragOffset = offsetX.value + (if (!isDragging && !settled) idleNudge.value else 0f)
 
         // Green at rest/answer, morphing to hang-up red as the thumb moves toward decline.
-        val thumbIconTint = lerp(AnswerGreen, HangupRed, leftProgress.coerceIn(0f, 1f))
+        val thumbIconTint = lerp(CallAnswerGreen, CallHangupRed, leftProgress.coerceIn(0f, 1f))
         val thumbIconRotation = 135f * leftProgress
 
         fun settle(target: Float, action: (() -> Unit)? = null) {
@@ -314,7 +321,7 @@ private fun SlideToAnswerTrack(
                     Text(
                         text = declineDescription,
                         style = MaterialTheme.typography.titleMedium,
-                        color = DeclineRed,
+                        color = CallDeclineRed,
                         modifier = Modifier
                             .weight(1f)
                             .alpha(declineAlpha),
@@ -326,7 +333,7 @@ private fun SlideToAnswerTrack(
                     Text(
                         text = answerDescription,
                         style = MaterialTheme.typography.titleMedium,
-                        color = AnswerGreen,
+                        color = CallAnswerGreen,
                         modifier = Modifier
                             .weight(1f)
                             .alpha(answerAlpha),
@@ -370,12 +377,7 @@ private fun SlideToAnswerTrack(
                                 orientation = Orientation.Horizontal,
                                 state = rememberDraggableState { delta ->
                                     val newValue = (offsetX.value + delta).coerceIn(-maxOffset, maxOffset)
-                                    scope.launch {
-                                        offsetX.snapTo(newValue)
-                                        if (!settled && abs(newValue) >= maxOffset * 0.7f) {
-                                            if (newValue > 0f) settle(maxOffset, onAnswer) else settle(-maxOffset, onDecline)
-                                        }
-                                    }
+                                    scope.launch { offsetX.snapTo(newValue) }
                                 },
                                 onDragStarted = {
                                     isDragging = true
@@ -385,7 +387,12 @@ private fun SlideToAnswerTrack(
                                 },
                                 onDragStopped = {
                                     isDragging = false
-                                    if (!settled) settle(0f, null)
+                                    if (settled) return@draggable
+                                    when {
+                                        offsetX.value >= maxOffset * 0.7f -> settle(maxOffset, onAnswer)
+                                        offsetX.value <= -maxOffset * 0.7f -> settle(-maxOffset, onDecline)
+                                        else -> settle(0f, null)
+                                    }
                                 }
                             )
                     ) {
