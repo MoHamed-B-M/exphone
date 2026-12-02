@@ -200,7 +200,22 @@ fun ContactPickerScreen(
             } else {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                    items(items) { item ->
+                    items(
+                        items = items,
+                        key = { item ->
+                            when (item) {
+                                is ContactListItem.Header ->
+                                    "header-${item.label}-${item.isFavorites}"
+                                is ContactListItem.ContactItem -> "contact-${item.contact.id}"
+                            }
+                        },
+                        contentType = { item ->
+                            when (item) {
+                                is ContactListItem.Header -> "section-header"
+                                is ContactListItem.ContactItem -> "contact"
+                            }
+                        },
+                    ) { item ->
                         when (item) {
                             is ContactListItem.Header -> {
                                 SectionHeader(text = item.label, isFavorites = item.isFavorites)

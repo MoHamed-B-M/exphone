@@ -61,7 +61,11 @@ fun ManageConferenceSheet(
             LazyColumn(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(participants) { participant ->
+                items(
+                    items = participants,
+                    key = { participant -> participant.call.sequence },
+                    contentType = { "conference-participant" },
+                ) { participant ->
                     ConferenceParticipantRow(
                         participant = participant,
                         showSplit = showSplit,

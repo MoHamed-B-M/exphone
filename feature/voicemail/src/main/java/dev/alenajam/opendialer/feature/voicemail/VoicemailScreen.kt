@@ -148,7 +148,7 @@ private fun VoicemailList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(voicemails, key = Voicemail::id) { voicemail ->
+        items(voicemails, key = Voicemail::id, contentType = { "voicemail" }) { voicemail ->
             VoicemailRow(
                 voicemail = voicemail,
                 isPlaying = playingId == voicemail.id,

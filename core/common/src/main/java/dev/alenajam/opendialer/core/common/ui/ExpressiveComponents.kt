@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.alenajam.opendialer.core.common.ui.ExpressiveFloatingActionButton
@@ -249,7 +250,11 @@ fun ExpressiveNavigationBar(
 
             Box(
                 modifier = Modifier
-                    .offset(x = offset)
+                    .offset {
+                        // Read the animated pill offset during placement so switching
+                        // destinations doesn't recompose every navigation item per frame.
+                        IntOffset(offset.roundToPx(), 0)
+                    }
                     .width(itemWidth)
                     .height(56.dp)
                     .clip(ExpressiveShapes.pill)

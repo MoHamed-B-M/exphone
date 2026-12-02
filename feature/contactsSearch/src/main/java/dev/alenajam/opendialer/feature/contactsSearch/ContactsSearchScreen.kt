@@ -412,7 +412,7 @@ internal fun SearchList(
 
     LazyColumn {
         if (header != null) {
-            item {
+            item(key = "dialpad-header", contentType = "header") {
                 Text(
                     text = header,
                     style = MaterialTheme.typography.titleSmall,
@@ -421,7 +421,11 @@ internal fun SearchList(
                 )
             }
         }
-        itemsIndexed(contacts, key = { _, contact -> contact.dataId }) { index, contact ->
+        itemsIndexed(
+            items = contacts,
+            key = { _, contact -> contact.dataId },
+            contentType = { _, _ -> "contact" },
+        ) { index, contact ->
             val rowKey = contact.dataId.toString()
             val isOpen = openRowKey == rowKey
             ResultRow(

@@ -331,7 +331,11 @@ private fun SeedColorSwatches(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(horizontal = 4.dp),
     ) {
-        items(seedPresets) { seed ->
+        items(
+            items = seedPresets,
+            key = { seed -> seed?.toArgb() ?: "default" },
+            contentType = { "seed-swatch" },
+        ) { seed ->
             val selected = seed?.toArgb() == selectedSeed?.toArgb()
             val interactionSource = remember { MutableInteractionSource() }
             val ringWidth by animateDpAsState(

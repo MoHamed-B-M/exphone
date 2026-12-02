@@ -176,7 +176,11 @@ fun CallDetailScreen(
                 .padding(innerPadding)
         ) {
             LazyColumn {
-                items(childCalls) { detailCall ->
+                items(
+                    items = childCalls,
+                    key = { detailCall -> detailCall.id },
+                    contentType = { "detail-call" },
+                ) { detailCall ->
                     CallRow(
                         call = detailCall,
                         isVoicemailNumber = isVoicemailNumber,

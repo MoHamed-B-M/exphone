@@ -134,7 +134,7 @@ fun ContactsScreen(
                 contentPadding = PaddingValues(bottom = 88.dp),
             ) {
             if (searchQuery.isBlank()) {
-                item(key = "new-contact") {
+                item(key = "new-contact", contentType = "new-contact") {
                     Surface(
                         onClick = { CommonUtils.createContact(context, null) },
                         shape = RoundedCornerShape(28.dp),
@@ -162,7 +162,7 @@ fun ContactsScreen(
                     }
                 }
                 profileContact.value?.let { profile ->
-                    item(key = "profile-contact") {
+                    item(key = "profile-contact", contentType = "profile-contact") {
                         ProfileContactCard(
                             contact = profile,
                             onOpenProfile = viewModel::openProfileContact,
@@ -177,6 +177,12 @@ fun ContactsScreen(
                     when (item) {
                         is ContactsListEntry.Header -> "header-${item.label}"
                         is ContactsListEntry.Contact -> "contact-${item.sectionLabel}-${item.contact.id}"
+                    }
+                },
+                contentType = { item ->
+                    when (item) {
+                        is ContactsListEntry.Header -> "section-header"
+                        is ContactsListEntry.Contact -> "contact"
                     }
                 },
             ) { item ->

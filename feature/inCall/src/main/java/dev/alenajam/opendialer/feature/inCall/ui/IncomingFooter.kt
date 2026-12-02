@@ -3,7 +3,6 @@ package dev.alenajam.opendialer.feature.inCall.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,9 +41,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -76,7 +75,6 @@ import dev.alenajam.opendialer.feature.inCall.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -260,27 +258,8 @@ private fun SlideToAnswerTrack(
         val thumbWidthPx = with(density) { thumbWidth.toPx() }
         val paddingPx = with(density) { horizontalPadding.toPx() }
         val maxOffset = ((trackWidthPx - thumbWidthPx) / 2f - paddingPx).coerceAtLeast(1f)
-
-        val progress = (offsetX.value / maxOffset).coerceIn(-1f, 1f)
-        val rightProgress = progress.coerceAtLeast(0f)
-        val leftProgress = abs(progress.coerceAtMost(0f))
-
-        // Fade the destination label subtly as the thumb approaches it, but keep the thumb crisp.
-        val answerAlpha by animateFloatAsState(
-            targetValue = (1f - rightProgress * 1.15f).coerceIn(0.35f, 1f),
-            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
-            label = "answerLabelAlpha",
-        )
-        val declineAlpha by animateFloatAsState(
-            targetValue = (1f - leftProgress * 1.15f).coerceIn(0.35f, 1f),
-            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
-            label = "declineLabelAlpha",
-        )
-        val dragOffset = offsetX.value + (if (!isDragging && !settled) idleNudge.value else 0f)
-
-        // Green at rest/answer, morphing to hang-up red as the thumb moves toward decline.
-        val thumbIconTint = lerp(CallAnswerGreen, CallHangupRed, leftProgress.coerceIn(0f, 1f))
-        val thumbIconRotation = 135f * leftProgress
+        // The tint below only applies to tintable icons, preserving custom icon packs.
+        val tintThumbIcon = icons.phoneFilled.tintable
 
         fun settle(target: Float, action: (() -> Unit)? = null) {
             if (settled) return
@@ -324,7 +303,14 @@ private fun SlideToAnswerTrack(
                         color = CallDeclineRed,
                         modifier = Modifier
                             .weight(1f)
-                            .alpha(declineAlpha),
+                            .graphicsLayer {
+                                // Fade the destination label as the thumb approaches it, keeping
+                                // the thumb crisp. Reading the drag state inside the layer block
+                                // avoids recomposing the labels on every drag frame.
+                                val leftProgress =
+                                    (-offsetX.value / maxOffset).coerceIn(0f, 1f)
+                                alpha = (1f - leftProgress * 1.15f).coerceIn(0.35f, 1f)
+                            },
                         textAlign = TextAlign.Start,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -336,7 +322,11 @@ private fun SlideToAnswerTrack(
                         color = CallAnswerGreen,
                         modifier = Modifier
                             .weight(1f)
-                            .alpha(answerAlpha),
+                            .graphicsLayer {
+                                val rightProgress =
+                                    (offsetX.value / maxOffset).coerceIn(0f, 1f)
+                                alpha = (1f - rightProgress * 1.15f).coerceIn(0.35f, 1f)
+                            },
                         textAlign = TextAlign.End,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -350,11 +340,14 @@ private fun SlideToAnswerTrack(
                     Surface(
                         shape = ExpressiveShapes.pill,
                         color = thumbColor,
-                        contentColor = thumbIconTint,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp,
                         modifier = Modifier
-                            .offset { IntOffset(dragOffset.roundToInt(), 0) }
+                            .offset {
+                                val dragOffset = offsetX.value +
+                                    (if (!isDragging && !settled) idleNudge.value else 0f)
+                                IntOffset(dragOffset.roundToInt(), 0)
+                            }
                             .size(width = thumbWidth, height = thumbHeight)
                             .semantics {
                                 contentDescription = slideDescription
@@ -400,10 +393,20 @@ private fun SlideToAnswerTrack(
                             AppIcon(
                                 icon = icons.phoneFilled,
                                 contentDescription = null,
-                                tint = thumbIconTint,
+                                tint = Color.White,
                                 modifier = Modifier
                                     .size(32.dp)
-                                    .rotate(thumbIconRotation),
+                                    .graphicsLayer {
+                                        // Green at rest, morphing to hang-up red as the thumb
+                                        // moves toward decline.
+                                        val leftProgress = (-offsetX.value / maxOffset).coerceIn(0f, 1f)
+                                        rotationZ = 135f * leftProgress
+                                        if (tintThumbIcon) {
+                                            colorFilter = ColorFilter.tint(
+                                                lerp(CallAnswerGreen, CallHangupRed, leftProgress)
+                                            )
+                                        }
+                                    },
                             )
                         }
                     }

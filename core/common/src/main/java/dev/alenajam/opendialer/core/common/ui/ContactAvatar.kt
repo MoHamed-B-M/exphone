@@ -100,8 +100,9 @@ fun ScallopedAvatar(
         modifier = modifier
             .size(size)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val breathing = scale.value
+                scaleX = breathing
+                scaleY = breathing
             }
             .clip(ScallopedCircleShape(lobes = 20, amplitude = 0.05f))
             .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f))

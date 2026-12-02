@@ -219,7 +219,7 @@ fun CallsScreen(
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 availableUpdate?.let { update ->
-                    item {
+                    item(key = "update-banner", contentType = "update") {
                         UpdateAvailableBanner(
                             update = update,
                             onUpdateClick = viewModel::openUpdate,
@@ -229,7 +229,7 @@ fun CallsScreen(
                     }
                 }
 
-                item {
+                item(key = "favorites", contentType = "favorites") {
                     FavoritesSection(
                         favorites = favorites.value,
                         expanded = favoritesExpanded,
@@ -242,16 +242,20 @@ fun CallsScreen(
                 }
 
                 if (filteredCalls.isEmpty()) {
-                    item {
+                    item(key = "empty-call-log", contentType = "empty") {
                         EmptyCallLog(onOpenContacts = onOpenContacts)
                     }
                 }
 
                 callsByDate.forEach { (date, callsForDate) ->
-                    item(key = "header-$date") {
+                    item(key = "header-$date", contentType = "date-header") {
                         CallDateHeader(date, today)
                     }
-                    itemsIndexed(callsForDate, key = { _, call -> call.id }) { index, call ->
+                    itemsIndexed(
+                        items = callsForDate,
+                        key = { _, call -> call.id },
+                        contentType = { _, _ -> "call" },
+                    ) { index, call ->
                         val isOpen = openRowId == call.id
                         val isNumberBlocked = call.contactInfo.number?.let { number ->
                             blockedNumbers.any { blockedNumber ->

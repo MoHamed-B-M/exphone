@@ -15,7 +15,10 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -106,14 +109,16 @@ fun Modifier.expressivePressScale(
 ): Modifier {
     val reduceMotion = LocalReduceMotion.current
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    val scale = animateFloatAsState(
         targetValue = if (pressed && !reduceMotion) pressedScale else 1f,
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastSpatial(),
         label = "expressivePressScale"
     )
     return graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+        // Read the animated value inside the layer block so press frames only
+        // invalidate the layer instead of recomposing every caller.
+        scaleX = scale.value
+        scaleY = scale.value
     }
 }
 
@@ -135,8 +140,9 @@ fun expressiveButtonShape(
 }
 
 /**
- * A slow breathing scale for the call avatar. Returns [min] when motion is reduced or the
- * call is not in a state that should draw attention.
+ * A slow breathing scale for the call avatar. Resolves to [min] when motion is reduced or the
+ * call is not in a state that should draw attention. Returned as state so callers can read it
+ * inside a `graphicsLayer` block and avoid recomposing on every animation frame.
  */
 @Composable
 fun rememberBreathingScale(
@@ -144,10 +150,10 @@ fun rememberBreathingScale(
     min: Float = 1f,
     max: Float = 1.03f,
     durationMillis: Int = 2400
-): Float {
+): State<Float> {
     val reduceMotion = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "breathing")
-    val value by transition.animateFloat(
+    val animated = transition.animateFloat(
         initialValue = min,
         targetValue = max,
         animationSpec = infiniteRepeatable(
@@ -156,7 +162,8 @@ fun rememberBreathingScale(
         ),
         label = "breathingScale"
     )
-    return if (reduceMotion || !active) 1f else value
+    val idle = remember { mutableStateOf(1f) }
+    return if (reduceMotion || !active) idle else animated
 }
 
 /**
