@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -55,8 +53,8 @@ data class HomeNavigationItem(
 )
 
 data class HomeScreenConfiguration(
-    val showVoicemailInNavigation: Boolean = true,
-    val showVoicemailInOverflow: Boolean = false,
+    val showVoicemailInNavigation: Boolean = false,
+    val showVoicemailInOverflow: Boolean = true,
     val customNavigationItem: HomeNavigationItem? = null,
     val contactRowTrailingContent: ContactRowTrailingContent? = null,
 )
@@ -113,6 +111,14 @@ internal fun HomeScreen(
                 selectedIcon = icons.dialpadActive,
             )
         )
+        add(
+            HomeNavEntry(
+                tab = HomeTab.CONTACTS,
+                label = stringResource(R.string.contacts),
+                icon = icons.contacts,
+                selectedIcon = icons.contactsSelected,
+            )
+        )
         if (configuration.showVoicemailInNavigation) {
             add(
                 HomeNavEntry(
@@ -124,11 +130,8 @@ internal fun HomeScreen(
             )
         }
     }
-    // The contacts destination is reached from Home ("View all") rather than the bottom bar,
-    // so keep the Home pill highlighted while it is open.
-    val selectedEntryIndex = navEntries.indexOfFirst {
-        it.tab == currentTab || (currentTab == HomeTab.CONTACTS && it.tab == HomeTab.HOME)
-    }
+    // Contacts occupies the old voicemail slot; voicemail remains available from the menu.
+    val selectedEntryIndex = navEntries.indexOfFirst { it.tab == currentTab }
 
     fun selectTab(tab: HomeTab) {
         if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
@@ -153,7 +156,6 @@ internal fun HomeScreen(
                     showVoicemailInOverflow = configuration.showVoicemailInOverflow,
                     currentTab = currentTab,
                     onSelectTab = ::selectTab,
-                    onOpenContacts = { selectTab(HomeTab.CONTACTS) },
                 )
             }
         },
@@ -235,7 +237,6 @@ private fun HomeSearchBar(
     showVoicemailInOverflow: Boolean,
     currentTab: HomeTab,
     onSelectTab: (HomeTab) -> Unit,
-    onOpenContacts: () -> Unit,
 ) {
     val icons = LocalAppIcons.current
     val isSearchActive = query.isNotEmpty()
@@ -313,23 +314,6 @@ private fun HomeSearchBar(
                             modifier = Modifier.size(24.dp),
                         )
                     }
-                } else {
-                    Surface(
-                        onClick = onOpenContacts,
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(40.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            AppIcon(
-                                icon = icons.person,
-                                contentDescription = stringResource(R.string.contacts),
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
                 }
             },
         )
@@ -361,8 +345,7 @@ private fun LegacyNavigationBar(
 ) {
     NavigationBar {
         entries.forEach { entry ->
-            val selected = currentTab == entry.tab ||
-                (currentTab == HomeTab.CONTACTS && entry.tab == HomeTab.HOME)
+            val selected = currentTab == entry.tab
             NavigationBarItem(
                 selected = selected,
                 icon = {

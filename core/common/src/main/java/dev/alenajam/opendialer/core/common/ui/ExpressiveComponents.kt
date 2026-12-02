@@ -228,6 +228,7 @@ fun ExpressiveNavigationBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
+        shape = ExpressiveShapes.navBar,
         color = warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerLow, amount = 0.18f)
     ) {
         BoxWithConstraints(
