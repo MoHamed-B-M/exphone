@@ -4,9 +4,17 @@ import android.app.Activity
 import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,14 +31,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,12 +51,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -62,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
 import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveCallAction
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
@@ -72,12 +78,12 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
-import dev.alenajam.opendialer.core.common.LocalCustomColorsScheme
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.Dialpad
 import dev.alenajam.opendialer.core.common.ui.DialpadTonePlayer
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
+import dev.alenajam.opendialer.core.common.ui.warmTonalSurface
 import dev.alenajam.opendialer.data.contactsSearch.DialerSearchContact
 
 @Composable
@@ -87,6 +93,7 @@ fun ContactsSearchScreen(
     onDialpadCallStarted: () -> Unit = {},
     embedded: Boolean = false,
     onOpenContact: ((Int) -> Unit)? = null,
+    onHideDialpad: (() -> Unit)? = null,
 ) {
     val icons = LocalAppIcons.current
     val result = viewModel.result.collectAsStateWithLifecycle()
@@ -97,6 +104,13 @@ fun ContactsSearchScreen(
     var pendingCallNumber by remember { mutableStateOf<String?>(null) }
     var callAccounts by remember { mutableStateOf<List<CallAccount>?>(null) }
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val hideDialpad: () -> Unit = {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+        onHideDialpad?.invoke()
+    }
     val openContact = { contactId: Int ->
         if (onOpenContact != null) {
             onOpenContact(contactId)
@@ -179,7 +193,8 @@ fun ContactsSearchScreen(
                     } else {
                         if (makeCall(query)) onDialpadCallStarted()
                     }
-                }
+                },
+                onHide = hideDialpad,
             )
         }
     ) { innerPadding ->
@@ -195,45 +210,59 @@ fun ContactsSearchScreen(
                 return@Surface
             }
 
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                SearchList(
-                    result = result.value,
-                    openRowKey = openRowKey,
-                    icons = icons,
-                    onRowClick = { key -> openRowKey = if (openRowKey == key) null else key },
-                    onCall = { makeCall(it.number) },
-                    onMessage = { viewModel.sendMessage(context.getActivity() as Activity, it.number) },
-                    onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
-                    onOpenContact = { contact -> openContact(contact.contactId) },
-                    onHistory = {
-                        viewModel.getHistoryIds(it.number)
-                            .takeIf { ids -> ids.isNotEmpty() }
-                            ?.let(onOpenHistory)
-                    }
-                )
+            val searchResult = result.value
+            val showActions = query.isNotBlank() &&
+                searchResult?.isDialpadSearch == true &&
+                searchResult.contacts.isEmpty()
 
-                ActionsList(
-                    query = query,
-                    icons = icons,
-                    onCreateNewContact = {
-                        viewModel.createContact(
-                            activity = context.getActivity() as Activity,
-                            number = query
-                        )
-                    },
-                    onAddToContact = {
-                        viewModel.addToContact(
-                            activity = context.getActivity() as Activity,
-                            number = query
-                        )
-                    },
-                    onSendMessage = {
-                        viewModel.sendMessage(
-                            activity = context.getActivity() as Activity,
-                            number = query
-                        )
-                    }
-                )
+            AnimatedContent(
+                targetState = showActions,
+                transitionSpec = {
+                    (fadeIn() + expandVertically(expandFrom = Alignment.Top)) togetherWith
+                        (fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top))
+                },
+                modifier = Modifier.fillMaxSize(),
+                label = "dialpadSuggestions",
+            ) { actionsVisible ->
+                if (actionsVisible) {
+                    ActionsList(
+                        icons = icons,
+                        onCreateNewContact = {
+                            viewModel.createContact(
+                                activity = context.getActivity() as Activity,
+                                number = query
+                            )
+                        },
+                        onAddToContact = {
+                            viewModel.addToContact(
+                                activity = context.getActivity() as Activity,
+                                number = query
+                            )
+                        },
+                        onSendMessage = {
+                            viewModel.sendMessage(
+                                activity = context.getActivity() as Activity,
+                                number = query
+                            )
+                        }
+                    )
+                } else {
+                    SearchList(
+                        result = searchResult,
+                        openRowKey = openRowKey,
+                        icons = icons,
+                        onRowClick = { key -> openRowKey = if (openRowKey == key) null else key },
+                        onCall = { makeCall(it.number) },
+                        onMessage = { viewModel.sendMessage(context.getActivity() as Activity, it.number) },
+                        onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
+                        onOpenContact = { contact -> openContact(contact.contactId) },
+                        onHistory = {
+                            viewModel.getHistoryIds(it.number)
+                                .takeIf { ids -> ids.isNotEmpty() }
+                                ?.let(onOpenHistory)
+                        }
+                    )
+                }
             }
         }
     }
@@ -373,37 +402,43 @@ internal fun SearchList(
     onOpenContact: (contact: DialerSearchContact) -> Unit,
     onHistory: (contact: DialerSearchContact) -> Unit
 ) {
+    val contacts = result?.contacts.orEmpty()
+    val header = when {
+        contacts.isEmpty() || result == null -> null
+        result.query.isBlank() -> stringResource(R.string.suggested)
+        result.isDialpadSearch -> stringResource(R.string.dialpad_all_contacts)
+        else -> null
+    }
+
     LazyColumn {
-        result?.contacts?.let { contacts ->
-            if (result.query.isBlank() && contacts.isNotEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.suggested),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                    )
-                }
-            }
-            itemsIndexed(contacts, key = { _, contact -> contact.dataId }) { index, contact ->
-                val rowKey = contact.dataId.toString()
-                val isOpen = openRowKey == rowKey
-                ResultRow(
-                    contact = contact,
-                    query = result.query,
-                    isDialpadSearch = result.isDialpadSearch,
-                    isOpen = isOpen,
-                    isFirst = index == 0,
-                    isLast = index == contacts.lastIndex,
-                    icons = icons,
-                    onClick = { onRowClick(rowKey) },
-                    onCall = { onCall(contact) },
-                    onMessage = { onMessage(contact) },
-                    onAddContact = { onAddContact(contact) },
-                    onOpenContact = { onOpenContact(contact) },
-                    onHistory = { onHistory(contact) }
+        if (header != null) {
+            item {
+                Text(
+                    text = header,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
                 )
             }
+        }
+        itemsIndexed(contacts, key = { _, contact -> contact.dataId }) { index, contact ->
+            val rowKey = contact.dataId.toString()
+            val isOpen = openRowKey == rowKey
+            ResultRow(
+                contact = contact,
+                query = result?.query.orEmpty(),
+                isDialpadSearch = result?.isDialpadSearch == true,
+                isOpen = isOpen,
+                isFirst = index == 0,
+                isLast = index == contacts.lastIndex,
+                icons = icons,
+                onClick = { onRowClick(rowKey) },
+                onCall = { onCall(contact) },
+                onMessage = { onMessage(contact) },
+                onAddContact = { onAddContact(contact) },
+                onOpenContact = { onOpenContact(contact) },
+                onHistory = { onHistory(contact) }
+            )
         }
     }
 }
@@ -584,15 +619,17 @@ private fun ResultActionRow(
 
 @Composable
 private fun ActionsList(
-    query: String,
     icons: dev.alenajam.opendialer.core.common.ui.AppIcons,
     onCreateNewContact: () -> Unit,
     onAddToContact: () -> Unit,
     onSendMessage: () -> Unit
 ) {
-    if (query.isBlank()) return
-
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
         ActionRow(
             icon = icons.personAdd,
             label = stringResource(R.string.create_new_contact),
@@ -620,23 +657,29 @@ private fun ActionRow(
     onClick: () -> Unit
 ) {
     Surface(
-        onClick = onClick
+        onClick = onClick,
+        shape = ExpressiveShapes.card,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
             AppIcon(
                 icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Text(
-                text = label
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -649,11 +692,14 @@ private fun Footer(
     icons: dev.alenajam.opendialer.core.common.ui.AppIcons,
     embedded: Boolean = false,
     onQueryChange: (query: String, selection: TextRange) -> Unit,
-    onCall: () -> Unit
+    onCall: () -> Unit,
+    onHide: () -> Unit,
 ) {
     var overflowExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val tonePlayer = remember(context) { DialpadTonePlayer(context) }
+    val darkTheme = isSystemInDarkTheme()
+    val colors = MaterialTheme.colorScheme
 
     DisposableEffect(tonePlayer) {
         onDispose(tonePlayer::release)
@@ -670,46 +716,52 @@ private fun Footer(
         overflowExpanded = false
     }
 
+    // The sheet keeps a soft cream-peach warmth in light mode and a faint warm
+    // charcoal in dark mode. Keys sit slightly above the sheet so they stay visible.
+    val sheetColor = warmTonalSurface(colors.surfaceContainerHigh, amount = 0.42f)
+    val keyColor = lerp(sheetColor, Color.White, if (darkTheme) 0.06f else 0.8f)
+    val keySubtitleColor = colors.onSurfaceVariant.copy(alpha = 0.7f)
+    val isTyping = query.isNotEmpty()
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (embedded) Modifier else Modifier.navigationBarsPadding()),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+        color = sheetColor,
+        shape = ExpressiveShapes.sheet,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
+            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp, start = 16.dp, end = 16.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.height(64.dp),
             ) {
-                Box {
-                    val isOverflowEnabled = query.isNotBlank()
-                    ExpressiveIconButton(
-                        onClick = { overflowExpanded = true },
-                        enabled = isOverflowEnabled,
-                        modifier = Modifier.alpha(if (isOverflowEnabled) 1f else 0.38f)
-                    ) {
-                        AppIcon(
-                            icon = LocalAppIcons.current.more,
-                            contentDescription = stringResource(R.string.dialpad_more_options)
-                        )
-                    }
+                if (isTyping) {
+                    Box {
+                        ExpressiveIconButton(onClick = { overflowExpanded = true }) {
+                            AppIcon(
+                                icon = icons.more,
+                                contentDescription = stringResource(R.string.dialpad_more_options)
+                            )
+                        }
 
-                    DropdownMenu(
-                        expanded = overflowExpanded,
-                        onDismissRequest = { overflowExpanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.add_2_second_pause)) },
-                            onClick = { insertDialModifier(',') }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.add_wait)) },
-                            onClick = { insertDialModifier(';') }
-                        )
+                        DropdownMenu(
+                            expanded = overflowExpanded,
+                            onDismissRequest = { overflowExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.add_2_second_pause)) },
+                                onClick = { insertDialModifier(',') }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.add_wait)) },
+                                onClick = { insertDialModifier(';') }
+                            )
+                        }
                     }
                 }
 
@@ -719,11 +771,11 @@ private fun Footer(
                     onValueChange = { onQueryChange(it.text, it.selection) },
                     singleLine = true,
                     textStyle = LocalTextStyle.current.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = colors.onSurface,
                         textAlign = TextAlign.Center,
                         fontSize = MaterialTheme.typography.headlineMedium.fontSize
                     ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(colors.primary),
                     decorationBox = { innerTextField ->
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -734,28 +786,45 @@ private fun Footer(
                     },
                 )
 
-                val isBackspaceEnabled = query.isNotEmpty()
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .alpha(if (isBackspaceEnabled) 1f else 0.38f)
-                        .combinedClickable(
-                            enabled = isBackspaceEnabled,
-                            onClick = {
-                                val edit = deleteDialpadSelection(query, selection)
-                                onQueryChange(edit.text, edit.selection)
-                            },
-                            onLongClick = {
-                                onQueryChange("", TextRange.Zero)
-                            }
+                if (isTyping) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                onClick = {
+                                    val edit = deleteDialpadSelection(query, selection)
+                                    onQueryChange(edit.text, edit.selection)
+                                },
+                                onLongClick = {
+                                    onQueryChange("", TextRange.Zero)
+                                }
+                            )
+                    ) {
+                        AppIcon(
+                            icon = icons.backspace,
+                            contentDescription = stringResource(R.string.backspace)
                         )
-                ) {
-                    AppIcon(
-                        icon = LocalAppIcons.current.backspace,
-                        contentDescription = stringResource(R.string.backspace)
-                    )
+                    }
+                } else {
+                    Surface(
+                        onClick = onHide,
+                        shape = RoundedCornerShape(18.dp),
+                        color = lerp(sheetColor, colors.onSurface, 0.05f),
+                        contentColor = colors.onSurfaceVariant,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            AppIcon(
+                                icon = icons.arrowDown,
+                                contentDescription = stringResource(R.string.dialpad_hide),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -763,14 +832,20 @@ private fun Footer(
                 onDigitClick = ::handleButtonClick,
                 onDigitPress = tonePlayer::start,
                 onDigitRelease = tonePlayer::stop,
-                onZeroLongClick = { handleButtonClick('+') }
+                onZeroLongClick = { handleButtonClick('+') },
+                keyContainerColor = keyColor,
+                pressedKeyColor = colors.secondaryContainer,
+                keyContentColor = colors.onSurface,
+                keySubtitleColor = keySubtitleColor,
             )
 
             Surface(
                 onClick = onCall,
                 shape = ExpressiveShapes.pill,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                color = CallAnswerGreen,
+                contentColor = Color.White,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp)
@@ -781,9 +856,10 @@ private fun Footer(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     AppIcon(
-                        icon = icons.phone,
+                        icon = icons.phoneFilled,
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.White,
                     )
                     Text(
                         text = stringResource(R.string.dialpad_button_call_label),

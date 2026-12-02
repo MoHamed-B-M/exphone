@@ -321,6 +321,7 @@ fun DialerApp(
                         onOpenHistory = { navController.navigate(CallDetailRoute(callIds = it)) },
                         onDialpadCallStarted = { navController.popBackStack() },
                         onOpenContact = { contactId -> navController.navigate(ContactDetailsRoute(contactId)) },
+                        onHideDialpad = { navController.popBackStack() },
                     )
                 }
                 composable<CallDetailRoute> {

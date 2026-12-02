@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -30,8 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val KeyRowHeight = 64.dp
+private val KeyRowHeight = 56.dp
 private val KeyGap = 8.dp
+private val KeyCorner = 28.dp
+private val PressedKeyCorner = 22.dp
 
 @Composable
 fun Dialpad(
@@ -39,38 +43,58 @@ fun Dialpad(
     onDigitPress: (digit: Char) -> Unit = {},
     onDigitRelease: () -> Unit = {},
     onZeroLongClick: (() -> Unit)? = null,
+    keyContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    pressedKeyColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    keyContentColor: Color = MaterialTheme.colorScheme.onSurface,
+    keySubtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
+    showVoicemailIcon: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val icons = LocalAppIcons.current
     Column(
         verticalArrangement = Arrangement.spacedBy(KeyGap),
         modifier = modifier.fillMaxWidth()
     ) {
         DialpadRow {
-            DigitButton('1', subtitle = "", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('2', subtitle = "abc", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('3', subtitle = "def", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
+            DigitButton(
+                '1',
+                icon = if (showVoicemailIcon) icons.voicemail else null,
+                onClick = onDigitClick,
+                onPress = onDigitPress,
+                onRelease = onDigitRelease,
+                containerColor = keyContainerColor,
+                pressedColor = pressedKeyColor,
+                contentColor = keyContentColor,
+                subtitleColor = keySubtitleColor,
+            )
+            DigitButton('2', subtitle = "abc", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
+            DigitButton('3', subtitle = "def", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
         }
         DialpadRow {
-            DigitButton('4', subtitle = "ghi", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('5', subtitle = "jkl", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('6', subtitle = "mno", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
+            DigitButton('4', subtitle = "ghi", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
+            DigitButton('5', subtitle = "jkl", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
+            DigitButton('6', subtitle = "mno", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
         }
         DialpadRow {
-            DigitButton('7', subtitle = "pqrs", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('8', subtitle = "tuv", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
-            DigitButton('9', subtitle = "wxyz", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
+            DigitButton('7', subtitle = "pqrs", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
+            DigitButton('8', subtitle = "tuv", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
+            DigitButton('9', subtitle = "wxyz", onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
         }
         DialpadRow {
-            DigitButton('*', onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
+            DigitButton('*', onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
             DigitButton(
                 '0',
                 subtitle = "+",
                 onClick = onDigitClick,
                 onPress = onDigitPress,
                 onRelease = onDigitRelease,
-                onLongClick = onZeroLongClick
+                onLongClick = onZeroLongClick,
+                containerColor = keyContainerColor,
+                pressedColor = pressedKeyColor,
+                contentColor = keyContentColor,
+                subtitleColor = keySubtitleColor,
             )
-            DigitButton('#', onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease)
+            DigitButton('#', onClick = onDigitClick, onPress = onDigitPress, onRelease = onDigitRelease, containerColor = keyContainerColor, pressedColor = pressedKeyColor, contentColor = keyContentColor, subtitleColor = keySubtitleColor)
         }
     }
 }
@@ -90,29 +114,30 @@ private fun DialpadRow(content: @Composable RowScope.() -> Unit) {
 private fun RowScope.DigitButton(
     digit: Char,
     subtitle: String? = null,
+    icon: IconSource? = null,
     onClick: (digit: Char) -> Unit,
     onPress: (digit: Char) -> Unit,
     onRelease: () -> Unit,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    pressedColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     var handledOnPress by remember { mutableStateOf(false) }
 
     val reduceMotion = LocalReduceMotion.current
-    val containerColor by animateColorAsState(
-        targetValue = if (isPressed) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
+    val animatedContainerColor by animateColorAsState(
+        targetValue = if (isPressed) pressedColor else containerColor,
         animationSpec = if (reduceMotion) androidx.compose.animation.core.snap() else ExpressiveMotion.fastEffects(),
         label = "dialpadKeyContainer"
     )
     val shape = expressiveButtonShape(
         interactionSource = interactionSource,
-        defaultRadius = 28.dp,
-        pressedRadius = 34.dp,
+        defaultRadius = KeyCorner,
+        pressedRadius = PressedKeyCorner,
     )
 
     LaunchedEffect(isPressed) {
@@ -146,7 +171,7 @@ private fun RowScope.DigitButton(
                 }
             )
             .semantics { role = Role.Button },
-        color = containerColor,
+        color = animatedContainerColor,
         shape = shape
     ) {
         Column(
@@ -156,19 +181,26 @@ private fun RowScope.DigitButton(
         ) {
             Text(
                 text = digit.toString(),
-                fontSize = 29.sp,
+                fontSize = 27.sp,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.offset(y = 2.dp)
+                color = contentColor,
+                modifier = Modifier.offset(y = if (icon == null) 2.dp else 0.dp)
             )
 
-            if (subtitle != null) {
+            if (icon != null) {
+                AppIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = subtitleColor
+                )
+            } else if (subtitle != null) {
                 Text(
                     text = subtitle.uppercase(),
-                    fontSize = 11.sp,
-                    letterSpacing = 1.6.sp,
+                    fontSize = 10.sp,
+                    letterSpacing = 1.5.sp,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f)
+                    color = subtitleColor
                 )
             }
         }

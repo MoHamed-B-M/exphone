@@ -207,6 +207,7 @@ internal fun HomeScreen(
                         onOpenHistory = onOpenHistory,
                         embedded = true,
                         onOpenContact = onOpenContact,
+                        onHideDialpad = { currentTab = HomeTab.HOME },
                     )
                     HomeTab.CONTACTS -> ContactsScreen(
                         onOpenHistory = onOpenHistory,

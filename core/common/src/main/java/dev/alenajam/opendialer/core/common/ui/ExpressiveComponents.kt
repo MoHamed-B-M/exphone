@@ -227,7 +227,7 @@ fun ExpressiveNavigationBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerLow, amount = 0.18f)
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -253,7 +253,7 @@ fun ExpressiveNavigationBar(
                     .width(itemWidth)
                     .height(56.dp)
                     .clip(ExpressiveShapes.pill)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer)
             )
 
             Row(
@@ -265,7 +265,7 @@ fun ExpressiveNavigationBar(
                     val isSelected = index == selectedIndex
                     val contentColor by animateColorAsState(
                         targetValue = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
+                            MaterialTheme.colorScheme.onTertiaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },

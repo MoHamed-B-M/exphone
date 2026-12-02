@@ -16,4 +16,6 @@
     <string name="suggested" comment="Heading above contacts suggested for the entered phone number.">建议</string>
     <string name="contact_history" comment="Action that opens the selected contact's call history.">历史记录</string>
     <string name="backspace" comment="Accessibility label for deleting the last dialpad character.">退格</string>
+    <string name="dialpad_all_contacts" comment="Heading above contacts that match the number typed on the dialpad.">所有联系人</string>
+    <string name="dialpad_hide" comment="Accessibility label for the button that hides the dialpad.">隐藏拨号键盘</string>
 </resources>

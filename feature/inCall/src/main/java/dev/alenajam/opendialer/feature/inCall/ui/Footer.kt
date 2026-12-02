@@ -250,6 +250,7 @@ fun InCallControls(
                         onDigitClick = ::handleDialpadDigit,
                         onDigitPress = onDigitPress,
                         onDigitRelease = onDigitRelease,
+                        showVoicemailIcon = false,
                     )
                 }
             }

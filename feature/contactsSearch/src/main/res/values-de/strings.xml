@@ -16,4 +16,6 @@
     <string name="suggested" comment="Heading above contacts suggested for the entered phone number.">Vorgeschlagen</string>
     <string name="contact_history" comment="Action that opens the selected contact's call history.">Verlauf</string>
     <string name="backspace" comment="Accessibility label for deleting the last dialpad character.">Rücktaste</string>
+    <string name="dialpad_all_contacts" comment="Heading above contacts that match the number typed on the dialpad.">Alle Kontakte</string>
+    <string name="dialpad_hide" comment="Accessibility label for the button that hides the dialpad.">Tastenfeld ausblenden</string>
 </resources>
