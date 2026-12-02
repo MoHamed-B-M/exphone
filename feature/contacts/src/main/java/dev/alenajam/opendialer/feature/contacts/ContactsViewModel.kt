@@ -9,9 +9,6 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
-import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
-import dev.alenajam.opendialer.data.calls.CallsRepository
-import dev.alenajam.opendialer.data.calls.DialerCallEntity
 import dev.alenajam.opendialer.data.contacts.ContactsRepository
 import dev.alenajam.opendialer.data.contacts.DialerContactSummary
 import kotlinx.coroutines.Job
@@ -24,7 +21,6 @@ import javax.inject.Inject
 class ContactsViewModel
 @Inject constructor(
     private val contactsRepository: ContactsRepository,
-    private val callsRepository: CallsRepository,
     private val app: Application,
     private val callPlacementRepository: CallPlacementRepository,
 ) : ViewModel() {
@@ -34,17 +30,14 @@ class ContactsViewModel
     val profileContact: StateFlow<DialerContactSummary?> = _profileContact
     private val _hasRuntimePermission = MutableStateFlow(false)
     val hasRuntimePermission: StateFlow<Boolean> = _hasRuntimePermission
-    private val _calls = MutableStateFlow<List<DialerCallEntity>>(emptyList())
     private var hasCallRuntimePermission = false
     private var contactsJob: Job? = null
     private var profileContactJob: Job? = null
-    private var callsJob: Job? = null
 
     init {
         _hasRuntimePermission.value = PermissionUtils.hasContactsPermission(app)
         hasCallRuntimePermission = PermissionUtils.hasMakeCallPermission(app)
         getContacts()
-        getCalls()
     }
 
     fun getContacts() {
@@ -70,14 +63,6 @@ class ContactsViewModel
         getContacts()
     }
 
-    private fun getCalls() {
-        if (!PermissionUtils.hasRecentsPermission(app)) return
-        callsJob?.cancel()
-        callsJob = viewModelScope.launch {
-            callsRepository.getCalls().collect { _calls.value = it }
-        }
-    }
-
     fun makeCall(number: String): CallPlacementResult = callPlacementRepository.placeCall(number)
 
     fun makeCall(number: String, account: CallAccount): CallPlacementResult =
@@ -88,10 +73,6 @@ class ContactsViewModel
     }
 
     fun sendMessage(number: String) = CommonUtils.makeSms(app, number)
-
-    fun getHistoryIds(number: String): List<Int> = _calls.value
-        .filter { PhoneNumbers.sameNumber(app, it.number, number) }
-        .map { it.id }
 
     fun openContact(contactId: Int) {
         CommonUtils.showContactDetail(app, contactId)

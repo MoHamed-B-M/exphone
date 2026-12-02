@@ -7,6 +7,7 @@ import dev.alenajam.opendialer.core.common.functional.Either
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
 import dev.alenajam.opendialer.data.calls.DetailCall
@@ -122,10 +123,18 @@ private class PermissionGrantedApplication : Application() {
     override fun checkSelfPermission(permission: String): Int = PackageManager.PERMISSION_GRANTED
 }
 
-private class FakeCallsRepository(calls: List<DialerCallEntity>) : CallsRepository {
-    private val calls = MutableStateFlow(calls)
+private class FakeCallsRepository(private val calls: List<DialerCallEntity>) : CallsRepository {
+    override fun observeCallLogChanges(): Flow<Unit> = MutableStateFlow(Unit)
 
-    override fun getCalls(): Flow<List<DialerCallEntity>> = calls
+    override suspend fun getCallsPage(
+        filter: CallLogFilter,
+        limit: Int,
+        offset: Int,
+    ): List<DialerCallEntity> = calls.drop(offset).take(limit)
+
+    override suspend fun getCallIdsByNumber(number: String): List<Int> = emptyList()
+
+    override suspend fun getLastOutgoingNumber(): String? = null
 
     override suspend fun getCallByIds(
         ids: List<Int>,

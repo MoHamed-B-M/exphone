@@ -9,6 +9,7 @@ import android.net.Uri
 import android.provider.CallLog.Calls
 import android.telephony.PhoneNumberUtils
 import android.util.Log
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 
 object CallsData {
     private val TAG = CallsData::class.simpleName
@@ -25,8 +26,6 @@ object CallsData {
         Calls.CONTENT_URI
     }
 
-    private const val LIMIT = 1000
-
     private val projection = arrayOf(
         Calls._ID,
         Calls.NUMBER,
@@ -42,7 +41,6 @@ object CallsData {
         Calls.CACHED_PHOTO_ID,
         Calls.GEOCODED_LOCATION,
         Calls.CACHED_FORMATTED_NUMBER,
-        Calls.CACHED_NORMALIZED_NUMBER,
         Calls.CACHED_LOOKUP_URI,
         Calls.POST_DIAL_DIGITS,
         Calls.CACHED_MATCHED_NUMBER,
@@ -50,22 +48,46 @@ object CallsData {
     )
 
     /** Filter out blocked calls and non-video Duo calls. */
-    private const val where = """
+    private val baseSelection = """
             ${Calls.TYPE} != ${Calls.BLOCKED_TYPE}
             AND (
                 ${Calls.PHONE_ACCOUNT_COMPONENT_NAME} IS NULL
                 OR ${Calls.PHONE_ACCOUNT_COMPONENT_NAME} NOT LIKE 'com.google.android.apps.tachyon%'
                 OR ${Calls.FEATURES} & ${Calls.FEATURES_VIDEO} == ${Calls.FEATURES_VIDEO}
             )
-        """
+        """.trimIndent()
 
-    fun getCursor(contentResolver: ContentResolver, uri: Uri): Cursor? = contentResolver.query(
+    private fun getSelection(filter: CallLogFilter): String = when (filter) {
+        CallLogFilter.ALL -> baseSelection
+        CallLogFilter.MISSED -> """
+            $baseSelection
+            AND (${Calls.TYPE} = ${Calls.MISSED_TYPE} OR ${Calls.TYPE} = ${Calls.REJECTED_TYPE})
+        """.trimIndent()
+        CallLogFilter.CONTACTS -> """
+            $baseSelection
+            AND ${Calls.CACHED_NAME} IS NOT NULL
+            AND ${Calls.CACHED_NAME} != ''
+        """.trimIndent()
+    }
+
+    /**
+     * Reads a single window of the call log. Both the limit and offset parameters are
+     * part of the public CallLog contract and are resolved by the system provider.
+     */
+    fun getPageCursor(
+        contentResolver: ContentResolver,
+        uri: Uri,
+        filter: CallLogFilter,
+        limit: Int,
+        offset: Int,
+    ): Cursor? = contentResolver.query(
         uri
             .buildUpon()
-            .appendQueryParameter(Calls.LIMIT_PARAM_KEY, LIMIT.toString())
+            .appendQueryParameter(Calls.LIMIT_PARAM_KEY, limit.toString())
+            .appendQueryParameter(Calls.OFFSET_PARAM_KEY, offset.toString())
             .build(),
         projection,
-        where,
+        getSelection(filter),
         null,
         Calls.DEFAULT_SORT_ORDER
     )
@@ -119,6 +141,71 @@ object CallsData {
         return list
     }
 
+    fun getCallIdsByNumber(context: Context, uri: Uri, number: String): List<Int> {
+        val normalizedNumber = PhoneNumberUtils.normalizeNumber(number)
+        val suffix = normalizedNumber.takeLast(MATCH_SUFFIX_LENGTH)
+        val selection = buildString {
+            append("(")
+            append(baseSelection)
+            append(") AND (")
+            append("${Calls.NUMBER} = ?")
+            append(" OR ${Calls.CACHED_MATCHED_NUMBER} = ?")
+            append(" OR ${Calls.CACHED_NORMALIZED_NUMBER} = ?")
+            if (suffix.length == MATCH_SUFFIX_LENGTH) {
+                append(" OR ${Calls.NUMBER} LIKE ?")
+                append(" OR ${Calls.CACHED_NORMALIZED_NUMBER} LIKE ?")
+            }
+            append(")")
+        }
+        val selectionArgs = buildList {
+            add(number)
+            add(number)
+            add(normalizedNumber)
+            if (suffix.length == MATCH_SUFFIX_LENGTH) {
+                add("%$suffix")
+                add("%$suffix")
+            }
+        }.toTypedArray()
+
+        val ids = mutableListOf<Int>()
+        context.contentResolver.query(
+            uri,
+            arrayOf(Calls._ID, Calls.NUMBER),
+            selection,
+            selectionArgs,
+            Calls.DEFAULT_SORT_ORDER,
+        )?.use { cursor ->
+            val idIndex = cursor.getColumnIndexOrThrow(Calls._ID)
+            val numberIndex = cursor.getColumnIndexOrThrow(Calls.NUMBER)
+            while (cursor.moveToNext()) {
+                val candidate = cursor.getString(numberIndex)
+                if (PhoneNumbers.sameNumber(context, candidate, number)) {
+                    ids.add(cursor.getInt(idIndex))
+                }
+            }
+        }
+        return ids
+    }
+
+    fun getLastOutgoingNumber(contentResolver: ContentResolver, uri: Uri): String? =
+        contentResolver.query(
+            uri.buildUpon()
+                .appendQueryParameter(Calls.LIMIT_PARAM_KEY, "1")
+                .build(),
+            arrayOf(Calls.NUMBER),
+            "${baseSelection} AND ${Calls.TYPE} = ${Calls.OUTGOING_TYPE}" +
+                " AND ${Calls.NUMBER} IS NOT NULL",
+            null,
+            Calls.DEFAULT_SORT_ORDER,
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                cursor.getString(cursor.getColumnIndexOrThrow(Calls.NUMBER))
+                    ?.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
+        }
+
     fun delete(contentResolver: ContentResolver, id: Int): Int {
         return contentResolver.delete(
             Calls.CONTENT_URI,
@@ -126,4 +213,6 @@ object CallsData {
             arrayOf(id.toString())
         )
     }
+
+    private const val MATCH_SUFFIX_LENGTH = 7
 }

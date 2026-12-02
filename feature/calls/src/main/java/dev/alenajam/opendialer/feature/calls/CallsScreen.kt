@@ -22,11 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -36,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +75,7 @@ import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
+import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.ContactInfo
 import dev.alenajam.opendialer.data.calls.DialerCall
@@ -80,10 +84,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 
-private enum class CallFilter(val labelRes: Int) {
-    ALL(R.string.filter_all),
-    MISSED(R.string.filter_missed),
-    CONTACTS(R.string.filter_contacts),
+private enum class CallFilter(val labelRes: Int, val query: CallLogFilter) {
+    ALL(R.string.filter_all, CallLogFilter.ALL),
+    MISSED(R.string.filter_missed, CallLogFilter.MISSED),
+    CONTACTS(R.string.filter_contacts, CallLogFilter.CONTACTS),
 }
 
 @Composable
@@ -136,20 +140,34 @@ fun CallsScreen(
     }
 
     val calls = viewModel.calls.collectAsStateWithLifecycle()
+    val selectedFilter by viewModel.filter.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
     val favorites = viewModel.favorites.collectAsStateWithLifecycle()
     val favoritesExpanded by viewModel.favoritesExpanded.collectAsStateWithLifecycle()
     val hasPermission = viewModel.hasRuntimePermission.collectAsStateWithLifecycle()
     val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
     var openRowId by remember { mutableStateOf<Int?>(null) }
-    var selectedFilter by remember { mutableStateOf(CallFilter.ALL) }
     var blockedNumbers by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(selectedFilter) {
+        listState.scrollToItem(0)
+    }
 
     val icons = LocalAppIcons.current
-    val filteredCalls = remember(calls.value, selectedFilter) {
-        when (selectedFilter) {
-            CallFilter.MISSED -> calls.value.filter { it.type == CallType.MISSED || it.type == CallType.REJECTED }
-            CallFilter.CONTACTS -> calls.value.filter { it.isContactSaved() }
-            else -> calls.value
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                ?: return@derivedStateOf false
+            layoutInfo.totalItemsCount > 0 && lastVisible >= layoutInfo.totalItemsCount - 4
+        }
+    }
+
+    LaunchedEffect(shouldLoadMore, hasMore, isLoading) {
+        if (shouldLoadMore && hasMore && !isLoading) {
+            viewModel.loadMore()
         }
     }
 
@@ -171,8 +189,8 @@ fun CallsScreen(
         )
     }
 
-    val callsByDate = remember(filteredCalls) {
-        filteredCalls.groupBy { call ->
+    val callsByDate = remember(calls.value) {
+        calls.value.groupBy { call ->
             call.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
         }
     }
@@ -211,10 +229,11 @@ fun CallsScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             FilterChips(
                 selectedFilter = selectedFilter,
-                onFilterSelected = { selectedFilter = it }
+                onFilterSelected = viewModel::setFilter
             )
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
@@ -241,7 +260,7 @@ fun CallsScreen(
                     )
                 }
 
-                if (filteredCalls.isEmpty()) {
+                if (calls.value.isEmpty() && !isLoading) {
                     item(key = "empty-call-log", contentType = "empty") {
                         EmptyCallLog(onOpenContacts = onOpenContacts)
                     }
@@ -297,6 +316,22 @@ fun CallsScreen(
                         )
                     }
                 }
+
+                if (isLoading) {
+                    item(key = "calls-loading", contentType = "loading") {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -304,8 +339,8 @@ fun CallsScreen(
 
 @Composable
 private fun FilterChips(
-    selectedFilter: CallFilter,
-    onFilterSelected: (CallFilter) -> Unit
+    selectedFilter: CallLogFilter,
+    onFilterSelected: (CallLogFilter) -> Unit
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -316,9 +351,9 @@ private fun FilterChips(
     ) {
         CallFilter.entries.forEach { filter ->
             ExpressiveFilterChip(
-                selected = selectedFilter == filter,
+                selected = selectedFilter == filter.query,
                 label = stringResource(filter.labelRes),
-                onClick = { onFilterSelected(filter) },
+                onClick = { onFilterSelected(filter.query) },
             )
         }
     }

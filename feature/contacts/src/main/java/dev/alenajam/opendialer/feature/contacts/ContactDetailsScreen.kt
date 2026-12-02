@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.AppIcons
 import dev.alenajam.opendialer.core.common.ui.AppProviders
@@ -223,8 +226,19 @@ private fun ContactHeroAvatar(
         contentAlignment = Alignment.Center,
     ) {
         if (!photoUri.isNullOrBlank()) {
+            val context = LocalContext.current
+            val sizePx = with(LocalDensity.current) { 144.dp.roundToPx() }
+            val request = remember(context, photoUri, sizePx) {
+                ImageRequest.Builder(context)
+                    .data(photoUri)
+                    .size(sizePx)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .crossfade(true)
+                    .build()
+            }
             AsyncImage(
-                model = photoUri,
+                model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

@@ -13,9 +13,11 @@ import dev.alenajam.opendialer.core.common.functional.getOrElse
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
 import dev.alenajam.opendialer.data.calls.DialerCall
+import dev.alenajam.opendialer.data.calls.DialerCallEntity
 import dev.alenajam.opendialer.data.callsCache.CacheRepository
 import dev.alenajam.opendialer.data.contacts.ContactsRepository
 import dev.alenajam.opendialer.data.contacts.DialerContact
@@ -40,7 +42,13 @@ class CallsViewModel
     private val updateChecker: UpdateChecker,
 ) : ViewModel() {
     private val _calls = MutableStateFlow<List<DialerCall>>(emptyList())
-    val calls: StateFlow<List<DialerCall>> = _calls
+    val calls: StateFlow<List<DialerCall>> = _calls.asStateFlow()
+    private val _filter = MutableStateFlow(CallLogFilter.ALL)
+    val filter: StateFlow<CallLogFilter> = _filter.asStateFlow()
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _hasMore = MutableStateFlow(true)
+    val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
     private val _favorites = MutableStateFlow<List<DialerContact>>(emptyList())
     val favorites: StateFlow<List<DialerContact>> = _favorites.asStateFlow()
     private val _favoritesExpanded = MutableStateFlow(callLogPreferences.isFavoritesExpanded())
@@ -53,11 +61,14 @@ class CallsViewModel
     private var isCacheRunning = false
     private var callsJob: Job? = null
     private var contactsJob: Job? = null
+    private val loadedCalls = mutableListOf<DialerCallEntity>()
+    private var loadedOffset = 0
+    private var loadGeneration = 0
 
     init {
         _hasRuntimePermission.value = PermissionUtils.hasRecentsPermission(app)
         hasContactsRuntimePermission = PermissionUtils.hasContactsPermission(app)
-        getCalls()
+        observeCalls()
         getContacts()
         viewModelScope.launch {
             callLogPreferences.observeUpdateCheckEnabled().collect { enabled ->
@@ -71,15 +82,64 @@ class CallsViewModel
     }
 
     fun getCalls() {
+        observeCalls()
+    }
+
+    fun setFilter(filter: CallLogFilter) {
+        if (_filter.value == filter) return
+        _filter.value = filter
+        _calls.value = emptyList()
+        observeCalls()
+    }
+
+    fun loadMore() {
+        if (_isLoading.value || !_hasMore.value) return
+        viewModelScope.launch { loadCalls(reset = false) }
+    }
+
+    private fun observeCalls() {
         if (!hasRuntimePermission.value) return
 
         callsJob?.cancel()
         callsJob = viewModelScope.launch {
-            callsRepository.getCalls().collect { calls ->
-                val dialerCalls = DialerCall.mapList(calls)
-                _calls.value = dialerCalls
-                if (isCacheRunning) refreshContactInfo(dialerCalls)
+            loadCalls(reset = true)
+            callsRepository.observeCallLogChanges().collect {
+                loadCalls(reset = true)
             }
+        }
+    }
+
+    private suspend fun loadCalls(reset: Boolean) {
+        if (!hasRuntimePermission.value) return
+
+        if (reset) {
+            loadGeneration++
+            loadedCalls.clear()
+            loadedOffset = 0
+            _hasMore.value = true
+            _isLoading.value = false
+        } else if (_isLoading.value || !_hasMore.value) {
+            return
+        }
+
+        val generation = loadGeneration
+        _isLoading.value = true
+        try {
+            val page = callsRepository.getCallsPage(
+                filter = _filter.value,
+                limit = PAGE_SIZE,
+                offset = loadedOffset,
+            )
+            if (generation != loadGeneration) return
+
+            loadedCalls.addAll(page)
+            loadedOffset += page.size
+            val dialerCalls = DialerCall.mapList(loadedCalls)
+            _calls.value = dialerCalls
+            _hasMore.value = page.size == PAGE_SIZE
+            if (isCacheRunning) refreshContactInfo(dialerCalls)
+        } finally {
+            if (generation == loadGeneration) _isLoading.value = false
         }
     }
 
@@ -248,6 +308,7 @@ class CallsViewModel
     }
 
     private companion object {
+        const val PAGE_SIZE = 30
         const val UPDATE_CHECK_INTERVAL_MILLIS = 24 * 60 * 60 * 1_000L
     }
 }

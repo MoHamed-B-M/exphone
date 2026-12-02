@@ -12,10 +12,7 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
-import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
-import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.CallsRepository
-import dev.alenajam.opendialer.data.calls.DialerCallEntity
 import dev.alenajam.opendialer.data.contactsSearch.DialerSearchContact
 import dev.alenajam.opendialer.data.contactsSearch.DialerSearchContactEntity
 import kotlinx.coroutines.Job
@@ -40,39 +37,26 @@ class SearchContactsViewModel
     val hasRuntimePermission: StateFlow<Boolean> = _hasRuntimePermission
     private val _hasCallRuntimePermission = MutableStateFlow(false)
     val hasCallRuntimePermission: StateFlow<Boolean> = _hasCallRuntimePermission
-    private val _calls = MutableStateFlow<List<DialerCallEntity>>(emptyList())
     // This ViewModel is also used by the Home screen's inline text search, which is
     // not hosted by a ContactsSearchRoute. Read the optional argument directly so
     // both navigation owners can create the ViewModel safely.
     val prefilledNumber = savedStateHandle.get<String>("prefilledNumber").orEmpty()
-    private var callsJob: Job? = null
     private var dialpadSearchJob: Job? = null
 
     init {
         _hasRuntimePermission.value = PermissionUtils.hasSearchPermission(app)
         _hasCallRuntimePermission.value = PermissionUtils.hasMakeCallPermission(app)
         searchContactsByDialpad(prefilledNumber)
-        getCalls()
-    }
-
-    private fun getCalls() {
-        if (!PermissionUtils.hasRecentsPermission(app)) return
-        callsJob?.cancel()
-        callsJob = viewModelScope.launch {
-            callsRepository.getCalls().collect { _calls.value = it }
-        }
     }
 
     fun handleRuntimePermissionGranted(query: String) {
         _hasRuntimePermission.value = true
         searchContactsByDialpad(query)
-        getCalls()
     }
 
     fun handleTextSearchPermissionGranted(query: String) {
         _hasRuntimePermission.value = true
         searchContacts(query)
-        getCalls()
     }
 
     fun handleCallRuntimePermissionGranted() {
@@ -130,14 +114,25 @@ class SearchContactsViewModel
         CommonUtils.showContactDetail(activity, contactId)
     }
 
-    fun getHistoryIds(number: String): List<Int> = _calls.value
-        .filter { PhoneNumbers.sameNumber(app, it.number, number) }
-        .map { it.id }
+    fun getHistoryIds(number: String, onResult: (List<Int>) -> Unit) {
+        if (!PermissionUtils.hasRecentsPermission(app)) {
+            onResult(emptyList())
+            return
+        }
+        viewModelScope.launch {
+            onResult(callsRepository.getCallIdsByNumber(number))
+        }
+    }
 
-    fun getLastOutgoingNumber(): String? = _calls.value
-        .filter { it.type == CallType.OUTGOING.value }
-        .maxByOrNull { it.date }
-        ?.number?.takeIf { it.isNotBlank() }
+    fun getLastOutgoingNumber(onResult: (String?) -> Unit) {
+        if (!PermissionUtils.hasRecentsPermission(app)) {
+            onResult(null)
+            return
+        }
+        viewModelScope.launch {
+            onResult(callsRepository.getLastOutgoingNumber())
+        }
+    }
 
     class Result(
         val query: String,

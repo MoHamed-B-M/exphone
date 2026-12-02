@@ -1,16 +1,20 @@
 package dev.alenajam.opendialer.data.calls
 
 import android.app.Application
-import android.content.ContentResolver
 import android.database.ContentObserver
 import android.provider.BlockedNumberContract
 import dev.alenajam.opendialer.core.common.DefaultPhoneManager
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.exception.Failure
 import dev.alenajam.opendialer.core.common.functional.Either
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,30 +24,53 @@ class CallsRepositoryImpl @Inject constructor(
     private val voicemailNumberProvider: VoicemailNumberProvider,
     private val defaultPhoneManager: DefaultPhoneManager,
 ) : CallsRepository {
-    override fun getCalls(): Flow<List<DialerCallEntity>> =
-        callbackFlow {
-            val callsUri = CallsData.getUri(app)
-            fun getCallsData(): List<DialerCallEntity>? =
-                CallsData.getCursor(app.contentResolver, callsUri)?.use {
-                    CallsData.getData(
-                        cursor = it,
-                        voicemailNumbers = voicemailNumberProvider.getNumbers(),
-                        contactPhoneTypes = getContactPhoneTypes(app.contentResolver),
-                    )
-                }
-            val observer = object : ContentObserver(null) {
-                override fun onChange(selfChange: Boolean) {
-                    getCallsData()?.let(::trySend)
-                }
+
+    @OptIn(FlowPreview::class)
+    override fun observeCallLogChanges(): Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
             }
+        }
 
-            app.contentResolver.registerContentObserver(callsUri, true, observer)
+        app.contentResolver.registerContentObserver(CallsData.getUri(app), true, observer)
+        awaitClose {
+            app.contentResolver.unregisterContentObserver(observer)
+        }
+    }.debounce(CALL_LOG_CHANGE_DEBOUNCE_MILLIS).conflate()
 
-            getCallsData()?.let(::trySend)
+    override suspend fun getCallsPage(
+        filter: CallLogFilter,
+        limit: Int,
+        offset: Int,
+    ): List<DialerCallEntity> = withContext(Dispatchers.IO) {
+        CallsData.getPageCursor(
+            contentResolver = app.contentResolver,
+            uri = CallsData.getUri(app),
+            filter = filter,
+            limit = limit,
+            offset = offset,
+        )?.use { cursor ->
+            CallsData.getData(
+                cursor = cursor,
+                voicemailNumbers = voicemailNumberProvider.getNumbers(),
+                contactPhoneTypes = getContactPhoneTypes(app.contentResolver),
+            )
+        }.orEmpty()
+    }
 
-            awaitClose {
-                app.contentResolver.unregisterContentObserver(observer)
+    override suspend fun getCallIdsByNumber(number: String): List<Int> =
+        withContext(Dispatchers.IO) {
+            if (number.isBlank()) {
+                emptyList()
+            } else {
+                CallsData.getCallIdsByNumber(app, CallsData.getUri(app), number)
             }
+        }
+
+    override suspend fun getLastOutgoingNumber(): String? =
+        withContext(Dispatchers.IO) {
+            CallsData.getLastOutgoingNumber(app.contentResolver, CallsData.getUri(app))
         }
 
     override suspend fun getCallByIds(
@@ -157,5 +184,9 @@ class CallsRepositoryImpl @Inject constructor(
     override suspend fun unblockCaller(number: String): Either<Failure, Unit> {
         val blocked = BlockedNumbersData.unblock(app, number)
         return if (blocked < 1) Either.Left(Failure.LocalFailure) else Either.Right(Unit)
+    }
+
+    private companion object {
+        const val CALL_LOG_CHANGE_DEBOUNCE_MILLIS = 300L
     }
 }

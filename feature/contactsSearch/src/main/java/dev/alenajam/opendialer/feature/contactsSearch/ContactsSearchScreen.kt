@@ -186,10 +186,12 @@ fun ContactsSearchScreen(
                 },
                 onCall = {
                     if (query.isEmpty()) {
-                        viewModel.getLastOutgoingNumber()?.let { lastNumber ->
-                            query = lastNumber
-                            selection = TextRange(lastNumber.length)
-                            viewModel.searchContactsByDialpad(lastNumber)
+                        viewModel.getLastOutgoingNumber { lastNumber ->
+                            if (lastNumber != null) {
+                                query = lastNumber
+                                selection = TextRange(lastNumber.length)
+                                viewModel.searchContactsByDialpad(lastNumber)
+                            }
                         }
                     } else {
                         if (makeCall(query)) onDialpadCallStarted()
@@ -258,9 +260,10 @@ fun ContactsSearchScreen(
                         onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
                         onOpenContact = { contact -> openContact(contact.contactId) },
                         onHistory = {
-                            viewModel.getHistoryIds(it.number)
-                                .takeIf { ids -> ids.isNotEmpty() }
-                                ?.let(onOpenHistory)
+                            viewModel.getHistoryIds(it.number) { ids ->
+                                ids.takeIf { callIds -> callIds.isNotEmpty() }
+                                    ?.let(onOpenHistory)
+                            }
                         }
                     )
                 }
@@ -356,9 +359,10 @@ fun ContactsTextSearchResults(
         onAddContact = { viewModel.addToContact(context.getActivity() as Activity, it.number) },
         onOpenContact = { contact -> openContact(contact.contactId) },
         onHistory = {
-            viewModel.getHistoryIds(it.number)
-                .takeIf { ids -> ids.isNotEmpty() }
-                ?.let(onOpenHistory)
+            viewModel.getHistoryIds(it.number) { ids ->
+                ids.takeIf { callIds -> callIds.isNotEmpty() }
+                    ?.let(onOpenHistory)
+            }
         },
     )
 }

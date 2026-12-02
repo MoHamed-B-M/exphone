@@ -2,12 +2,14 @@ package dev.alenajam.opendialer.core.common.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -15,10 +17,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import java.util.Locale
 
 @Composable
@@ -37,7 +43,7 @@ fun ContactAvatar(
     val contactName = name.orEmpty().trim()
     val colors = contactAvatarColors(colorKey)
 
-    Box(
+    BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
@@ -66,8 +72,19 @@ fun ContactAvatar(
         }
 
         if (avatarIcon == null && !photoUri.isNullOrBlank()) {
+            val context = LocalContext.current
+            val sizePx = with(LocalDensity.current) { maxWidth.roundToPx() }.coerceAtLeast(1)
+            val request = remember(context, photoUri, sizePx) {
+                ImageRequest.Builder(context)
+                    .data(photoUri)
+                    .size(sizePx)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .crossfade(true)
+                    .build()
+            }
             AsyncImage(
-                model = photoUri,
+                model = request,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
