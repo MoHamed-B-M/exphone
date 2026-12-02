@@ -1,6 +1,5 @@
 package dev.alenajam.opendialer.core.common.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -14,7 +13,7 @@ import androidx.compose.ui.graphics.lerp
  */
 @Composable
 fun warmTonalSurface(base: Color, amount: Float = 0.42f): Color {
-    val dark = isSystemInDarkTheme()
+    val dark = rememberAppIsDarkTheme()
     val warm = if (dark) Color(0xFFFFB68A) else Color(0xFFFFE2C4)
     val strength = if (dark) amount * 0.12f else amount
     return lerp(base, warm, strength.coerceIn(0f, 1f))
