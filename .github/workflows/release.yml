@@ -62,7 +62,7 @@ jobs:
         run: |
           asset_directory="$RUNNER_TEMP/release"
           mkdir -p "$asset_directory"
-          apk_name="OpenDialer-${RELEASE_TAG}.apk"
+          apk_name="Exphone-${RELEASE_TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$asset_directory/$apk_name"
           (
             cd "$asset_directory"
