@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -438,6 +439,7 @@ private fun AvatarShapeOption(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
+    val icons = LocalAppIcons.current
     val label = when (shape) {
         ContactAvatarShape.CIRCLE -> R.string.avatar_shape_circle
         ContactAvatarShape.SQUIRCLE -> R.string.avatar_shape_squircle
@@ -511,6 +513,7 @@ private fun AvatarShapeOption(
 
 @Composable
 private fun ReadyPage(appName: String) {
+    val icons = LocalAppIcons.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -539,6 +542,7 @@ private fun ReadyPage(appName: String) {
 
 @Composable
 private fun PermissionChip(label: String, granted: Boolean) {
+    val icons = LocalAppIcons.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
