@@ -109,7 +109,7 @@ internal fun InCallScreen(
             contentAlignment = Alignment.Center,
         ) {
             InCallBackground(
-                callerImageUri = uiState.callerImageUri.takeIf { it.isNotBlank() },
+                callerImageUri = uiState.callerImageUri?.takeIf { it.isNotBlank() },
                 modifier = Modifier.fillMaxSize(),
             )
             BoxWithConstraints(

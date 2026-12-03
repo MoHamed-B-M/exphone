@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -367,7 +368,7 @@ fun DialerApp(
                         onOpenQuickResponses = { navController.navigate(QuickResponsesRoute) },
                         onOpenDisplayOptions = { navController.navigate(DisplayOptionsRoute) },
                         onOpenOnboarding = {
-                            SharedPreferenceHelper.setOnboardingCompleted(LocalContext.current, false)
+                            SharedPreferenceHelper.setOnboardingCompleted(context, false)
                         },
                     )
                     settingsContent?.invoke(settingsCallbacks) ?: SettingsScreen(

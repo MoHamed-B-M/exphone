@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import android.os.Build
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -91,13 +92,15 @@ fun InCallBackground(
             Surface(
                 color = Color.Black.copy(alpha = dim),
                 modifier = Modifier.fillMaxSize(),
-            )
+            ) {
+            }
         } else {
             // Default theme surface when no background is configured.
             Surface(
                 color = colors.background,
                 modifier = Modifier.fillMaxSize(),
-            )
+            ) {
+            }
         }
     }
 }

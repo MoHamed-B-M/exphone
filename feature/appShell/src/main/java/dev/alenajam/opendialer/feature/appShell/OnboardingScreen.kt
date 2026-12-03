@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pointerinput.pointerInput
-import androidx.compose.foundation.pointerinput.gestures.detectTapGestures
+import androidx.compose.foundation.pointerinput.detectTapGestures
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
@@ -44,7 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.layer.graphicsLayer
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -508,7 +510,7 @@ private fun AvatarShapeOption(
             Spacer(modifier = Modifier.weight(1f))
             if (selected) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -523,7 +525,7 @@ private fun ReadyPage(appName: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = Icons.Default.CheckCircle,
+            imageVector = CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
@@ -558,7 +560,7 @@ private fun PermissionChip(label: String, granted: Boolean) {
         ) {
             if (granted) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Check,
                     contentDescription = null,
                     modifier = Modifier.size(6.dp),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
