@@ -58,14 +58,13 @@ enum class ContactAvatarShape(
     GEM(
         "Gem",
         "A faceted diamond-style avatar."
-    )
-;
+    );
 
-/**
- * Converts this [ContactAvatarShape] into a Compose [Shape] used to clip avatars.
- * All shapes are shadowless and borderless, matching the M3E dialer style.
- */
-fun ContactAvatarShape.toShape(): Shape = when (this) {
+    /**
+     * Converts this [ContactAvatarShape] into a Compose [Shape] used to clip avatars.
+     * All shapes are shadowless and borderless, matching the M3E dialer style.
+     */
+    fun toShape(): Shape = when (this) {
     CIRCLE -> CircleShape
     SQUIRCLE -> SquircleShape(20.dp)
     SCALLOPED -> ScallopedCircleShape(lobes = 20, amplitude = 0.05f)
