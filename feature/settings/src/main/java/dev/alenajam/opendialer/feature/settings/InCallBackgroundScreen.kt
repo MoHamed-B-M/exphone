@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.ClosedFloatingPointRange
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -99,9 +97,7 @@ fun InCallBackgroundSheet(
 
     // System photo picker for selecting a custom background image.
     val pickImageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(
-            ActivityResultContracts.PickVisualMedia.ImageOnly
-        )
+        contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         uri?.let { selectedUri ->
             coroutineScope.launch {
@@ -217,78 +213,84 @@ fun InCallBackgroundSheet(
             }
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Blur slider
-            SliderItem(
-                title = stringResource(R.string.in_call_background_blur),
-                description = stringResource(R.string.in_call_background_blur_description),
-                value = customBlur,
-                valueLabel = "${customBlur.roundToInt()} dp",
-                onValueChange = { customBlur = it.coerceIn(MIN_BLUR_DP, MAX_BLUR_DP) },
-                valueRange = MIN_BLUR_DP..MAX_BLUR_DP,
-            )
+            // Blur slider (0–32 dp)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.in_call_background_blur),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${customBlur.roundToInt()} dp",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.in_call_background_blur_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Slider(
+                    value = customBlur,
+                    onValueChange = { customBlur = it.coerceIn(MIN_BLUR_DP, MAX_BLUR_DP) },
+                    valueRange = 0f..32f,
+                    steps = 32,
+                    colors = SliderDefaults.colors(
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.24f),
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+            }
 
-            // Dim slider
-            SliderItem(
-                title = stringResource(R.string.in_call_background_dim),
-                description = stringResource(R.string.in_call_background_dim_description),
-                value = customDim * 100f,
-                valueLabel = "${(customDim * 100).roundToInt()}%",
-                onValueChange = { customDim = (it / 100f).coerceIn(MIN_DIM, MAX_DIM) },
-                valueRange = MIN_DIM * 100f..MAX_DIM * 100f,
-            )
+            // Dim slider (0–80%)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.in_call_background_dim),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${(customDim * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.in_call_background_dim_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Slider(
+                    value = customDim * 100f,
+                    onValueChange = { customDim = (it / 100f).coerceIn(MIN_DIM, MAX_DIM) },
+                    valueRange = 0f..80f,
+                    steps = 32,
+                    colors = SliderDefaults.colors(
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.24f),
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+            }
         }
 
         BackHandler { onDismiss() }
-    }
-}
-
-/** A slider row with title, description, value label, and Material 3 Slider. */
-@Composable
-private fun SliderItem(
-    title: String,
-    description: String,
-    value: Float,
-    valueLabel: String,
-    onValueChange: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = valueLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = 32,
-            colors = SliderDefaults.colors(
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.24f),
-                thumbColor = MaterialTheme.colorScheme.primary,
-            ),
-        )
     }
 }
 

@@ -64,7 +64,7 @@ fun AvatarShapePickerSheet(
         onDismissRequest = onDismiss,
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
         contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
@@ -166,7 +166,7 @@ private fun AvatarShapeRow(
             Spacer(modifier = Modifier.width(8.dp))
             if (selected) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.Check,
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
