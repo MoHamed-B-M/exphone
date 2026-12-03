@@ -2,7 +2,6 @@ package dev.alenajam.opendialer.feature.appShell
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,11 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.pointerinput.pointerInput
-import androidx.compose.foundation.pointerinput.detectTapGestures
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
@@ -100,16 +96,16 @@ fun OnboardingScreen(
     val screening = SharedPreferencesCallScreeningPreferences(context)
 
     var page by remember { mutableStateOf(PAGE_WELCOME) }
+    var permissionGranted by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
-        val allGranted = results.values.all { it == PackageManager.PERMISSION_GRANTED }
+        val allGranted = results.values.all { it == true }
         if (allGranted) {
             permissionGranted = true
         }
     }
-    var permissionGranted by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         permissionGranted = PermissionUtils.hasContactsPermission(context) &&
@@ -463,9 +459,7 @@ private fun AvatarShapeOption(
     Card(
         modifier = Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = { press -> pressed = press }, onClick = { onClick() })
-            }
+            .clickable(onClick = onClick)
             .padding(horizontal = 4.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(

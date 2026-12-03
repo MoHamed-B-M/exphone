@@ -19,7 +19,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -154,7 +153,7 @@ fun DialerApp(
         val lifecycleOwner = LocalLifecycleOwner.current
         val context = LocalContext.current
         val preferences = remember(context) { SharedPreferenceHelper.getSharedPreferences(context) }
-        var revision by remember { mutableIntStateOf(0) }
+        var revision by remember { mutableStateOf(0) }
         DisposableEffect(preferences) {
             val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                 if (key == "onboarding_completed") {
