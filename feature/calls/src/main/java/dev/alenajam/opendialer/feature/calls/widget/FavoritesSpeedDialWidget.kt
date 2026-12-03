@@ -8,7 +8,6 @@ import android.net.Uri
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceComposable
@@ -38,7 +37,9 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.material3.ColorProviders
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import dev.alenajam.opendialer.core.common.PermissionUtils
@@ -222,7 +223,7 @@ private fun RowScope.WidgetFavoriteItem(
                     style = TextStyle(
                         color = onContainerColor(GlanceTheme.colors, index),
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                     ),
                 )
             }
@@ -235,7 +236,7 @@ private fun RowScope.WidgetFavoriteItem(
                 color = GlanceTheme.colors.onSurface,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
             ),
             maxLines = 1,
         )

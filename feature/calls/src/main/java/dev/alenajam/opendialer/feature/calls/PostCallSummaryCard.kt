@@ -47,8 +47,9 @@ fun PostCallSummaryCard(
     modifier: Modifier = Modifier,
 ) {
     val icons = LocalAppIcons.current
+    val number = summary.number
     val title = summary.name
-        ?: summary.number
+        ?: number
         ?: stringResource(R.string.post_call_unknown_caller)
     val duration = CommonUtils.getDurationTimeString(summary.durationMillis)
     val status = when {
@@ -120,9 +121,9 @@ fun PostCallSummaryCard(
                             SimBadge(account = account)
                         }
                     }
-                    if (summary.name != null && summary.number != null) {
+                    if (summary.name != null && number != null) {
                         Text(
-                            text = summary.number,
+                            text = number,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -141,7 +142,7 @@ fun PostCallSummaryCard(
                 }
             }
 
-            if (summary.number != null) {
+            if (number != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
