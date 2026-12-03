@@ -27,6 +27,7 @@
     <string name="view_all" comment="Button that opens the complete list for a home section.">View all</string>
     <string name="no_calls" comment="Empty-state message shown when the call log has no entries.">No calls yet</string>
     <string name="call_back" comment="Accessibility label for the button that calls the selected number.">Call</string>
+    <string name="swipe_message" comment="Label revealed when a call-log row is swiped to start a text message.">Message</string>
     <string name="view_contacts" comment="Button that opens the full contact list.">View contacts</string>
     <string name="add" comment="Button that adds the selected item.">Add</string>
     <string name="remove" comment="Button that removes the selected item.">Remove</string>

@@ -8,6 +8,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.alenajam.opendialer.core.common.DefaultPhoneManager
 import dev.alenajam.opendialer.core.common.DefaultPhoneManagerImpl
+import dev.alenajam.opendialer.core.common.telecom.SharedPreferencesSimPreferenceStore
+import dev.alenajam.opendialer.core.common.telecom.SimPreferenceStore
 import javax.inject.Singleton
 
 @Module
@@ -17,5 +19,11 @@ object CommonModule {
     @Singleton
     fun provideDefaultPhoneManager(@ApplicationContext context: Context): DefaultPhoneManager {
         return DefaultPhoneManagerImpl(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSimPreferenceStore(@ApplicationContext context: Context): SimPreferenceStore {
+        return SharedPreferencesSimPreferenceStore(context)
     }
 }

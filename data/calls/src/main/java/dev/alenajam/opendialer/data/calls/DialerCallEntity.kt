@@ -20,4 +20,6 @@ data class DialerCallEntity(
     val matchedNumber: String? = null,
     val numberType: Int? = null,
     val isVoicemailNumber: Boolean = false,
+    val phoneAccountComponentName: String? = null,
+    val phoneAccountId: String? = null,
 )

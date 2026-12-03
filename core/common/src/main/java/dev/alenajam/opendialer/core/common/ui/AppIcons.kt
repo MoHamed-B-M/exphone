@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.PhonePaused
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapCalls
 import androidx.compose.material.icons.outlined.Videocam
@@ -140,6 +141,7 @@ data class AppIcons(
     val blockCall: IconSource = block,
     val phone: IconSource,
     val phoneFilled: IconSource = IconSource.Vector(Icons.Filled.Call),
+    val sim: IconSource = IconSource.Vector(Icons.Outlined.SimCard),
     val message: IconSource,
     val personAdd: IconSource,
     val personAddInContactsList: IconSource = personAdd,

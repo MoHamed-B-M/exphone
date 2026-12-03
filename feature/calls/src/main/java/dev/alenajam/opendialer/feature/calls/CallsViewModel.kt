@@ -55,6 +55,8 @@ class CallsViewModel
     val favoritesExpanded: StateFlow<Boolean> = _favoritesExpanded.asStateFlow()
     private val _hasRuntimePermission = MutableStateFlow(false)
     val hasRuntimePermission: StateFlow<Boolean> = _hasRuntimePermission
+    private val _callAccounts = MutableStateFlow<List<CallAccount>>(emptyList())
+    val callAccounts: StateFlow<List<CallAccount>> = _callAccounts.asStateFlow()
     private val _availableUpdate = MutableStateFlow<AppUpdate?>(null)
     val availableUpdate: StateFlow<AppUpdate?> = _availableUpdate.asStateFlow()
     private var hasContactsRuntimePermission = false
@@ -68,6 +70,7 @@ class CallsViewModel
     init {
         _hasRuntimePermission.value = PermissionUtils.hasRecentsPermission(app)
         hasContactsRuntimePermission = PermissionUtils.hasContactsPermission(app)
+        refreshCallAccounts()
         observeCalls()
         getContacts()
         viewModelScope.launch {
@@ -158,7 +161,12 @@ class CallsViewModel
 
     fun handleRuntimePermissionGranted() {
         _hasRuntimePermission.value = true
+        refreshCallAccounts()
         getCalls()
+    }
+
+    fun refreshCallAccounts() {
+        _callAccounts.value = callPlacementRepository.availableCallAccounts()
     }
 
     fun sendMessage(number: String) =
@@ -168,6 +176,9 @@ class CallsViewModel
 
     fun makeCall(number: String, account: CallAccount): CallPlacementResult =
         callPlacementRepository.placeCall(number, account)
+
+    fun rememberSim(number: String, account: CallAccount, alwaysUse: Boolean) =
+        callPlacementRepository.rememberAccount(number, account, alwaysUse)
     fun copyNumber(number: String) = CommonUtils.copyToClipobard(app, number)
 
     fun blockNumber(number: String) {
@@ -234,6 +245,7 @@ class CallsViewModel
     fun startCache() {
         cacheRepository.start()
         isCacheRunning = true
+        refreshCallAccounts()
         refreshContactInfo()
     }
 

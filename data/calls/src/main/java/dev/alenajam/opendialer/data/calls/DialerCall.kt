@@ -16,6 +16,8 @@ data class DialerCall(
     val countryIso: String? = null,
     val contactInfo: ContactInfo,
     val isVoicemailNumber: Boolean = false,
+    val phoneAccountComponentName: String? = null,
+    val phoneAccountId: String? = null,
 ) : Serializable {
     companion object {
         fun mapList(list: List<DialerCallEntity>): List<DialerCall> {
@@ -90,6 +92,8 @@ data class DialerCall(
                     childCalls = listOfNotNull(DetailCall.map(call)),
                     countryIso = call.countryIso,
                     isVoicemailNumber = call.isVoicemailNumber,
+                    phoneAccountComponentName = call.phoneAccountComponentName,
+                    phoneAccountId = call.phoneAccountId,
                     contactInfo = ContactInfo(
                         name = call.name,
                         number = contactNumber,

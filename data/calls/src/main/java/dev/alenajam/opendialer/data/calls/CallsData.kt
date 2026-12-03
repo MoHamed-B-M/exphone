@@ -44,7 +44,9 @@ object CallsData {
         Calls.CACHED_LOOKUP_URI,
         Calls.POST_DIAL_DIGITS,
         Calls.CACHED_MATCHED_NUMBER,
-        Calls.CACHED_NUMBER_TYPE
+        Calls.CACHED_NUMBER_TYPE,
+        Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+        Calls.PHONE_ACCOUNT_ID
     )
 
     /** Filter out blocked calls and non-video Duo calls. */
@@ -131,6 +133,12 @@ object CallsData {
                         isVoicemailNumber = type == Calls.OUTGOING_TYPE && voicemailNumbers.any {
                             PhoneNumberUtils.compare(number, it)
                         },
+                        phoneAccountComponentName = cursor.getString(
+                            cursor.getColumnIndexOrThrow(Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+                        ),
+                        phoneAccountId = cursor.getString(
+                            cursor.getColumnIndexOrThrow(Calls.PHONE_ACCOUNT_ID)
+                        ),
                     )
                 )
             } while (cursor.moveToNext())

@@ -5,8 +5,13 @@ import android.telephony.PhoneNumberUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,18 +48,28 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -63,14 +79,19 @@ import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.formatRelativeTime
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.core.common.telecom.findForCall
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
+import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
 import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveCallAction
 import dev.alenajam.opendialer.core.common.ui.ExpressiveFilterChip
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.SimBadge
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
@@ -80,9 +101,11 @@ import dev.alenajam.opendialer.data.calls.CallType
 import dev.alenajam.opendialer.data.calls.ContactInfo
 import dev.alenajam.opendialer.data.calls.DialerCall
 import dev.alenajam.opendialer.data.contacts.DialerContact
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
+import kotlin.math.roundToInt
 
 private enum class CallFilter(val labelRes: Int, val query: CallLogFilter) {
     ALL(R.string.filter_all, CallLogFilter.ALL),
@@ -108,6 +131,8 @@ fun CallsScreen(
 
     var pendingCallNumber by remember { mutableStateOf<String?>(null) }
     var callAccounts by remember { mutableStateOf<List<CallAccount>?>(null) }
+    var pendingRememberedAccount by remember { mutableStateOf<CallAccount?>(null) }
+    var pendingAlwaysUse by remember { mutableStateOf(false) }
     val requestCallPermissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
@@ -116,6 +141,8 @@ fun CallsScreen(
                 when (val placementResult = viewModel.makeCall(number)) {
                     is CallPlacementResult.AccountSelectionRequired -> {
                         callAccounts = placementResult.accounts
+                        pendingRememberedAccount = placementResult.rememberedAccount
+                        pendingAlwaysUse = placementResult.rememberAlwaysUse
                     }
                     else -> pendingCallNumber = null
                 }
@@ -134,6 +161,8 @@ fun CallsScreen(
             is CallPlacementResult.AccountSelectionRequired -> {
                 pendingCallNumber = number
                 callAccounts = result.accounts
+                pendingRememberedAccount = result.rememberedAccount
+                pendingAlwaysUse = result.rememberAlwaysUse
             }
             else -> Unit
         }
@@ -147,6 +176,7 @@ fun CallsScreen(
     val favoritesExpanded by viewModel.favoritesExpanded.collectAsStateWithLifecycle()
     val hasPermission = viewModel.hasRuntimePermission.collectAsStateWithLifecycle()
     val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
+    val callAccountsState = viewModel.callAccounts.collectAsStateWithLifecycle()
     var openRowId by remember { mutableStateOf<Int?>(null) }
     var blockedNumbers by remember { mutableStateOf<Set<String>>(emptySet()) }
     val listState = rememberLazyListState()
@@ -174,9 +204,13 @@ fun CallsScreen(
     callAccounts?.let { accounts ->
         CallAccountPicker(
             accounts = accounts,
+            rememberedAccount = pendingRememberedAccount,
+            alwaysUse = pendingAlwaysUse,
+            onAlwaysUseChanged = { pendingAlwaysUse = it },
             onAccountSelected = { account ->
                 val number = pendingCallNumber ?: return@CallAccountPicker
                 callAccounts = null
+                viewModel.rememberSim(number, account, pendingAlwaysUse)
                 when (val result = viewModel.makeCall(number, account)) {
                     is CallPlacementResult.AccountSelectionRequired -> callAccounts = result.accounts
                     else -> Unit
@@ -185,6 +219,8 @@ fun CallsScreen(
             onDismiss = {
                 callAccounts = null
                 pendingCallNumber = null
+                pendingRememberedAccount = null
+                pendingAlwaysUse = false
             },
         )
     }
@@ -281,6 +317,10 @@ fun CallsScreen(
                                 PhoneNumberUtils.compare(blockedNumber, number)
                             }
                         } == true
+                        val simAccount = callAccountsState.value
+                            .takeIf { it.size > 1 }
+                            ?.findForCall(call.phoneAccountComponentName, call.phoneAccountId)
+                        val number = call.contactInfo.number
 
                         CallRow(call = call,
                             isOpen = isOpen,
@@ -289,10 +329,11 @@ fun CallsScreen(
                             roundTop = index == 0,
                             roundBottom = index == callsForDate.lastIndex,
                             icons = icons,
+                            simAccount = simAccount,
                             onClick = { openRowId = if (isOpen) null else call.id },
-                            makeCall = { placeCall(call.contactInfo.number!!) },
-                            sendMessage = { viewModel.sendMessage(call.contactInfo.number!!) },
-                            addContact = { viewModel.addToContact(call.contactInfo.number!!) },
+                            makeCall = { number?.let { placeCall(it) } },
+                            sendMessage = { number?.let(viewModel::sendMessage) },
+                            addContact = { number?.let(viewModel::addToContact) },
                             openContact = {
                                 val contactId = viewModel.findContactId(call)
                                 if (contactId != null) {
@@ -302,14 +343,18 @@ fun CallsScreen(
                                 }
                             },
                             openHistory = { onOpenHistory(call.childCalls.map { it.id }) },
-                            copyNumber = { viewModel.copyNumber(call.contactInfo.number!!) },
-                            editNumberBeforeCall = { onEditNumberBeforeCall(call.contactInfo.number!!) },
-                            blockNumber = { viewModel.blockNumber(call.contactInfo.number!!) },
-                            unblockNumber = { viewModel.unblockNumber(call.contactInfo.number!!) },
+                            copyNumber = { number?.let(viewModel::copyNumber) },
+                            editNumberBeforeCall = { number?.let(onEditNumberBeforeCall) },
+                            blockNumber = { number?.let(viewModel::blockNumber) },
+                            unblockNumber = { number?.let(viewModel::unblockNumber) },
                             refreshBlockStatus = { onResult -> viewModel.getBlockStatus(call, onResult) },
                             onBlockStatusChanged = { isBlocked ->
-                                call.contactInfo.number?.let { number ->
-                                    blockedNumbers = if (isBlocked) blockedNumbers + number else blockedNumbers - number
+                                number?.let { blockedNumber ->
+                                    blockedNumbers = if (isBlocked) {
+                                        blockedNumbers + blockedNumber
+                                    } else {
+                                        blockedNumbers - blockedNumber
+                                    }
                                 }
                             },
                             deleteCall = { viewModel.deleteCall(call) }
@@ -579,6 +624,7 @@ private fun CallRow(
     roundTop: Boolean,
     roundBottom: Boolean,
     icons: dev.alenajam.opendialer.core.common.ui.AppIcons,
+    simAccount: CallAccount? = null,
     onClick: () -> Unit,
     makeCall: () -> Unit,
     sendMessage: () -> Unit,
@@ -638,12 +684,100 @@ private fun CallRow(
         bottomEnd = if (roundBottom) 24.dp else 4.dp,
     )
     val callActionLabel = stringResource(R.string.call_back)
+    val swipeMessageLabel = stringResource(R.string.swipe_message)
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val reduceMotion = LocalReduceMotion.current
+    val offsetX = remember { Animatable(0f) }
+    val maxSwipePx = with(density) { SwipeRevealWidth.toPx() }
+    val triggerSwipePx = maxSwipePx * SwipeTriggerFraction
+    var isSettling by remember { mutableStateOf(false) }
+    val swipeEnabled = !call.isAnonymous()
+
+    fun settleBack() {
+        scope.launch {
+            if (reduceMotion) offsetX.snapTo(0f)
+            else offsetX.animateTo(0f, ExpressiveMotion.defaultSpatial())
+        }
+    }
+
+    fun triggerSwipe(forward: Boolean) {
+        if (!swipeEnabled || isSettling) return
+        isSettling = true
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        scope.launch {
+            val target = if (forward) maxSwipePx else -maxSwipePx
+            if (reduceMotion) offsetX.snapTo(target)
+            else offsetX.animateTo(target, ExpressiveMotion.fastSpatial())
+            if (forward) makeCall() else sendMessage()
+            if (reduceMotion) offsetX.snapTo(0f)
+            else offsetX.animateTo(0f, ExpressiveMotion.defaultSpatial())
+            isSettling = false
+        }
+    }
+
+    LaunchedEffect(isOpen) {
+        if (isOpen && offsetX.value != 0f) {
+            if (reduceMotion) offsetX.snapTo(0f)
+            else offsetX.animateTo(0f, ExpressiveMotion.defaultSpatial())
+        }
+    }
 
     Box {
+        SwipeActionBackground(
+            offsetX = offsetX,
+            maxSwipePx = maxSwipePx,
+            icons = icons,
+            callLabel = callActionLabel,
+            messageLabel = swipeMessageLabel,
+            enabled = swipeEnabled,
+            modifier = Modifier.matchParentSize(),
+        )
+
         Surface(
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 1.dp)
+                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                 .clip(cardShape)
+                .semantics {
+                    if (swipeEnabled) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(callActionLabel) {
+                                triggerSwipe(forward = true)
+                                true
+                            },
+                            CustomAccessibilityAction(swipeMessageLabel) {
+                                triggerSwipe(forward = false)
+                                true
+                            },
+                        )
+                    }
+                }
+                .draggable(
+                    enabled = swipeEnabled && !isOpen && !isSettling,
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { delta ->
+                        if (!isSettling) {
+                            val newOffset = (offsetX.value + delta)
+                                .coerceIn(-maxSwipePx, maxSwipePx)
+                            scope.launch { offsetX.snapTo(newOffset) }
+                        }
+                    },
+                    onDragStarted = {
+                        scope.launch { offsetX.stop() }
+                    },
+                    onDragStopped = { velocity ->
+                        val value = offsetX.value
+                        when {
+                            value >= triggerSwipePx || velocity >= SwipeVelocityThreshold ->
+                                triggerSwipe(forward = true)
+                            value <= -triggerSwipePx || velocity <= -SwipeVelocityThreshold ->
+                                triggerSwipe(forward = false)
+                            else -> settleBack()
+                        }
+                    },
+                )
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {
@@ -740,11 +874,16 @@ private fun CallRow(
                                 } else {
                                     stringResource(R.string.call_log_type_time, callLabel, relativeTime)
                                 },
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = subtitleColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+
+                            if (simAccount != null) {
+                                SimBadge(account = simAccount)
+                            }
                         }
                     }
 
@@ -867,6 +1006,79 @@ private fun CallRow(
             },
             dismissButton = { ExpressiveTextButton(onClick = { showDeleteConfirmation = false }) { Text(stringResource(R.string.cancel)) } }
         )
+    }
+}
+
+private val SwipeRevealWidth = 88.dp
+private const val SwipeTriggerFraction = 0.55f
+private const val SwipeVelocityThreshold = 900f
+
+@Composable
+private fun SwipeActionBackground(
+    offsetX: Animatable<Float, AnimationVector1D>,
+    maxSwipePx: Float,
+    icons: dev.alenajam.opendialer.core.common.ui.AppIcons,
+    callLabel: String,
+    messageLabel: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (!enabled) return
+    val messageColor = MaterialTheme.colorScheme.primary
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val callAlignment = if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
+    val messageAlignment = if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
+    val callPadding = if (isRtl) PaddingValues(end = 20.dp) else PaddingValues(start = 20.dp)
+    val messagePadding = if (isRtl) PaddingValues(start = 20.dp) else PaddingValues(end = 20.dp)
+
+    Box(modifier = modifier.padding(horizontal = 16.dp, vertical = 1.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .align(callAlignment)
+                .padding(callPadding)
+                .graphicsLayer {
+                    // Read the drag state inside the layer so only this label redraws,
+                    // never the whole row, while the finger is moving.
+                    alpha = (offsetX.value / maxSwipePx).coerceIn(0f, 1f)
+                },
+        ) {
+            AppIcon(
+                icon = icons.phone,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = CallAnswerGreen,
+            )
+            Text(
+                text = callLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = CallAnswerGreen,
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .align(messageAlignment)
+                .padding(messagePadding)
+                .graphicsLayer {
+                    alpha = (-offsetX.value / maxSwipePx).coerceIn(0f, 1f)
+                },
+        ) {
+            Text(
+                text = messageLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = messageColor,
+            )
+            AppIcon(
+                icon = icons.message,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = messageColor,
+            )
+        }
     }
 }
 
