@@ -72,6 +72,7 @@ enum class ContactAvatarShape(
     PILL -> RoundedCornerShape(percent = 50f)
     GEM -> GemShape()
 }
+}
 
 /** A true squircle: interpolates between a circle and a rounded square. */
 private class SquircleShape(
