@@ -92,7 +92,7 @@ private class CloverShape : Shape {
         // Four lobes at the cardinal points, connected by concave arcs.
         val lobeR = radius * 0.9f
         val neckR = radius * 0.45f
-        val angles = listOf(-PI / 2f, 0f, PI / 2f, PI)
+        val angles = listOf((-PI / 2f).toFloat(), 0f, (PI / 2f).toFloat(), PI.toFloat())
         path.moveTo(
             centerX + lobeR * cos(angles[0]).toFloat(),
             centerY + lobeR * sin(angles[0]).toFloat()
