@@ -56,6 +56,19 @@
     <string name="avatar_shape_selected" comment="Accessibility label indicating the currently selected avatar shape.">Selected shape</string>
     <string name="relaunch_onboarding" comment="Settings item title to re-run the first-launch onboarding.">Relaunch onboarding</string>
     <string name="relaunch_onboarding_description" comment="Settings item summary for re-running onboarding.">Revisit welcome, permissions and customization steps</string>
+    <string name="call_customization" comment="Settings section title for in-call appearance preferences.">Call customization</string>
+    <string name="call_customization_description" comment="Settings item summary for in-call appearance preferences.">Personalize incoming and active call screens</string>
+    <string name="in_call_background" comment="Settings item title for in-call background customization.">In-call background</string>
+    <string name="in_call_background_description" comment="Settings item summary for in-call background preference.">Set a custom background image and blur for call screens</string>
+    <string name="in_call_background_use_contact_image" comment="In-call background toggle: use caller contact image.">Use contact image blur</string>
+    <string name="in_call_background_use_contact_image_description" comment="In-call background toggle summary.">Render the caller contact photo behind call screens with blur</string>
+    <string name="in_call_background_custom_image" comment="In-call background item title for custom image.">Custom background image</string>
+    <string name="in_call_background_custom_image_description" comment="In-call background item summary for custom image.">Upload a custom background for call screens</string>
+    <string name="in_call_background_remove_image" comment="In-call background button to remove custom image.">Remove image</string>
+    <string name="in_call_background_blur" comment="In-call background slider label for blur radius.">Background blur</string>
+    <string name="in_call_background_blur_description" comment="In-call background slider summary for blur radius.">Blur the background image behind call screens</string>
+    <string name="in_call_background_dim" comment="In-call background slider label for dark scrim opacity.">Background dim</string>
+    <string name="in_call_background_dim_description" comment="In-call background slider summary for dark scrim opacity.">Darken the background image so text stays readable</string>
     <string name="screen_settings_title" comment="Title of the Settings screen.">Settings</string>
     <string name="screen_about_title" comment="Title of the About screen.">About</string>
     <string name="about_section_developer" comment="Heading for developer information on the About screen.">Developer</string>

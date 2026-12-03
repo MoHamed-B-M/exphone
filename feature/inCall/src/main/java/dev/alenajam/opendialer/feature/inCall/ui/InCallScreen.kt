@@ -104,10 +104,14 @@ internal fun InCallScreen(
                 lerp(colors.primary, contactAccent, 0.18f)
             }
         }
-        Surface(
+        Box(
             modifier = Modifier.fillMaxSize(),
-            color = colors.background
+            contentAlignment = Alignment.Center,
         ) {
+            InCallBackground(
+                callerImageUri = uiState.callerImageUri.takeIf { it.isNotBlank() },
+                modifier = Modifier.fillMaxSize(),
+            )
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()

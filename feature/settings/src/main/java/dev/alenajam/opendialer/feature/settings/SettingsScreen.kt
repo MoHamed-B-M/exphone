@@ -43,6 +43,7 @@ import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.settings.AvatarShapePickerSheet
+import dev.alenajam.opendialer.feature.settings.InCallBackgroundSheet
 
 private data class SettingsListItem(
     val title: String,
@@ -66,6 +67,7 @@ fun SettingsScreen(
     }
     var showCallScreening by remember { mutableStateOf(false) }
     var showAvatarShapePicker by remember { mutableStateOf(false) }
+    var showInCallBackgroundSheet by remember { mutableStateOf(false) }
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
     val appName = stringResource(R.string.app_name)
     val displayOptionsTitle = stringResource(R.string.display_options)
@@ -136,6 +138,20 @@ fun SettingsScreen(
                 onClick = onOpenOnboarding
             )
         )
+        add(
+            SettingsListItem(
+                title = stringResource(R.string.call_customization),
+                description = stringResource(R.string.call_customization_description),
+                onClick = { showInCallBackgroundSheet = true }
+            )
+        )
+        add(
+            SettingsListItem(
+                title = stringResource(R.string.in_call_background),
+                description = stringResource(R.string.in_call_background_description),
+                onClick = { showInCallBackgroundSheet = true }
+            )
+        )
     }
     val extensionItems = subpages.mapNotNull { page ->
         if (!page.visibleInSettings) return@mapNotNull null
@@ -185,6 +201,10 @@ fun SettingsScreen(
 
     if (showAvatarShapePicker) {
         AvatarShapePickerSheet(onDismiss = { showAvatarShapePicker = false })
+    }
+
+    if (showInCallBackgroundSheet) {
+        InCallBackgroundSheet(onDismiss = { showInCallBackgroundSheet = false })
     }
 }
 

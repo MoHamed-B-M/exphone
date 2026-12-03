@@ -27,6 +27,11 @@ object SharedPreferenceHelper {
     private const val KEY_AVAILABLE_UPDATE_VERSION = "available_update_version"
     private const val KEY_AVAILABLE_UPDATE_URL = "available_update_url"
     private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+    private const val KEY_IN_CALL_BACKGROUND_ENABLED = "in_call_background_enabled"
+    private const val KEY_IN_CALL_BACKGROUND_BLUR = "in_call_background_blur"
+    private const val KEY_IN_CALL_BACKGROUND_DIM = "in_call_background_dim"
+    private const val KEY_IN_CALL_BACKGROUND_IMAGE_PATH = "in_call_background_image_path"
+    private const val KEY_IN_CALL_BACKGROUND_USE_CONTACT_IMAGE = "in_call_background_use_contact_image"
 
     enum class ThemeMode(val nightMode: Int) {
         LIGHT(AppCompatDelegate.MODE_NIGHT_NO),
@@ -199,6 +204,62 @@ object SharedPreferenceHelper {
         getSharedPreferences(context)
             .edit()
             .putBoolean(KEY_ONBOARDING_COMPLETED, completed)
+            .apply()
+    }
+
+    fun isInCallBackgroundEnabled(context: Context): Boolean =
+        getSharedPreferences(context).getBoolean(KEY_IN_CALL_BACKGROUND_ENABLED, false)
+
+    fun setInCallBackgroundEnabled(context: Context, enabled: Boolean) {
+        getSharedPreferences(context)
+            .edit()
+            .putBoolean(KEY_IN_CALL_BACKGROUND_ENABLED, enabled)
+            .apply()
+    }
+
+    fun getInCallBackgroundBlur(context: Context): Float =
+        getSharedPreferences(context).getFloat(KEY_IN_CALL_BACKGROUND_BLUR, 0f)
+
+    fun setInCallBackgroundBlur(context: Context, blur: Float) {
+        getSharedPreferences(context)
+            .edit()
+            .putFloat(KEY_IN_CALL_BACKGROUND_BLUR, blur)
+            .apply()
+    }
+
+    fun getInCallBackgroundDim(context: Context): Float =
+        getSharedPreferences(context).getFloat(KEY_IN_CALL_BACKGROUND_DIM, 0f)
+
+    fun setInCallBackgroundDim(context: Context, dim: Float) {
+        getSharedPreferences(context)
+            .edit()
+            .putFloat(KEY_IN_CALL_BACKGROUND_DIM, dim)
+            .apply()
+    }
+
+    fun getInCallBackgroundImagePath(context: Context): String? =
+        getSharedPreferences(context).getString(KEY_IN_CALL_BACKGROUND_IMAGE_PATH, null)
+
+    fun setInCallBackgroundImagePath(context: Context, path: String?) {
+        getSharedPreferences(context)
+            .edit()
+            .apply {
+                if (path == null) {
+                    remove(KEY_IN_CALL_BACKGROUND_IMAGE_PATH)
+                } else {
+                    putString(KEY_IN_CALL_BACKGROUND_IMAGE_PATH, path)
+                }
+            }
+            .apply()
+    }
+
+    fun isInCallBackgroundUseContactImage(context: Context): Boolean =
+        getSharedPreferences(context).getBoolean(KEY_IN_CALL_BACKGROUND_USE_CONTACT_IMAGE, false)
+
+    fun setInCallBackgroundUseContactImage(context: Context, enabled: Boolean) {
+        getSharedPreferences(context)
+            .edit()
+            .putBoolean(KEY_IN_CALL_BACKGROUND_USE_CONTACT_IMAGE, enabled)
             .apply()
     }
 }
