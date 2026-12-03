@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
@@ -36,7 +36,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -504,7 +503,7 @@ private fun AvatarShapeOption(
             Spacer(modifier = Modifier.weight(1f))
             if (selected) {
                 Icon(
-                    imageVector = Check,
+                    imageVector = Icons.Rounded.Check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -519,7 +518,7 @@ private fun ReadyPage(appName: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = CheckCircle,
+            imageVector = Icons.Rounded.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
@@ -554,7 +553,7 @@ private fun PermissionChip(label: String, granted: Boolean) {
         ) {
             if (granted) {
                 Icon(
-                    imageVector = Check,
+                    imageVector = Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(6.dp),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
@@ -595,6 +594,7 @@ private fun PageDot(selected: Boolean) {
             } else {
                 androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.32f)
             },
-        )
+        ) {
+        }
     }
 }

@@ -163,7 +163,7 @@ fun DialerApp(
             preferences.registerOnSharedPreferenceChangeListener(listener)
             onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
         }
-        val hasCompletedOnboarding by remember(revision) {
+        val hasCompletedOnboarding = remember(revision) {
             SharedPreferenceHelper.isOnboardingCompleted(context)
         }
 
