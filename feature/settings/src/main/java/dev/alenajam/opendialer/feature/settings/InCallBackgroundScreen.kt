@@ -6,7 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMediaRequest
+import androidx.activity.result.contract.PickVisualMediaRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -211,7 +211,7 @@ fun InCallBackgroundSheet(
                         },
                     ) {
                         AppIcon(
-                            icon = IconSource.Vector(androidx.compose.material.icons.Icons.Outlined.Image),
+                            icon = IconSource.Vector(androidx.compose.material.icons.Icons.Filled.Image),
                             contentDescription = stringResource(R.string.in_call_background_custom_image),
                         )
                     }
