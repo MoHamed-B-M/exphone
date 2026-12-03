@@ -28,6 +28,7 @@ firebase-crashlytics-plugin = "3.0.8"
 google-services = "4.5.0"
 libphonenumber = "9.0.40"
 guava = "21.0"
+glance = "1.2.0"
 
 [libraries]
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
@@ -36,6 +37,8 @@ hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testi
 compose-activity = { group = "androidx.activity", name = "activity-compose", version = "1.9.2" }
 androidx-material3 = { module = "androidx.compose.material3:material3" }
 coil-compose = { module = "io.coil-kt:coil-compose", version = "2.5.0" }
+glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
 kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.7.3" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.2.0" }

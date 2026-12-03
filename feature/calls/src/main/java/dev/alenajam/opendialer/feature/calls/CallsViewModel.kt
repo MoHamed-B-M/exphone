@@ -9,11 +9,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.alenajam.opendialer.core.common.CommonUtils
 import dev.alenajam.opendialer.core.common.ContactsHelper
 import dev.alenajam.opendialer.core.common.PermissionUtils
+import dev.alenajam.opendialer.core.common.SpeedDialWidget
 import dev.alenajam.opendialer.core.common.functional.getOrElse
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.telecom.CallScreeningPreferences
+import dev.alenajam.opendialer.core.common.telecom.PostCallSummary
+import dev.alenajam.opendialer.core.common.telecom.PostCallSummaryStore
 import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
@@ -42,6 +45,7 @@ class CallsViewModel
     private val callLogPreferences: CallLogPreferences,
     private val updateChecker: UpdateChecker,
     private val callScreeningPreferences: CallScreeningPreferences,
+    private val postCallSummaryStore: PostCallSummaryStore,
 ) : ViewModel() {
     private val _calls = MutableStateFlow<List<DialerCall>>(emptyList())
     val calls: StateFlow<List<DialerCall>> = _calls.asStateFlow()
@@ -65,6 +69,7 @@ class CallsViewModel
     val spamNumbers: StateFlow<Set<String>> = _spamNumbers.asStateFlow()
     private val _blockedNumbers = MutableStateFlow(callScreeningPreferences.blockedNumbers())
     val blockedNumbers: StateFlow<Set<String>> = _blockedNumbers.asStateFlow()
+    val postCallSummary: StateFlow<PostCallSummary?> = postCallSummaryStore.summary
     private var hasContactsRuntimePermission = false
     private var isCacheRunning = false
     private var callsJob: Job? = null
@@ -160,6 +165,7 @@ class CallsViewModel
             contactsRepository.getFavoriteContacts().collect { contacts ->
                 _favorites.value = DialerContact.mapList(contacts).filter { it.starred }
                 cacheRepository.invalidate()
+                SpeedDialWidget.requestRefresh(app)
                 if (isCacheRunning) refreshContactInfo()
             }
         }
@@ -251,6 +257,10 @@ class CallsViewModel
     fun toggleFavoritesExpanded() {
         _favoritesExpanded.value = !_favoritesExpanded.value
         callLogPreferences.setFavoritesExpanded(_favoritesExpanded.value)
+    }
+
+    fun dismissPostCallSummary() {
+        postCallSummaryStore.dismiss()
     }
 
     fun dismissUpdate() {

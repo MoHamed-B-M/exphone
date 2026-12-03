@@ -85,6 +85,8 @@ dependencies {
     implementation(libs.androidx.compose.runtime.livedata)
 
     implementation(libs.coil.compose)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
     implementation(libs.compose.activity)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.hilt.navigation.compose)

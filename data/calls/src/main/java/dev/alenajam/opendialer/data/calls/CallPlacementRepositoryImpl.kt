@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.telephony.SubscriptionManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
@@ -15,6 +14,7 @@ import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.telecom.SimPreferenceStore
 import dev.alenajam.opendialer.core.common.telecom.findForCall
+import dev.alenajam.opendialer.core.common.telecom.toCallAccount
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -73,7 +73,7 @@ class CallPlacementRepositoryImpl @Inject constructor(
             .getDefaultOutgoingPhoneAccount(address.scheme)
             ?.let { handle ->
                 accounts.firstOrNull { it.handle == handle }
-                    ?: handle.toCallAccount(telecomManager)
+                    ?: handle.toCallAccount(context)
             }
 
         // A remembered SIM is used directly only when the user pinned it or it is the only
@@ -115,31 +115,12 @@ class CallPlacementRepositoryImpl @Inject constructor(
 
         return runCatching {
             telecomManager.callCapablePhoneAccounts.map { handle ->
-                handle.toCallAccount(telecomManager)
+                handle.toCallAccount(context)
             }
         }.getOrDefault(emptyList())
     }
 
     private fun PhoneAccountHandle.extras(): Bundle = Bundle().apply {
         putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, this@extras)
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun PhoneAccountHandle.toCallAccount(
-        telecomManager: TelecomManager,
-    ): CallAccount {
-        val phoneAccount = runCatching { telecomManager.getPhoneAccount(this) }.getOrNull()
-        val subscription = context.getSystemService(SubscriptionManager::class.java)
-            ?.activeSubscriptionInfoList
-            ?.firstOrNull { it.subscriptionId.toString() == id }
-        return CallAccount(
-            handle = this,
-            label = phoneAccount?.label?.toString()
-                ?: subscription?.carrierName?.toString()
-                ?: "",
-            number = phoneAccount?.address?.schemeSpecificPart ?: subscription?.number,
-            iconTint = subscription?.iconTint,
-            simSlot = subscription?.let { it.simSlotIndex + 1 },
-        )
     }
 }

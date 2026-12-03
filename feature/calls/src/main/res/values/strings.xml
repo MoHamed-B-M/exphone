@@ -44,5 +44,21 @@
     <string name="update_available_description" comment="Description for the call-log update banner. %1$s is the available version number.">Version %1$s is ready to download.</string>
     <string name="update" comment="Button that opens the available app release in a browser.">Update</string>
     <string name="dismiss_update_notification" comment="Accessibility label for the button that hides the update banner.">Dismiss update notification</string>
+    <string name="post_call_missed" comment="Summary shown after a call ended because the user did not answer it.">Missed call</string>
+    <string name="post_call_ended" comment="Summary shown after a call ended without a measurable duration.">Call ended</string>
+    <string name="post_call_ended_duration" comment="Summary shown after a completed call. %1$s is the call duration.">Call ended · %1$s</string>
+    <string name="post_call_unknown_caller" comment="Fallback name in the post-call summary when the caller is unknown.">Unknown caller</string>
+    <string name="post_call_call_back" comment="Button in the post-call summary that calls the number back.">Call</string>
+    <string name="post_call_message" comment="Button in the post-call summary that starts a text message.">Message</string>
+    <string name="post_call_add_contact" comment="Button in the post-call summary that saves the number to contacts.">Add contact</string>
+    <string name="post_call_block" comment="Button in the post-call summary that blocks the caller.">Block</string>
+    <string name="post_call_unblock" comment="Button in the post-call summary that removes the caller block.">Unblock</string>
+    <string name="post_call_spam" comment="Button in the post-call summary that marks the number as spam locally.">Spam</string>
+    <string name="post_call_not_spam" comment="Button in the post-call summary that removes the number from the local spam list.">Not spam</string>
+    <string name="post_call_dismiss" comment="Accessibility label for the control that dismisses the post-call summary.">Dismiss call summary</string>
+    <string name="favorites_widget_label" comment="Home-screen widget label for the favorite-contacts speed dial.">Favorites</string>
+    <string name="favorites_widget_empty" comment="Widget message shown when no contacts are starred.">Star contacts for one-tap calling</string>
+    <string name="favorites_widget_call" comment="Accessibility label for a widget contact. %1$s is the contact name.">Call %1$s</string>
+    <string name="favorites_widget_description" comment="Widget description shown in the widget picker.">Call your favorite contacts with one tap.</string>
     <string name="github_latest_release_api" translatable="false">https://api.github.com/repos/oxcened/opendialer/releases/latest</string>
 </resources>

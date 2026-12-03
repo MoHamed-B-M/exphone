@@ -6,6 +6,8 @@ import android.telecom.Call
 import android.telecom.VideoProfile
 import dev.alenajam.opendialer.core.common.CommonUtils
 import dev.alenajam.opendialer.core.common.Contact
+import dev.alenajam.opendialer.core.common.telecom.PostCallSummary
+import dev.alenajam.opendialer.core.common.telecom.toCallAccount
 import dev.alenajam.opendialer.feature.inCall.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +41,7 @@ class OngoingCall(
 
     private var lastState = Call.STATE_NEW
     private val missedCallTracker = MissedCallTracker()
+    private var resolvedContact: Contact? = null
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, newState: Int) {
@@ -94,6 +97,7 @@ class OngoingCall(
 
     fun applyContact(contact: Contact?) {
         if (contact == null) return
+        resolvedContact = contact
         _state.update {
             it.copy(
                 callerName = contact.name,
@@ -169,6 +173,31 @@ class OngoingCall(
     val startTime: Long get() = _state.value.startTime
     val totalTime: Long get() = _state.value.totalTime
     val shouldNotifyMissedCall: Boolean get() = missedCallTracker.shouldNotify()
+
+    /** Builds the snapshot shown on the home surface after this call disconnects. */
+    fun buildPostCallSummary(): PostCallSummary? {
+        val current = _state.value
+        if (current.isConference) return null
+        if (missedCallTracker.wasDeclined()) return null
+        if (current.callerNumber.isBlank() && resolvedContact == null) return null
+        val isIncoming = missedCallTracker.wasRinging()
+        val isMissed = isIncoming && !missedCallTracker.wasAnswered()
+        if (!isIncoming && current.totalTime <= 0L) return null
+        val account = runCatching {
+            call.details.accountHandle?.toCallAccount(context)
+        }.getOrNull()
+        return PostCallSummary(
+            id = sequence,
+            number = current.callerNumber.takeIf { it.isNotBlank() },
+            name = resolvedContact?.name,
+            photoUri = resolvedContact?.imageUri,
+            durationMillis = current.totalTime,
+            isMissed = isMissed,
+            isIncoming = isIncoming,
+            account = account,
+            isContactSaved = resolvedContact != null,
+        )
+    }
 
     fun answer() {
         if (!CallActionPolicy.shouldAnswer(state)) return

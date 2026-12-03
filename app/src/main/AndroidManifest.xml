@@ -70,6 +70,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="dev.alenajam.opendialer.feature.calls.widget.SpeedDialCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".feature.inCall.service.InCallServiceImpl"
             android:enabled="true"
@@ -104,6 +111,20 @@
                 <action android:name="dev.alenajam.opendialer.CALL_ACCEPT" />
                 <action android:name="dev.alenajam.opendialer.CALL_DECLINE" />
             </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="dev.alenajam.opendialer.feature.calls.widget.FavoritesSpeedDialWidgetReceiver"
+            android:exported="true"
+            android:label="@string/favorites_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="dev.alenajam.opendialer.action.REFRESH_SPEED_DIAL" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/favorites_widget_info" />
         </receiver>
     </application>
 

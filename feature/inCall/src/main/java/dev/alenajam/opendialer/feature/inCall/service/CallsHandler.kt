@@ -5,6 +5,8 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.VideoProfile
 import androidx.annotation.MainThread
+import dev.alenajam.opendialer.core.common.SpeedDialWidget
+import dev.alenajam.opendialer.core.common.telecom.PostCallSummaryStore
 import dev.alenajam.opendialer.feature.inCall.ui.InCallActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +33,8 @@ import javax.inject.Singleton
 @Singleton
 class CallsHandler @Inject constructor(
     private val contactResolver: CallContactResolver,
-    private val telecomAdapter: TelecomAdapter
+    private val telecomAdapter: TelecomAdapter,
+    private val postCallSummaryStore: PostCallSummaryStore,
 ) : CallManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -172,6 +175,10 @@ class CallsHandler @Inject constructor(
                         notificationId = ((System.currentTimeMillis() + ongoingCall.sequence) and Int.MAX_VALUE.toLong()).toInt()
                     )
                 )
+            }
+            ongoingCall.buildPostCallSummary()?.let { summary ->
+                postCallSummaryStore.publish(summary)
+                context?.let(SpeedDialWidget::requestRefresh)
             }
             ongoingCall.tearDown()
         }

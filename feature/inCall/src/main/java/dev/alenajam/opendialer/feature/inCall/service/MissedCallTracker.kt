@@ -20,4 +20,10 @@ internal class MissedCallTracker {
     }
 
     fun shouldNotify(): Boolean = wasRinging && !wasActive && !wasLocallyDeclined
+
+    fun wasRinging(): Boolean = wasRinging
+
+    fun wasAnswered(): Boolean = wasActive
+
+    fun wasDeclined(): Boolean = wasLocallyDeclined
 }

@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -91,6 +93,7 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.ScallopedCircleShape
 import dev.alenajam.opendialer.core.common.ui.SimBadge
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
@@ -178,6 +181,7 @@ fun CallsScreen(
     val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
     val spamNumbers by viewModel.spamNumbers.collectAsStateWithLifecycle()
     val blockedNumbers by viewModel.blockedNumbers.collectAsStateWithLifecycle()
+    val postCallSummary by viewModel.postCallSummary.collectAsStateWithLifecycle()
     val callAccountsState = viewModel.callAccounts.collectAsStateWithLifecycle()
     var openRowId by remember { mutableStateOf<Int?>(null) }
     val listState = rememberLazyListState()
@@ -277,6 +281,55 @@ fun CallsScreen(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
+                postCallSummary?.let { summary ->
+                    item(key = "post-call-summary", contentType = "summary") {
+                        val number = summary.number
+                        val isBlocked = number != null &&
+                            blockedNumbers.any { PhoneNumberUtils.compare(it, number) }
+                        val isSpam = number != null &&
+                            spamNumbers.any { PhoneNumberUtils.compare(it, number) }
+                        PostCallSummaryCard(
+                            summary = summary,
+                            isBlocked = isBlocked,
+                            isSpam = isSpam,
+                            onDismiss = viewModel::dismissPostCallSummary,
+                            onCallBack = {
+                                summary.number?.let(::placeCall)
+                                viewModel.dismissPostCallSummary()
+                            },
+                            onMessage = {
+                                summary.number?.let(viewModel::sendMessage)
+                                viewModel.dismissPostCallSummary()
+                            },
+                            onAddContact = {
+                                summary.number?.let(viewModel::addToContact)
+                                viewModel.dismissPostCallSummary()
+                            },
+                            onBlock = {
+                                summary.number?.let { number ->
+                                    if (isBlocked) {
+                                        viewModel.unblockNumber(number)
+                                    } else {
+                                        viewModel.blockNumber(number)
+                                    }
+                                }
+                                viewModel.dismissPostCallSummary()
+                            },
+                            onSpam = {
+                                summary.number?.let { number ->
+                                    if (isSpam) {
+                                        viewModel.unmarkSpam(number)
+                                    } else {
+                                        viewModel.markSpam(number)
+                                    }
+                                }
+                                viewModel.dismissPostCallSummary()
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+
                 availableUpdate?.let { update ->
                     item(key = "update-banner", contentType = "update") {
                         UpdateAvailableBanner(
@@ -484,14 +537,16 @@ private fun FavoritesSection(
         }
 
         AnimatedVisibility(visible = expanded) {
-            Row(
+            LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                favorites.forEach { favorite ->
+                items(
+                    items = favorites,
+                    key = { favorite -> favorite.dataId },
+                ) { favorite ->
                     FavoriteItem(
                         favorite = favorite,
                         onClick = { onFavoriteClick(favorite) },
@@ -499,7 +554,9 @@ private fun FavoritesSection(
                     )
                 }
 
-                AddFavoriteItem(onClick = onAddClick)
+                item(key = "add-favorite") {
+                    AddFavoriteItem(onClick = onAddClick)
+                }
             }
         }
     }
@@ -524,9 +581,9 @@ private fun FavoriteItem(
                 name = favorite.name,
                 photoUri = favorite.image,
                 colorKey = contactAvatarColorKey(favorite.name, favorite.number),
+                shape = ScallopedCircleShape(lobes = 16, amplitude = 0.05f),
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(CircleShape)
                     .semantics { contentDescription = favorite.name }
                     .combinedClickable(
                         onClick = onClick,
@@ -538,7 +595,7 @@ private fun FavoriteItem(
                 color = MaterialTheme.colorScheme.surface,
                 shape = CircleShape,
                 modifier = Modifier.size(22.dp),
-                shadowElevation = 2.dp
+                shadowElevation = 0.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     AppIcon(

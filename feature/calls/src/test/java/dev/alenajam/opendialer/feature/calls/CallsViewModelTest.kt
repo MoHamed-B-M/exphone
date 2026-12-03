@@ -8,6 +8,7 @@ import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.telecom.CallScreeningPreferences
+import dev.alenajam.opendialer.core.common.telecom.PostCallSummaryStore
 import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
@@ -61,6 +62,7 @@ class CallsViewModelTest {
             callLogPreferences = FakeCallLogPreferences(),
             updateChecker = FakeUpdateChecker(),
             callScreeningPreferences = FakeCallScreeningPreferences(),
+            postCallSummaryStore = PostCallSummaryStore(),
         )
         advanceUntilIdle()
         val invalidationsBeforeContactChange = cacheRepository.invalidations
@@ -90,6 +92,7 @@ class CallsViewModelTest {
             callLogPreferences = FakeCallLogPreferences(updateChecksEnabled = false),
             updateChecker = updateChecker,
             callScreeningPreferences = FakeCallScreeningPreferences(),
+            postCallSummaryStore = PostCallSummaryStore(),
         )
         advanceUntilIdle()
 
