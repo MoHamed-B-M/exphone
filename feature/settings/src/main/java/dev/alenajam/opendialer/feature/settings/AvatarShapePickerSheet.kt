@@ -108,6 +108,7 @@ private fun AvatarShapeRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val icons = LocalAppIcons.current
     val label = when (shape) {
         ContactAvatarShape.CIRCLE -> R.string.avatar_shape_circle
         ContactAvatarShape.SQUIRCLE -> R.string.avatar_shape_squircle
