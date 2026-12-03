@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +57,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private const val BACKGROUND_FILE_NAME = "in_call_background.jpg"
 private const val MIN_BLUR_DP = 0f
@@ -90,6 +93,7 @@ fun InCallBackgroundSheet(
         mutableStateOf(SharedPreferenceHelper.getInCallBackgroundImagePath(context))
     }
 
+    // Use a local copy to avoid smart-cast issues with the delegated mutable state.
     val hasCustomImage = imagePath != null && imagePath.isNotEmpty()
 
     // System photo picker for selecting a custom background image.
@@ -119,7 +123,6 @@ fun InCallBackgroundSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        elevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -165,7 +168,7 @@ fun InCallBackgroundSheet(
                 Switch(
                     checked = useContactImage,
                     onCheckedChange = { useContactImage = it },
-                    colors = Switch.Defaults.colors(
+                    colors = SwitchDefaults.colors(
                         checkedColor = MaterialTheme.colorScheme.primary,
                         uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
@@ -204,10 +207,12 @@ fun InCallBackgroundSheet(
                     }
                 } else {
                     ExpressiveIconButton(
-                        onClick = { pickImageLauncher.launch(Unit) },
+                        onClick = {
+                            pickImageLauncher.launch(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        },
                     ) {
                         AppIcon(
-                            icon = androidx.compose.material.icons.Icons.Default.AddPhotoAlternate,
+                            icon = androidx.compose.material.icons.Icons.Default.Image,
                             contentDescription = stringResource(R.string.in_call_background_custom_image),
                         )
                     }
@@ -302,8 +307,8 @@ private fun InCallBackgroundPreview(
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
 
-    // Determine which background image to show in the preview.
-    val resolvedPath: String? = imagePath
+    // Use local copy to avoid smart-cast issues with delegated property.
+    val resolvedPath = imagePath
     val previewImageUri: Uri? = if (resolvedPath != null && resolvedPath.isNotEmpty()) {
         Uri.fromFile(java.io.File(resolvedPath))
     } else {

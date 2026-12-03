@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,8 +35,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.CoroutineScope
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
+import dev.alenajam.opendialer.core.common.getAvatarShape
+import dev.alenajam.opendialer.core.common.setAvatarShape
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
@@ -55,15 +57,16 @@ fun AvatarShapePickerSheet(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    var selectedShape by remember { mutableStateOf(SharedPreferenceHelper.getAvatarShape(context)) }
+    var selectedShape by remember {
+        mutableStateOf(context.getAvatarShape())
+    }
     val icons = LocalAppIcons.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-        sheetContentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        elevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
@@ -86,13 +89,16 @@ fun AvatarShapePickerSheet(
                 modifier = Modifier.fillMaxWidth().height(300.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                items(items = ContactAvatarShape.entries, key = { it.name }) { shape ->
+                items<ContactAvatarShape>(
+                    items = ContactAvatarShape.entries,
+                    key = { it.name },
+                ) { shape ->
                     AvatarShapeRow(
                         shape = shape,
                         selected = shape == selectedShape,
                         onClick = {
                             selectedShape = shape
-                            SharedPreferenceHelper.setAvatarShape(context = context, shape = shape)
+                            context.setAvatarShape(shape)
                         },
                     )
                 }
@@ -130,7 +136,6 @@ private fun AvatarShapeRow(
                 androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
             }
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         onClick = onClick,
     ) {
         Row(
@@ -159,7 +164,7 @@ private fun AvatarShapeRow(
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = shape.description,
+                    text = shape.description.orEmpty(),
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                 )
