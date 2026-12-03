@@ -10,6 +10,9 @@
     <string name="delete" comment="Menu action that deletes the selected call-log entry.">Delete</string>
     <string name="anonymous" comment="Fallback caller name when the phone number is withheld.">Anonymous</string>
     <string name="blocked" comment="Call-log label identifying a call that was blocked.">Blocked</string>
+    <string name="spam" comment="Call-log label identifying a number the user reported as spam.">Spam</string>
+    <string name="mark_as_spam" comment="Menu action that reports the selected number as spam locally.">Mark as spam</string>
+    <string name="not_spam" comment="Menu action that removes the selected number from the local spam list.">Not spam</string>
     <string name="placeholder_call_log" comment="Empty-state message shown when phone permission is required to display call history.">To see your call log, turn on the phone permissions</string>
     <string name="turn_on" comment="Button that opens settings to grant the permission required by the current screen.">Turn on</string>
     <string name="open_contact" comment="Menu action that opens the selected person's contact details.">Open contact</string>

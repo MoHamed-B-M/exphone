@@ -46,4 +46,26 @@ class DefaultPhoneManagerImpl(
             }
         }
     }
+
+    @SuppressLint("NewApi")
+    override fun isCallScreeningRoleHeld(): Boolean {
+        if (sdkVersion < Build.VERSION_CODES.Q) return false
+
+        val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager? ?: return false
+        return roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) &&
+                roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    }
+
+    @SuppressLint("NewApi")
+    override fun createRequestCallScreeningRoleIntent(): Intent? {
+        if (sdkVersion < Build.VERSION_CODES.Q) return null
+
+        val roleManager = context.getSystemService(Context.ROLE_SERVICE) as RoleManager? ?: return null
+        if (!roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) ||
+            roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+        ) {
+            return null
+        }
+        return roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+    }
 }

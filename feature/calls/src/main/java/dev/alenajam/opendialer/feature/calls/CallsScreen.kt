@@ -176,9 +176,10 @@ fun CallsScreen(
     val favoritesExpanded by viewModel.favoritesExpanded.collectAsStateWithLifecycle()
     val hasPermission = viewModel.hasRuntimePermission.collectAsStateWithLifecycle()
     val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
+    val spamNumbers by viewModel.spamNumbers.collectAsStateWithLifecycle()
+    val blockedNumbers by viewModel.blockedNumbers.collectAsStateWithLifecycle()
     val callAccountsState = viewModel.callAccounts.collectAsStateWithLifecycle()
     var openRowId by remember { mutableStateOf<Int?>(null) }
-    var blockedNumbers by remember { mutableStateOf<Set<String>>(emptySet()) }
     val listState = rememberLazyListState()
 
     LaunchedEffect(selectedFilter) {
@@ -232,6 +233,9 @@ fun CallsScreen(
     }
     val today = LocalDate.now()
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshScreeningState()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.startCache()
     }
@@ -317,6 +321,11 @@ fun CallsScreen(
                                 PhoneNumberUtils.compare(blockedNumber, number)
                             }
                         } == true
+                        val isNumberSpam = call.contactInfo.number?.let { number ->
+                            spamNumbers.any { spamNumber ->
+                                PhoneNumberUtils.compare(spamNumber, number)
+                            }
+                        } == true
                         val simAccount = callAccountsState.value
                             .takeIf { it.size > 1 }
                             ?.findForCall(call.phoneAccountComponentName, call.phoneAccountId)
@@ -325,6 +334,7 @@ fun CallsScreen(
                         CallRow(call = call,
                             isOpen = isOpen,
                             isBlocked = isNumberBlocked,
+                            isSpam = isNumberSpam,
                             today = today,
                             roundTop = index == 0,
                             roundBottom = index == callsForDate.lastIndex,
@@ -348,15 +358,9 @@ fun CallsScreen(
                             blockNumber = { number?.let(viewModel::blockNumber) },
                             unblockNumber = { number?.let(viewModel::unblockNumber) },
                             refreshBlockStatus = { onResult -> viewModel.getBlockStatus(call, onResult) },
-                            onBlockStatusChanged = { isBlocked ->
-                                number?.let { blockedNumber ->
-                                    blockedNumbers = if (isBlocked) {
-                                        blockedNumbers + blockedNumber
-                                    } else {
-                                        blockedNumbers - blockedNumber
-                                    }
-                                }
-                            },
+                            onBlockStatusChanged = { viewModel.refreshScreeningState() },
+                            markSpam = { number?.let(viewModel::markSpam) },
+                            unmarkSpam = { number?.let(viewModel::unmarkSpam) },
                             deleteCall = { viewModel.deleteCall(call) }
                         )
                     }
@@ -620,6 +624,7 @@ private fun CallRow(
     call: DialerCall,
     isOpen: Boolean,
     isBlocked: Boolean,
+    isSpam: Boolean,
     today: LocalDate = LocalDate.now(),
     roundTop: Boolean,
     roundBottom: Boolean,
@@ -637,12 +642,15 @@ private fun CallRow(
     unblockNumber: () -> Unit,
     refreshBlockStatus: ((Boolean) -> Unit) -> Unit,
     onBlockStatusChanged: (Boolean) -> Unit,
+    markSpam: () -> Unit,
+    unmarkSpam: () -> Unit,
     deleteCall: () -> Unit,
 ) {
     var contextMenuExpanded by remember { mutableStateOf(false) }
     var showBlockConfirmation by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var isNumberBlocked by remember(call.id) { mutableStateOf(isBlocked) }
+    var isNumberSpam by remember(call.id) { mutableStateOf(isSpam) }
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     val callDate = call.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
@@ -657,8 +665,13 @@ private fun CallRow(
     LaunchedEffect(isBlocked) {
         isNumberBlocked = isBlocked
     }
+    LaunchedEffect(isSpam) {
+        isNumberSpam = isSpam
+    }
     val callLabel = if (isNumberBlocked) {
         stringResource(R.string.blocked)
+    } else if (isNumberSpam) {
+        stringResource(R.string.spam)
     } else {
         call.contactInfo.type
             ?.takeIf { call.isContactSaved() }
@@ -807,7 +820,11 @@ private fun CallRow(
                         } else {
                             icons.person
                         },
-                        avatarIcon = if (isNumberBlocked) icons.block else null,
+                        avatarIcon = when {
+                            isNumberBlocked -> icons.block
+                            isNumberSpam -> icons.spam
+                            else -> null
+                        },
                         contentDescription = if (call.isVoicemailNumber) {
                             stringResource(R.string.filter_voicemail)
                         } else if (call.isContactSaved()) {
@@ -903,7 +920,8 @@ private fun CallRow(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp),
                     ) {
-                        if (!call.isAnonymous() && isNumberBlocked) {
+                        val showUnblock = !call.isAnonymous() && isNumberBlocked
+                        if (showUnblock) {
                             CallRowButton(
                                 label = stringResource(R.string.unblockThisCaller),
                                 icon = icons.block,
@@ -917,11 +935,28 @@ private fun CallRow(
                         }
 
                         if (!call.isAnonymous()) {
+                            CallRowButton(
+                                label = stringResource(
+                                    if (isNumberSpam) R.string.not_spam else R.string.mark_as_spam
+                                ),
+                                icon = icons.spam,
+                                roundTop = !showUnblock,
+                                onClick = {
+                                    if (isNumberSpam) {
+                                        unmarkSpam()
+                                        isNumberSpam = false
+                                    } else {
+                                        markSpam()
+                                        isNumberSpam = true
+                                    }
+                                },
+                            )
+
                             if (!call.isContactSaved()) {
                                 CallRowButton(
                                     label = stringResource(R.string.add_to_a_contact),
                                     icon = icons.personAdd,
-                                    roundTop = !isNumberBlocked,
+                                    roundTop = false,
                                     onClick = addContact
                                 )
                             }
@@ -929,7 +964,7 @@ private fun CallRow(
                             CallRowButton(
                                 label = stringResource(R.string.send_message),
                                 icon = icons.message,
-                                roundTop = call.isContactSaved() && !isNumberBlocked,
+                                roundTop = false,
                                 onClick = sendMessage,
                             )
                         }
@@ -972,6 +1007,25 @@ private fun CallRow(
                         showBlockConfirmation = true
                     })
                 }
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (isNumberSpam) R.string.not_spam else R.string.mark_as_spam
+                            )
+                        )
+                    },
+                    onClick = {
+                        contextMenuExpanded = false
+                        if (isNumberSpam) {
+                            unmarkSpam()
+                            isNumberSpam = false
+                        } else {
+                            markSpam()
+                            isNumberSpam = true
+                        }
+                    },
+                )
             }
             DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
                 contextMenuExpanded = false
@@ -1140,6 +1194,7 @@ private fun IncomingCallPreview() {
     CallRow(call = incomingCallMock,
         isOpen = false,
         isBlocked = false,
+        isSpam = false,
         roundTop = true,
         roundBottom = true,
         icons = dev.alenajam.opendialer.core.common.ui.DefaultAppIcons,
@@ -1155,6 +1210,8 @@ private fun IncomingCallPreview() {
         unblockNumber = {},
         refreshBlockStatus = {},
         onBlockStatusChanged = {},
+        markSpam = {},
+        unmarkSpam = {},
         deleteCall = {})
 }
 
@@ -1164,6 +1221,7 @@ private fun OutgoingCallPreview() {
     CallRow(call = outgoingCallMock,
         isOpen = false,
         isBlocked = false,
+        isSpam = false,
         roundTop = true,
         roundBottom = true,
         icons = dev.alenajam.opendialer.core.common.ui.DefaultAppIcons,
@@ -1179,6 +1237,8 @@ private fun OutgoingCallPreview() {
         unblockNumber = {},
         refreshBlockStatus = {},
         onBlockStatusChanged = {},
+        markSpam = {},
+        unmarkSpam = {},
         deleteCall = {})
 }
 
@@ -1188,6 +1248,7 @@ private fun AnonymousCallPreview() {
     CallRow(call = anonymousCallMock,
         isOpen = false,
         isBlocked = false,
+        isSpam = false,
         roundTop = true,
         roundBottom = true,
         icons = dev.alenajam.opendialer.core.common.ui.DefaultAppIcons,
@@ -1203,5 +1264,7 @@ private fun AnonymousCallPreview() {
         unblockNumber = {},
         refreshBlockStatus = {},
         onBlockStatusChanged = {},
+        markSpam = {},
+        unmarkSpam = {},
         deleteCall = {})
 }

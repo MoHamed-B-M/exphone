@@ -27,6 +27,12 @@
     <string name="contact_details_remove_favorite" comment="Accessibility label for removing the current contact from favorites.">Remove from favorites</string>
     <string name="contact_details_more_options" comment="Accessibility label for the Contact Details overflow menu.">More options</string>
     <string name="contact_details_share" comment="Overflow action that shares the current contact.">Share</string>
+    <string name="contact_details_block" comment="Overflow action that blocks calls from the current contact.">Block caller</string>
+    <string name="contact_details_unblock" comment="Overflow action that unblocks calls from the current contact.">Unblock caller</string>
+    <string name="contact_details_mark_spam" comment="Overflow action that reports the current contact as spam locally.">Mark as spam</string>
+    <string name="contact_details_not_spam" comment="Overflow action that removes the current contact from the local spam list.">Not spam</string>
+    <string name="contact_details_blocked_badge" comment="Badge shown on a contact whose calls are blocked.">Blocked</string>
+    <string name="contact_details_spam_badge" comment="Badge shown on a contact reported as spam.">Spam</string>
     <string name="contact_details_copy_number" comment="Overflow action that copies the current contact's phone number.">Copy number</string>
     <string name="contact_details_copy_weather" comment="Overflow action that copies the local weather summary.">Copy weather details</string>
     <string name="contact_details_weather_options" comment="Accessibility label for the weather card menu.">Weather options</string>

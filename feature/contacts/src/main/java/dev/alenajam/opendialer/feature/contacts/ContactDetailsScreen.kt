@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +33,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +82,8 @@ data class ContactDetailsCallbacks(
     val onVideoClick: () -> Unit,
     val onEmailClick: () -> Unit,
     val onHelpClick: () -> Unit,
+    val onBlockToggleClick: () -> Unit,
+    val onSpamToggleClick: () -> Unit,
 )
 
 @Composable
@@ -104,6 +110,12 @@ fun ContactDetailsScreen(
         onVideoClick = { ContactDetailsActions.video(context, primaryNumber) },
         onEmailClick = { ContactDetailsActions.email(context, state.email.orEmpty()) },
         onHelpClick = { ContactDetailsActions.help(context) },
+        onBlockToggleClick = {
+            state.phoneNumbers.firstOrNull()?.let(viewModel::toggleBlock)
+        },
+        onSpamToggleClick = {
+            state.phoneNumbers.firstOrNull()?.let(viewModel::toggleSpam)
+        },
     )
 
     AppProviders(
@@ -126,6 +138,8 @@ internal fun ContactDetailsContent(
     val displayName = state.name.ifBlank {
         stringResource(R.string.contact_details_unknown_contact)
     }
+    val hasPhoneNumber = state.phoneNumbers.firstOrNull()?.isNotBlank() == true
+    var showScreeningMenu by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -161,6 +175,57 @@ internal fun ContactDetailsContent(
                             contentDescription = stringResource(R.string.share_contact),
                         )
                     }
+                    if (hasPhoneNumber) {
+                        Box {
+                            ExpressiveIconButton(onClick = { showScreeningMenu = true }) {
+                                AppIcon(
+                                    icon = icons.more,
+                                    contentDescription = stringResource(
+                                        R.string.contact_details_more_options
+                                    ),
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showScreeningMenu,
+                                onDismissRequest = { showScreeningMenu = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (state.isBlocked) {
+                                                    R.string.contact_details_unblock
+                                                } else {
+                                                    R.string.contact_details_block
+                                                }
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        showScreeningMenu = false
+                                        callbacks.onBlockToggleClick()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (state.isSpam) {
+                                                    R.string.contact_details_not_spam
+                                                } else {
+                                                    R.string.contact_details_mark_spam
+                                                }
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        showScreeningMenu = false
+                                        callbacks.onSpamToggleClick()
+                                    },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -177,6 +242,10 @@ internal fun ContactDetailsContent(
             ContactHeroAvatar(name = displayName, photoUri = state.photoUri)
             Spacer(modifier = Modifier.height(12.dp))
             ContactBadge(isProfile = state.isProfile)
+            if (state.isBlocked || state.isSpam) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ContactScreeningBadge(isBlocked = state.isBlocked, isSpam = state.isSpam)
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = displayName,
@@ -287,6 +356,38 @@ private fun ContactBadge(isProfile: Boolean) {
             )
             Text(
                 text = label,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContactScreeningBadge(isBlocked: Boolean, isSpam: Boolean) {
+    val icons = LocalAppIcons.current
+    Surface(
+        shape = ExpressiveShapes.pill,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            AppIcon(
+                icon = if (isBlocked) icons.block else icons.spam,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = stringResource(
+                    if (isBlocked) {
+                        R.string.contact_details_blocked_badge
+                    } else {
+                        R.string.contact_details_spam_badge
+                    }
+                ),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -559,6 +660,8 @@ private fun ContactDetailsPreviewContent() {
                 onVideoClick = {},
                 onEmailClick = {},
                 onHelpClick = {},
+                onBlockToggleClick = {},
+                onSpamToggleClick = {},
             ),
         )
     }

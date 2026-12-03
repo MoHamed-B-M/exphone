@@ -13,6 +13,7 @@ import dev.alenajam.opendialer.core.common.functional.getOrElse
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.core.common.telecom.CallScreeningPreferences
 import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
@@ -40,6 +41,7 @@ class CallsViewModel
     private val callPlacementRepository: CallPlacementRepository,
     private val callLogPreferences: CallLogPreferences,
     private val updateChecker: UpdateChecker,
+    private val callScreeningPreferences: CallScreeningPreferences,
 ) : ViewModel() {
     private val _calls = MutableStateFlow<List<DialerCall>>(emptyList())
     val calls: StateFlow<List<DialerCall>> = _calls.asStateFlow()
@@ -59,6 +61,10 @@ class CallsViewModel
     val callAccounts: StateFlow<List<CallAccount>> = _callAccounts.asStateFlow()
     private val _availableUpdate = MutableStateFlow<AppUpdate?>(null)
     val availableUpdate: StateFlow<AppUpdate?> = _availableUpdate.asStateFlow()
+    private val _spamNumbers = MutableStateFlow(callScreeningPreferences.spamNumbers())
+    val spamNumbers: StateFlow<Set<String>> = _spamNumbers.asStateFlow()
+    private val _blockedNumbers = MutableStateFlow(callScreeningPreferences.blockedNumbers())
+    val blockedNumbers: StateFlow<Set<String>> = _blockedNumbers.asStateFlow()
     private var hasContactsRuntimePermission = false
     private var isCacheRunning = false
     private var callsJob: Job? = null
@@ -182,11 +188,33 @@ class CallsViewModel
     fun copyNumber(number: String) = CommonUtils.copyToClipobard(app, number)
 
     fun blockNumber(number: String) {
-        viewModelScope.launch { callsRepository.blockCaller(number) }
+        viewModelScope.launch {
+            callsRepository.blockCaller(number)
+            refreshScreeningState()
+        }
     }
 
     fun unblockNumber(number: String) {
-        viewModelScope.launch { callsRepository.unblockCaller(number) }
+        viewModelScope.launch {
+            callsRepository.unblockCaller(number)
+            refreshScreeningState()
+        }
+    }
+
+    fun markSpam(number: String) {
+        callScreeningPreferences.addSpam(number)
+        refreshScreeningState()
+    }
+
+    fun unmarkSpam(number: String) {
+        callScreeningPreferences.removeSpam(number)
+        refreshScreeningState()
+    }
+
+    /** Re-reads the local block and spam lists after another screen edits them. */
+    fun refreshScreeningState() {
+        _spamNumbers.value = callScreeningPreferences.spamNumbers()
+        _blockedNumbers.value = callScreeningPreferences.blockedNumbers()
     }
 
     fun getBlockStatus(call: DialerCall, onResult: (Boolean) -> Unit) {

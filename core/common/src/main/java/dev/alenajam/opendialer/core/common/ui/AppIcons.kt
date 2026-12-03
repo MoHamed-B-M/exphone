@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.PhonePaused
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -139,6 +140,7 @@ data class AppIcons(
     val voicemailSelected: IconSource = voicemail,
     val block: IconSource,
     val blockCall: IconSource = block,
+    val spam: IconSource = IconSource.Vector(Icons.Outlined.ReportProblem),
     val phone: IconSource,
     val phoneFilled: IconSource = IconSource.Vector(Icons.Filled.Call),
     val sim: IconSource = IconSource.Vector(Icons.Outlined.SimCard),

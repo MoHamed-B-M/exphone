@@ -7,6 +7,7 @@ import dev.alenajam.opendialer.core.common.functional.Either
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
+import dev.alenajam.opendialer.core.common.telecom.CallScreeningPreferences
 import dev.alenajam.opendialer.data.calls.CallLogFilter
 import dev.alenajam.opendialer.data.calls.CallOption
 import dev.alenajam.opendialer.data.calls.CallsRepository
@@ -59,6 +60,7 @@ class CallsViewModelTest {
             callPlacementRepository = FakeCallPlacementRepository(),
             callLogPreferences = FakeCallLogPreferences(),
             updateChecker = FakeUpdateChecker(),
+            callScreeningPreferences = FakeCallScreeningPreferences(),
         )
         advanceUntilIdle()
         val invalidationsBeforeContactChange = cacheRepository.invalidations
@@ -87,6 +89,7 @@ class CallsViewModelTest {
             callPlacementRepository = FakeCallPlacementRepository(),
             callLogPreferences = FakeCallLogPreferences(updateChecksEnabled = false),
             updateChecker = updateChecker,
+            callScreeningPreferences = FakeCallScreeningPreferences(),
         )
         advanceUntilIdle()
 
@@ -149,6 +152,34 @@ private class FakeCallsRepository(private val calls: List<DialerCallEntity>) : C
     override suspend fun blockCaller(number: String): Either<Failure, Unit> = Either.Right(Unit)
 
     override suspend fun unblockCaller(number: String): Either<Failure, Unit> = Either.Right(Unit)
+}
+
+private class FakeCallScreeningPreferences : CallScreeningPreferences {
+    private val blocked = mutableSetOf<String>()
+    private val spam = mutableSetOf<String>()
+    private var blockUnknownCallers = false
+
+    override fun blockedNumbers(): Set<String> = blocked.toSet()
+
+    override fun spamNumbers(): Set<String> = spam.toSet()
+
+    override fun isBlocked(number: String?): Boolean = number != null && number in blocked
+
+    override fun isSpam(number: String?): Boolean = number != null && number in spam
+
+    override fun addBlocked(number: String): Boolean = blocked.add(number)
+
+    override fun removeBlocked(number: String): Boolean = blocked.remove(number)
+
+    override fun addSpam(number: String): Boolean = spam.add(number)
+
+    override fun removeSpam(number: String): Boolean = spam.remove(number)
+
+    override fun isBlockUnknownCallersEnabled(): Boolean = blockUnknownCallers
+
+    override fun setBlockUnknownCallersEnabled(enabled: Boolean) {
+        blockUnknownCallers = enabled
+    }
 }
 
 private class FakeCallPlacementRepository : CallPlacementRepository {

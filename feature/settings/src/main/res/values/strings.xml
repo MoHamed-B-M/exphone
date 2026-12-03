@@ -28,6 +28,19 @@
     <string name="update_checks" comment="Settings section title for update-check preferences.">Updates</string>
     <string name="check_for_updates" comment="Settings toggle label for enabling automatic update checks.">Check for updates</string>
     <string name="check_for_updates_description" comment="Settings toggle summary for automatic update checks.">Check GitHub for new versions</string>
+    <string name="call_screening" comment="Settings item title for the app's call-screening and spam controls.">Call screening</string>
+    <string name="call_screening_description" comment="Settings item summary for local blocked and spam numbers.">Blocked and spam numbers, unknown callers</string>
+    <string name="call_screening_role_title" comment="Call-screening sheet heading shown when the app lacks the screening role.">Turn on call screening</string>
+    <string name="call_screening_role_description" comment="Call-screening sheet explanation of why the screening role is needed.">Allow %1$s to check incoming calls against your blocked and spam lists.</string>
+    <string name="call_screening_role_action" comment="Button that asks the system to grant the call-screening role.">Turn on</string>
+    <string name="block_unknown_callers" comment="Settings toggle that blocks callers that are not in contacts.">Block unknown callers</string>
+    <string name="block_unknown_callers_description" comment="Settings toggle summary for blocking callers not saved in contacts.">Reject calls from numbers that are not in your contacts</string>
+    <string name="blocked_numbers" comment="Section heading for locally blocked phone numbers.">Blocked numbers</string>
+    <string name="spam_numbers" comment="Section heading for locally reported spam numbers.">Reported as spam</string>
+    <string name="no_blocked_numbers" comment="Empty state for the local blocked-number list.">No blocked numbers</string>
+    <string name="no_spam_numbers" comment="Empty state for the local spam list.">No numbers reported as spam</string>
+    <string name="unblock_number" comment="Action that removes a number from the local blocked list.">Unblock</string>
+    <string name="remove_spam" comment="Action that removes a number from the local spam list.">Not spam</string>
     <string name="manageBlockedNumbers" comment="Settings item title that opens the system blocked-number list.">Manage blocked numbers</string>
     <string name="manage_blocked_numbers_description" comment="Settings item summary for reviewing blocked phone numbers.">Review and unblock phone numbers</string>
     <string name="manage_blocked_numbers_unavailable" comment="Message shown when the device has no blocked-number settings screen.">Blocked number settings are not available on this device</string>

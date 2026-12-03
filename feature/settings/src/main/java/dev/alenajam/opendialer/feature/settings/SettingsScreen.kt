@@ -62,6 +62,7 @@ fun SettingsScreen(
     var updateChecksEnabled by remember {
         mutableStateOf(SharedPreferenceHelper.isUpdateCheckEnabled(context))
     }
+    var showCallScreening by remember { mutableStateOf(false) }
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
     val appName = stringResource(R.string.app_name)
     val displayOptionsTitle = stringResource(R.string.display_options)
@@ -70,8 +71,17 @@ fun SettingsScreen(
     val quickResponsesDescription = stringResource(R.string.customize_quick_responses_description)
     val manageBlockedNumbersTitle = stringResource(R.string.manageBlockedNumbers)
     val manageBlockedNumbersDescription = stringResource(R.string.manage_blocked_numbers_description)
+    val callScreeningTitle = stringResource(R.string.call_screening)
+    val callScreeningDescription = stringResource(R.string.call_screening_description)
     val extensionTitle = appName
     val dialerItems = buildList {
+        add(
+            SettingsListItem(
+                title = callScreeningTitle,
+                description = callScreeningDescription,
+                onClick = { showCallScreening = true }
+            )
+        )
         add(
             SettingsListItem(
                 title = displayOptionsTitle,
@@ -150,6 +160,10 @@ fun SettingsScreen(
                 SettingsSection(title = extensionTitle, items = extensionItems)
             }
         }
+    }
+
+    if (showCallScreening) {
+        CallScreeningBottomSheet(onDismissRequest = { showCallScreening = false })
     }
 }
 

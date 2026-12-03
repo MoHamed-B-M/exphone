@@ -88,6 +88,15 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".telecom.CallScreeningServiceImpl"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".feature.inCall.service.CallNotificationManager$CallButtonsListener"
             android:exported="true">

@@ -3,9 +3,9 @@ package dev.alenajam.opendialer.data.calls
 import android.app.Application
 import android.database.ContentObserver
 import android.provider.BlockedNumberContract
-import dev.alenajam.opendialer.core.common.DefaultPhoneManager
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.exception.Failure
+import dev.alenajam.opendialer.core.common.telecom.CallScreeningPreferences
 import dev.alenajam.opendialer.core.common.functional.Either
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -22,7 +22,7 @@ import javax.inject.Singleton
 class CallsRepositoryImpl @Inject constructor(
     private val app: Application,
     private val voicemailNumberProvider: VoicemailNumberProvider,
-    private val defaultPhoneManager: DefaultPhoneManager,
+    private val callScreeningPreferences: CallScreeningPreferences,
 ) : CallsRepository {
 
     @OptIn(FlowPreview::class)
@@ -146,17 +146,20 @@ class CallsRepositoryImpl @Inject constructor(
             )
 
             if (!call.isAnonymous()) {
-                val hasDefault = defaultPhoneManager.isDefaultDialer()
+                // Local screening works without the system blocked-number privileges, so the
+                // option is always offered. The system list is only consulted when readable.
                 val canUserBlockNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(this)
-                if (hasDefault && canUserBlockNumbers) {
-                    val isBlocked =
-                        BlockedNumbersData.isBlocked(this, call.contactInfo.number)
-                    val blockOption = CallOption(
-                        if (isBlocked) CallOption.ID_UNBLOCK_CALLER else CallOption.ID_BLOCK_CALLER,
-                        0
-                    )
-                    options.add(blockOption)
-                }
+                val isBlocked = call.contactInfo.number?.let { number ->
+                    callScreeningPreferences.isBlocked(number) ||
+                            (canUserBlockNumbers && runCatching {
+                                BlockedNumbersData.isBlocked(this, number)
+                            }.getOrDefault(false))
+                } == true
+                val blockOption = CallOption(
+                    if (isBlocked) CallOption.ID_UNBLOCK_CALLER else CallOption.ID_BLOCK_CALLER,
+                    0
+                )
+                options.add(blockOption)
             }
 
             Either.Right(options)
@@ -176,15 +179,28 @@ class CallsRepositoryImpl @Inject constructor(
         return if (deleted > 0) Either.Right(Unit) else Either.Left(Failure.LocalFailure)
     }
 
-    override suspend fun blockCaller(number: String): Either<Failure, Unit> {
-        val uri = BlockedNumbersData.insert(app.contentResolver, number)
-        return if (uri == null) Either.Left(Failure.LocalFailure) else Either.Right(Unit)
-    }
+    override suspend fun blockCaller(number: String): Either<Failure, Unit> =
+        withContext(Dispatchers.IO) {
+            // The local block list drives CallScreeningService, so keep it even when the
+            // system blocked-number provider refuses the write on this device.
+            callScreeningPreferences.addBlocked(number)
+            if (BlockedNumberContract.canCurrentUserBlockNumbers(app)) {
+                runCatching { BlockedNumbersData.insert(app.contentResolver, number) }
+            }
+            Either.Right(Unit)
+        }
 
-    override suspend fun unblockCaller(number: String): Either<Failure, Unit> {
-        val blocked = BlockedNumbersData.unblock(app, number)
-        return if (blocked < 1) Either.Left(Failure.LocalFailure) else Either.Right(Unit)
-    }
+    override suspend fun unblockCaller(number: String): Either<Failure, Unit> =
+        withContext(Dispatchers.IO) {
+            val removedLocally = callScreeningPreferences.removeBlocked(number)
+            val removedFromSystem = BlockedNumberContract.canCurrentUserBlockNumbers(app) &&
+                    runCatching { BlockedNumbersData.unblock(app, number) }.getOrDefault(0) > 0
+            if (removedLocally || removedFromSystem) {
+                Either.Right(Unit)
+            } else {
+                Either.Left(Failure.LocalFailure)
+            }
+        }
 
     private companion object {
         const val CALL_LOG_CHANGE_DEBOUNCE_MILLIS = 300L
