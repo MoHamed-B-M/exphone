@@ -97,11 +97,11 @@ fun InCallBackgroundSheet(
 
     // System photo picker for selecting a custom background image.
     val pickImageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        uri?.let { selectedUri ->
+        contract = ActivityResultContracts.GetContent()
+    ) { mimeType ->
+        mimeType?.let { selectedUri ->
             coroutineScope.launch {
-                val savedPath = context.copyPickedImageToInternalStorage(selectedUri)
+                val savedPath = context.copyPickedImageToInternalStorage(Uri.parse(selectedUri))
                 if (savedPath != null) {
                     imagePath = savedPath
                     SharedPreferenceHelper.setInCallBackgroundImagePath(context, savedPath)
@@ -202,7 +202,7 @@ fun InCallBackgroundSheet(
                     }
                 } else {
                     ExpressiveIconButton(
-                        onClick = { pickImageLauncher.launch(ActivityResultContracts.PickVisualMediaRequest.ImageOnly) },
+                        onClick = { pickImageLauncher.launch("image/*") },
                     ) {
                         AppIcon(
                             icon = icons.person,
