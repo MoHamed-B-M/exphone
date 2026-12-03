@@ -6,7 +6,6 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.contract.PickVisualMediaRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.ClosedFloatingPointRange
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +51,6 @@ import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
-import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ScallopedCircleShape
 import kotlinx.coroutines.CoroutineScope
@@ -101,7 +99,9 @@ fun InCallBackgroundSheet(
 
     // System photo picker for selecting a custom background image.
     val pickImageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
+        contract = ActivityResultContracts.PickVisualMedia(
+            ActivityResultContracts.PickVisualMedia.ImageOnly
+        )
     ) { uri ->
         uri?.let { selectedUri ->
             coroutineScope.launch {
@@ -206,12 +206,10 @@ fun InCallBackgroundSheet(
                     }
                 } else {
                     ExpressiveIconButton(
-                        onClick = {
-                            pickImageLauncher.launch(PickVisualMediaRequest.ImageOnly)
-                        },
+                        onClick = { pickImageLauncher.launch() },
                     ) {
                         AppIcon(
-                            icon = IconSource.Vector(androidx.compose.material.icons.Icons.Filled.Image),
+                            icon = icons.person,
                             contentDescription = stringResource(R.string.in_call_background_custom_image),
                         )
                     }
@@ -252,7 +250,7 @@ private fun SliderItem(
     value: Float,
     valueLabel: String,
     onValueChange: (Float) -> Unit,
-    valueRange: androidx.compose.foundation.ClosedFloatingPointRange<Float>,
+    valueRange: ClosedFloatingPointRange<Float>,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -314,7 +312,7 @@ private fun InCallBackgroundPreview(
         null
     }
 
-    Card(
+    androidx.compose.material3.Card(
         modifier = Modifier
             .fillMaxWidth()
             .size(320.dp),

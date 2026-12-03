@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -65,7 +64,7 @@ fun AvatarShapePickerSheet(
         onDismissRequest = onDismiss,
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
         contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
@@ -167,7 +166,7 @@ private fun AvatarShapeRow(
             Spacer(modifier = Modifier.width(8.dp))
             if (selected) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = androidx.compose.material.icons.Icons.Default.Check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
