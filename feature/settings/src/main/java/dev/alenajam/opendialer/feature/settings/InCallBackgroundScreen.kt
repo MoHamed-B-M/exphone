@@ -101,7 +101,7 @@ fun InCallBackgroundSheet(
     ) { mimeType ->
         mimeType?.let { selectedUri ->
             coroutineScope.launch {
-                val savedPath = context.copyPickedImageToInternalStorage(selectedUri)
+                val savedPath = context.copyPickedImageToInternalStorage(selectedUri.toString())
                 if (savedPath != null) {
                     imagePath = savedPath
                     SharedPreferenceHelper.setInCallBackgroundImagePath(context, savedPath)
