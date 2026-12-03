@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
@@ -70,35 +69,11 @@ enum class ContactAvatarShape(
      */
     fun toShape(): Shape = when (this) {
         CIRCLE -> CircleShape
-        SQUIRCLE -> SquircleShape(20.dp)
+        SQUIRCLE -> RoundedCornerShape(20.dp)
         SCALLOPED -> ScallopedCircleShape(lobes = 20, amplitude = 0.05f)
         CLOVER -> CloverShape()
-        PILL -> RoundedCornerShape(percent = 50f)
+        PILL -> RoundedCornerShape(50.0f)
         GEM -> GemShape()
-    }
-}
-
-/** A true squircle: interpolates between a circle and a rounded square. */
-private class SquircleShape(
-    private val corner: Dp
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density
-    ): Outline {
-        val radius = with(density) { corner.toPx() }
-        val path = Path().apply {
-            addRoundRect(
-                left = 0f,
-                top = 0f,
-                right = size.width,
-                bottom = size.height,
-                rx = radius,
-                ry = radius,
-            )
-        }
-        return Outline.Generic(path)
     }
 }
 
@@ -119,18 +94,18 @@ private class CloverShape : Shape {
         val neckR = radius * 0.45f
         val angles = listOf(-PI / 2f, 0f, PI / 2f, PI)
         path.moveTo(
-            centerX + lobeR * cos(angles[0]),
-            centerY + lobeR * sin(angles[0])
+            centerX + lobeR * cos(angles[0]).toFloat(),
+            centerY + lobeR * sin(angles[0]).toFloat()
         )
         for (i in angles.indices) {
             val from = angles[i]
             val to = angles[(i + 1) % angles.size]
             val mid = (from + to) / 2f
             path.quadraticBezierTo(
-                centerX + neckR * cos(mid),
-                centerY + neckR * sin(mid),
-                centerX + lobeR * cos(to),
-                centerY + lobeR * sin(to)
+                centerX + neckR * cos(mid).toFloat(),
+                centerY + neckR * sin(mid).toFloat(),
+                centerX + lobeR * cos(to).toFloat(),
+                centerY + lobeR * sin(to).toFloat()
             )
         }
         path.close()
@@ -230,5 +205,6 @@ fun ContactAvatarShapeProvider(
 }
 
 /** Modifier that clips the wrapped element to the user's chosen avatar shape. */
+@Composable
 fun Modifier.contactAvatarShape(): Modifier =
     clip(LocalContactAvatarShape.current.toShape())
