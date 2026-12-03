@@ -23,12 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -502,8 +499,8 @@ private fun AvatarShapeOption(
             }
             Spacer(modifier = Modifier.weight(1f))
             if (selected) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
+                AppIcon(
+                    icon = icons.check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -517,8 +514,8 @@ private fun ReadyPage(appName: String) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.CheckCircle,
+        AppIcon(
+            icon = icons.check,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
@@ -552,8 +549,8 @@ private fun PermissionChip(label: String, granted: Boolean) {
             contentAlignment = Alignment.Center,
         ) {
             if (granted) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
+                AppIcon(
+                    icon = icons.check,
                     contentDescription = null,
                     modifier = Modifier.size(6.dp),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
