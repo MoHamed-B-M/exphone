@@ -42,6 +42,7 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.feature.settings.AvatarShapePickerSheet
 
 private data class SettingsListItem(
     val title: String,
@@ -55,6 +56,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onOpenQuickResponses: () -> Unit = {},
     onOpenDisplayOptions: () -> Unit = {},
+    onOpenOnboarding: () -> Unit = {},
     subpages: List<SettingsSubpage> = emptyList(),
     onOpenSubpage: (String, String?) -> Unit = { _, _ -> }
 ) {
@@ -63,6 +65,7 @@ fun SettingsScreen(
         mutableStateOf(SharedPreferenceHelper.isUpdateCheckEnabled(context))
     }
     var showCallScreening by remember { mutableStateOf(false) }
+    var showAvatarShapePicker by remember { mutableStateOf(false) }
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
     val appName = stringResource(R.string.app_name)
     val displayOptionsTitle = stringResource(R.string.display_options)
@@ -119,6 +122,20 @@ fun SettingsScreen(
                 )
             )
         }
+        add(
+            SettingsListItem(
+                title = stringResource(R.string.contact_avatar_shape),
+                description = stringResource(R.string.contact_avatar_shape_description),
+                onClick = { showAvatarShapePicker = true }
+            )
+        )
+        add(
+            SettingsListItem(
+                title = stringResource(R.string.relaunch_onboarding),
+                description = stringResource(R.string.relaunch_onboarding_description),
+                onClick = onOpenOnboarding
+            )
+        )
     }
     val extensionItems = subpages.mapNotNull { page ->
         if (!page.visibleInSettings) return@mapNotNull null
@@ -164,6 +181,10 @@ fun SettingsScreen(
 
     if (showCallScreening) {
         CallScreeningBottomSheet(onDismissRequest = { showCallScreening = false })
+    }
+
+    if (showAvatarShapePicker) {
+        AvatarShapePickerSheet(onDismiss = { showAvatarShapePicker = false })
     }
 }
 

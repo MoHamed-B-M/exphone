@@ -27,12 +27,14 @@ fun AppProviders(
         LocalAppThemeExtension provides themeExtension,
         LocalInCallScreen provides inCallScreen
     ) {
-        AppTheme(
-            darkTheme = appearance.darkTheme,
-            dynamicColor = appearance.dynamicColor,
-            seedColor = appearance.seedColor,
-        ) {
-            content()
+        ContactAvatarShapeProvider(context = LocalContext.current) {
+            AppTheme(
+                darkTheme = appearance.darkTheme,
+                dynamicColor = appearance.dynamicColor,
+                seedColor = appearance.seedColor,
+            ) {
+                content()
+            }
         }
     }
 }

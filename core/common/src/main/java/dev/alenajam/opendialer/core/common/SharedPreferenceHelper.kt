@@ -26,6 +26,7 @@ object SharedPreferenceHelper {
     private const val KEY_UPDATE_ETAG = "update_etag"
     private const val KEY_AVAILABLE_UPDATE_VERSION = "available_update_version"
     private const val KEY_AVAILABLE_UPDATE_URL = "available_update_url"
+    private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
 
     enum class ThemeMode(val nightMode: Int) {
         LIGHT(AppCompatDelegate.MODE_NIGHT_NO),
@@ -188,6 +189,16 @@ object SharedPreferenceHelper {
             .edit()
             .putString(KEY_AVAILABLE_UPDATE_VERSION, version)
             .putString(KEY_AVAILABLE_UPDATE_URL, url)
+            .apply()
+    }
+
+    fun isOnboardingCompleted(context: Context): Boolean =
+        getSharedPreferences(context).getBoolean(KEY_ONBOARDING_COMPLETED, false)
+
+    fun setOnboardingCompleted(context: Context, completed: Boolean) {
+        getSharedPreferences(context)
+            .edit()
+            .putBoolean(KEY_ONBOARDING_COMPLETED, completed)
             .apply()
     }
 }

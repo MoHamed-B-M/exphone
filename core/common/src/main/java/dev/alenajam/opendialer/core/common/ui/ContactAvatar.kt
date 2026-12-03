@@ -32,7 +32,7 @@ fun ContactAvatar(
     name: String?,
     photoUri: String?,
     modifier: Modifier = Modifier,
-    shape: Shape = CircleShape,
+    shape: Shape = LocalContactAvatarShape.current.toShape(),
     contentDescription: String? = null,
     colorKey: String = contactAvatarColorKey(name),
     fallbackIcon: IconSource = LocalAppIcons.current.person,

@@ -41,6 +41,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.alenajam.opendialer.core.common.DefaultPhoneManager
 import dev.alenajam.opendialer.core.common.MAIN_ACTIVITY_INTENT_DIAL_EXTRA_ADD_CALL
+import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppIcons
 import dev.alenajam.opendialer.core.common.ui.AppProviders
@@ -75,6 +76,7 @@ import dev.alenajam.opendialer.feature.settings.LocalSettingsSubpageNavigator
 import dev.alenajam.opendialer.feature.settings.LocalSettingsRootNavigator
 import dev.alenajam.opendialer.feature.settings.SettingsSubpageNavigator
 import dev.alenajam.opendialer.feature.voicemail.VoicemailScreen
+import dev.alenajam.opendialer.feature.appShell.OnboardingScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -103,6 +105,7 @@ data class SettingsScreenCallbacks(
     val onOpenSubpage: (String, String?) -> Unit,
     val onOpenQuickResponses: () -> Unit,
     val onOpenDisplayOptions: () -> Unit,
+    val onOpenOnboarding: () -> Unit,
 )
 
 data class SetupScreenCallbacks(
@@ -148,6 +151,21 @@ fun DialerApp(
         }
         var defaultPhoneRequestWasDenied by remember { mutableStateOf(false) }
         val lifecycleOwner = LocalLifecycleOwner.current
+        val context = LocalContext.current
+        val preferences = remember(context) { SharedPreferenceHelper.getSharedPreferences(context) }
+        var revision by remember { mutableIntStateOf(0) }
+        DisposableEffect(preferences) {
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == "onboarding_completed") {
+                    revision++
+                }
+            }
+            preferences.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        val hasCompletedOnboarding by remember(revision) {
+            SharedPreferenceHelper.isOnboardingCompleted(context)
+        }
 
         fun refreshSetupState() {
             isDefaultPhoneApp = defaultPhoneManager.isDefaultDialer()
@@ -176,34 +194,45 @@ fun DialerApp(
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
-        if (!isDefaultPhoneApp || !hasFullScreenIntentAccess) {
-            val setupCallbacks = SetupScreenCallbacks(
-                isDefaultPhoneApp = isDefaultPhoneApp,
-                hasFullScreenIntentAccess = hasFullScreenIntentAccess,
-                showDefaultPhoneRecovery = defaultPhoneRequestWasDenied && !isDefaultPhoneApp,
-                onSetAsDefault = {
-                    defaultPhoneRequestWasDenied = false
-                    defaultPhoneManager.createRequestDefaultDialerIntent()?.let { intent ->
-                        defaultPhoneLauncher.launch(intent)
+        val setupCallbacks = SetupScreenCallbacks(
+            isDefaultPhoneApp = isDefaultPhoneApp,
+            hasFullScreenIntentAccess = hasFullScreenIntentAccess,
+            showDefaultPhoneRecovery = defaultPhoneRequestWasDenied && !isDefaultPhoneApp,
+            onSetAsDefault = {
+                defaultPhoneRequestWasDenied = false
+                defaultPhoneManager.createRequestDefaultDialerIntent()?.let { intent ->
+                    defaultPhoneLauncher.launch(intent)
+                }
+            },
+            onOpenAppInfo = {
+                activity?.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", activity.packageName, null)
                     }
-                },
-                onOpenAppInfo = {
-                    activity?.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.fromParts("package", activity.packageName, null)
+                )
+            },
+            onEnableFullScreenIntent = {
+                activity?.let {
+                    fullScreenIntentLauncher.launch(
+                        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                            data = Uri.parse("package:${it.packageName}")
                         }
                     )
+                }
+            },
+        )
+
+        if (!hasCompletedOnboarding) {
+            OnboardingScreen(
+                onComplete = {
+                    SharedPreferenceHelper.setOnboardingCompleted(context, true)
                 },
-                onEnableFullScreenIntent = {
-                    activity?.let {
-                        fullScreenIntentLauncher.launch(
-                            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
-                                data = Uri.parse("package:${it.packageName}")
-                            }
-                        )
-                    }
-                },
+                isDefaultPhoneApp = setupCallbacks.isDefaultPhoneApp,
+                hasFullScreenIntentAccess = setupCallbacks.hasFullScreenIntentAccess,
+                onSetAsDefault = setupCallbacks.onSetAsDefault,
+                onEnableFullScreenIntent = setupCallbacks.onEnableFullScreenIntent,
             )
+        } else if (!isDefaultPhoneApp || !hasFullScreenIntentAccess) {
             if (setupContent != null) {
                 setupContent(setupCallbacks)
             } else {
@@ -337,6 +366,9 @@ fun DialerApp(
                         onOpenSubpage = onOpenSubpage,
                         onOpenQuickResponses = { navController.navigate(QuickResponsesRoute) },
                         onOpenDisplayOptions = { navController.navigate(DisplayOptionsRoute) },
+                        onOpenOnboarding = {
+                            SharedPreferenceHelper.setOnboardingCompleted(LocalContext.current, false)
+                        },
                     )
                     settingsContent?.invoke(settingsCallbacks) ?: SettingsScreen(
                         onNavigateBack = { navController.popBackStack() },
@@ -344,6 +376,7 @@ fun DialerApp(
                         onOpenDisplayOptions = settingsCallbacks.onOpenDisplayOptions,
                         subpages = settingsSubpages,
                         onOpenSubpage = onOpenSubpage,
+                        onOpenOnboarding = settingsCallbacks.onOpenOnboarding,
                     )
                 }
                 composable<AboutRoute> {

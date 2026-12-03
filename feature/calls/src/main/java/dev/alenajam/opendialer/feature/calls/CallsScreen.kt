@@ -93,7 +93,6 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
-import dev.alenajam.opendialer.core.common.ui.ScallopedCircleShape
 import dev.alenajam.opendialer.core.common.ui.SimBadge
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
@@ -581,7 +580,6 @@ private fun FavoriteItem(
                 name = favorite.name,
                 photoUri = favorite.image,
                 colorKey = contactAvatarColorKey(favorite.name, favorite.number),
-                shape = ScallopedCircleShape(lobes = 16, amplitude = 0.05f),
                 modifier = Modifier
                     .size(64.dp)
                     .semantics { contentDescription = favorite.name }
