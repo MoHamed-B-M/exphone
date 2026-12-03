@@ -44,7 +44,7 @@
     <string name="onboarding_enable_call_screening" comment="Onboarding toggle to enable call screening.">Enable call screening</string>
     <string name="onboarding_avatar_shape_title" comment="Onboarding avatar shape page title.">Avatar shape</string>
     <string name="onboarding_avatar_shape_body" comment="Onboarding avatar shape page explanation.">Pick the shape contact avatars are clipped to across the dialer.</string>
-    <string name="onboarding_ready_title" comment="Onboarding ready page title.">You&apos;re all set</string>
+    <string name="onboarding_ready_title" comment="Onboarding ready page title.">All set</string>
     <string name="onboarding_ready_body" comment="Onboarding ready page explanation.">Tap Get started to open the dialer. You can revisit this flow anytime from Settings.</string>
     <string name="onboarding_skip" comment="Onboarding skip action.">Skip</string>
     <string name="onboarding_back" comment="Onboarding back action.">Back</string>
