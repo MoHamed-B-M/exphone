@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,13 +35,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
-import dev.alenajam.opendialer.core.common.getAvatarShape
-import dev.alenajam.opendialer.core.common.setAvatarShape
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
-import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
+import dev.alenajam.opendialer.core.common.ui.getAvatarShape
+import dev.alenajam.opendialer.core.common.ui.setAvatarShape
 import dev.alenajam.opendialer.core.common.ui.contactAvatarShape
 
 /**
@@ -58,7 +56,7 @@ fun AvatarShapePickerSheet(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var selectedShape by remember {
-        mutableStateOf(context.getAvatarShape())
+        mutableStateOf(SharedPreferenceHelper.getAvatarShape(context))
     }
     val icons = LocalAppIcons.current
 
@@ -89,16 +87,13 @@ fun AvatarShapePickerSheet(
                 modifier = Modifier.fillMaxWidth().height(300.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                items<ContactAvatarShape>(
-                    items = ContactAvatarShape.entries,
-                    key = { it.name },
-                ) { shape ->
+                items(items = ContactAvatarShape.entries, key = { it.name }) { shape ->
                     AvatarShapeRow(
                         shape = shape,
                         selected = shape == selectedShape,
                         onClick = {
                             selectedShape = shape
-                            context.setAvatarShape(shape)
+                            SharedPreferenceHelper.setAvatarShape(context = context, shape = shape)
                         },
                     )
                 }
@@ -113,7 +108,6 @@ private fun AvatarShapeRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
     val label = when (shape) {
         ContactAvatarShape.CIRCLE -> R.string.avatar_shape_circle
         ContactAvatarShape.SQUIRCLE -> R.string.avatar_shape_squircle
