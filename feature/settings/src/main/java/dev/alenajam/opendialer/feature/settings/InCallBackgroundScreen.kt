@@ -6,8 +6,6 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +27,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,9 +40,10 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Float
+import androidx.compose.ui.unit.FloatRange
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
@@ -96,7 +94,7 @@ fun InCallBackgroundSheet(
 
     // System photo picker for selecting a custom background image.
     val pickImageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         uri?.let { selectedUri ->
             coroutineScope.launch {
@@ -119,12 +117,9 @@ fun InCallBackgroundSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        sheetContentColor = MaterialTheme.colorScheme.onSurface,
-        sheetShape = RoundedCornerShape(
-            topStart = 28.dp,
-            topEnd = 28.dp,
-        ),
-        sheetElevation = 0.dp,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        elevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -253,7 +248,7 @@ private fun SliderItem(
     value: Float,
     valueLabel: String,
     onValueChange: (Float) -> Unit,
-    valueRange: androidx.compose.ui.unit.FloatRange,
+    valueRange: FloatRange,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -308,8 +303,9 @@ private fun InCallBackgroundPreview(
     val colors = MaterialTheme.colorScheme
 
     // Determine which background image to show in the preview.
-    val previewImageUri: Uri? = if (imagePath != null && imagePath.isNotEmpty()) {
-        Uri.fromFile(java.io.File(imagePath))
+    val resolvedPath: String? = imagePath
+    val previewImageUri: Uri? = if (resolvedPath != null && resolvedPath.isNotEmpty()) {
+        Uri.fromFile(java.io.File(resolvedPath))
     } else {
         null
     }
@@ -382,7 +378,7 @@ private fun InCallBackgroundPreview(
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = height(4.dp))
                 Text(
@@ -390,7 +386,7 @@ private fun InCallBackgroundPreview(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = height(20.dp))
                 Text(

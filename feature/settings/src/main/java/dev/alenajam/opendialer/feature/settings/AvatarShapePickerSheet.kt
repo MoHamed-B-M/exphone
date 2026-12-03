@@ -1,5 +1,6 @@
 package dev.alenajam.opendialer.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,12 +21,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,14 +34,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.CoroutineScope
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
+import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
-import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.contactAvatarShape
 
 /**
@@ -60,11 +60,10 @@ fun AvatarShapePickerSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        coroutineScope = coroutineScope,
-        sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-        sheetElevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         sheetContentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        elevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
@@ -108,6 +107,7 @@ private fun AvatarShapeRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     val label = when (shape) {
         ContactAvatarShape.CIRCLE -> R.string.avatar_shape_circle
         ContactAvatarShape.SQUIRCLE -> R.string.avatar_shape_squircle
@@ -131,6 +131,7 @@ private fun AvatarShapeRow(
             }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
