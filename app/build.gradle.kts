@@ -30,7 +30,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.alenajam.opendialer"
+        applicationId = "dev.hama.expone"
         minSdk = 24
         targetSdk = 37
         versionCode = appVersionCode
