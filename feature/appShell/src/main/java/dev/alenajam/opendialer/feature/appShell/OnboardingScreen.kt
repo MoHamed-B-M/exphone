@@ -7,12 +7,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalAnimatedContentApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.slideInHorizontal
-import androidx.compose.animation.slideOutHorizontal
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,14 +18,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pointerinput.pointerInput
-import androidx.compose.foundation.pointerinput.detectTapGestures
+import androidx.compose.foundation.pointerinput.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
@@ -40,18 +38,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.layer.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalReduceMotion
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.telecom.SharedPreferencesCallScreeningPreferences
@@ -64,7 +62,9 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveOutlinedButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.rememberContactAvatarShape
+import dev.alenajam.opendialer.core.common.ui.setAvatarShape
 import dev.alenajam.opendialer.core.common.ui.contactAvatarShape
 
 private const val PAGE_WELCOME = 0
@@ -83,7 +83,7 @@ private val PAGE_TITLES = intArrayOf(
     R.string.onboarding_ready_title,
 )
 
-@OptIn(ExperimentalAnimatedContentApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
     onComplete: () -> Unit,
@@ -147,15 +147,6 @@ fun OnboardingScreen(
         ) {
             AnimatedContent(
                 targetState = page,
-                transitionSpec = {
-                    if (targetState > currentState) {
-                        slideInHorizontal(initialOffsetX = { it.size.width }) +
-                            slideOutHorizontal(targetOffsetX = { -it.size.width / 3f })
-                    } else {
-                        slideInHorizontal(initialOffsetX = { -it.size.width / 3f }) +
-                            slideOutHorizontal(targetOffsetX = { it.size.width })
-                    }
-                },
             ) { targetPage ->
                 when (targetPage) {
                     PAGE_WELCOME -> WelcomePage(appName = appName)
@@ -234,9 +225,9 @@ fun OnboardingScreen(
                 }
             }
         }
-    }
 
-    BackHandler { onComplete() }
+        BackHandler { onComplete() }
+    }
 }
 
 @Composable
@@ -509,7 +500,7 @@ private fun AvatarShapeOption(
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = shape.description,
+                    text = shape.description.orEmpty(),
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                 )
