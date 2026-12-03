@@ -1,10 +1,10 @@
 package dev.alenajam.opendialer.feature.calls.widget
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.telecom.PhoneAccount
+import androidx.activity.ComponentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementRepository
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
@@ -18,7 +18,7 @@ import javax.inject.Inject
  * to the in-app dialer with the number prefilled instead of guessing.
  */
 @AndroidEntryPoint
-class SpeedDialCallActivity : Activity() {
+class SpeedDialCallActivity : ComponentActivity() {
     @Inject
     lateinit var callPlacementRepository: CallPlacementRepository
 
