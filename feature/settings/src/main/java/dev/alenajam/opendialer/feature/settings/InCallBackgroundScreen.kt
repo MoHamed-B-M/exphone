@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.PickVisualMediaRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -202,7 +203,7 @@ fun InCallBackgroundSheet(
                     }
                 } else {
                     ExpressiveIconButton(
-                        onClick = { pickImageLauncher.launch() },
+                        onClick = { pickImageLauncher.launch(PickVisualMediaRequest.ImageOnly) },
                     ) {
                         AppIcon(
                             icon = icons.person,

@@ -165,8 +165,8 @@ private fun AvatarShapeRow(
             }
             Spacer(modifier = Modifier.width(8.dp))
             if (selected) {
-                Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
+                AppIcon(
+                    icon = icons.check,
                     contentDescription = stringResource(R.string.avatar_shape_selected),
                     tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
                 )
