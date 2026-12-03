@@ -47,7 +47,7 @@ object ExpressiveShapes {
     val card = RoundedCornerShape(24.dp)
     val listItem = RoundedCornerShape(20.dp)
     val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-    val navBar = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    val navBar = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val key = RoundedCornerShape(28.dp)
     val control = RoundedCornerShape(22.dp)
     val avatar = RoundedCornerShape(percent = 50)

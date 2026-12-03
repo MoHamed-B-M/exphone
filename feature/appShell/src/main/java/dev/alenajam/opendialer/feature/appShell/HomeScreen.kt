@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.appShell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AppIcon
@@ -31,6 +33,7 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.expressiveDialpadSheetColor
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactRowTrailingContent
@@ -139,6 +142,7 @@ internal fun HomeScreen(
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             if (currentTab == HomeTab.HOME || currentTab == HomeTab.CONTACTS) {
                 HomeSearchBar(
@@ -161,21 +165,35 @@ internal fun HomeScreen(
         },
         bottomBar = {
             if (configuration.customNavigationItem == null) {
-                ExpressiveNavigationBar(
-                    items = navEntries.map {
-                        ExpressiveNavItem(
-                            label = it.label,
-                            icon = it.icon,
-                            selectedIcon = it.selectedIcon,
-                        )
-                    },
-                    selectedIndex = selectedEntryIndex,
-                    onSelected = { index ->
-                        val tab = navEntries[index].tab
-                        if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
-                        currentTab = tab
-                    },
-                )
+                // The navigation bar has rounded top corners, so the strip behind those
+                // corners has to match whatever sits directly above it. On the keypad tab
+                // that is the dialpad sheet; everywhere else it is the page surface.
+                val cornerBackdrop = if (currentTab == HomeTab.KEYPAD) {
+                    expressiveDialpadSheetColor()
+                } else {
+                    Color.Transparent
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cornerBackdrop)
+                ) {
+                    ExpressiveNavigationBar(
+                        items = navEntries.map {
+                            ExpressiveNavItem(
+                                label = it.label,
+                                icon = it.icon,
+                                selectedIcon = it.selectedIcon,
+                            )
+                        },
+                        selectedIndex = selectedEntryIndex,
+                        onSelected = { index ->
+                            val tab = navEntries[index].tab
+                            if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
+                            currentTab = tab
+                        },
+                    )
+                }
             } else {
                 LegacyNavigationBar(
                     entries = navEntries,

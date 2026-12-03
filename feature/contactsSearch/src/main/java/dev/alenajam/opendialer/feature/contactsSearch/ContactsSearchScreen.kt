@@ -84,7 +84,7 @@ import dev.alenajam.opendialer.core.common.ui.Dialpad
 import dev.alenajam.opendialer.core.common.ui.DialpadTonePlayer
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
-import dev.alenajam.opendialer.core.common.ui.warmTonalSurface
+import dev.alenajam.opendialer.core.common.ui.expressiveDialpadSheetColor
 import dev.alenajam.opendialer.data.contactsSearch.DialerSearchContact
 
 @Composable
@@ -731,7 +731,7 @@ private fun Footer(
 
     // The sheet keeps a soft cream-peach warmth in light mode and a faint warm
     // charcoal in dark mode. Keys sit slightly above the sheet so they stay visible.
-    val sheetColor = warmTonalSurface(colors.surfaceContainerHigh, amount = 0.42f)
+    val sheetColor = expressiveDialpadSheetColor()
     val keyColor = lerp(sheetColor, Color.White, if (darkTheme) 0.06f else 0.8f)
     val keySubtitleColor = colors.onSurfaceVariant.copy(alpha = 0.7f)
     val isTyping = query.isNotEmpty()
