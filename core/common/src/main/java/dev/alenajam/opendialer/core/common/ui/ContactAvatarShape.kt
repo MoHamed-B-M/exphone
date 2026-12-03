@@ -9,12 +9,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
@@ -65,13 +69,13 @@ enum class ContactAvatarShape(
      * All shapes are shadowless and borderless, matching the M3E dialer style.
      */
     fun toShape(): Shape = when (this) {
-    CIRCLE -> CircleShape
-    SQUIRCLE -> SquircleShape(20.dp)
-    SCALLOPED -> ScallopedCircleShape(lobes = 20, amplitude = 0.05f)
-    CLOVER -> CloverShape()
-    PILL -> RoundedCornerShape(percent = 50f)
-    GEM -> GemShape()
-}
+        CIRCLE -> CircleShape
+        SQUIRCLE -> SquircleShape(20.dp)
+        SCALLOPED -> ScallopedCircleShape(lobes = 20, amplitude = 0.05f)
+        CLOVER -> CloverShape()
+        PILL -> RoundedCornerShape(percent = 50f)
+        GEM -> GemShape()
+    }
 }
 
 /** A true squircle: interpolates between a circle and a rounded square. */
@@ -86,14 +90,12 @@ private class SquircleShape(
         val radius = with(density) { corner.toPx() }
         val path = Path().apply {
             addRoundRect(
-                0f,
-                0f,
-                size.width,
-                size.height,
-                radius,
-                radius,
-                radius,
-                radius
+                left = 0f,
+                top = 0f,
+                right = size.width,
+                bottom = size.height,
+                rx = radius,
+                ry = radius,
             )
         }
         return Outline.Generic(path)
