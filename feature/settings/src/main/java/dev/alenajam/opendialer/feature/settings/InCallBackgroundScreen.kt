@@ -101,7 +101,7 @@ fun InCallBackgroundSheet(
     ) { mimeType ->
         mimeType?.let { selectedUri ->
             coroutineScope.launch {
-                val savedPath = context.copyPickedImageToInternalStorage(Uri.parse(selectedUri))
+                val savedPath = context.copyPickedImageToInternalStorage(selectedUri)
                 if (savedPath != null) {
                     imagePath = savedPath
                     SharedPreferenceHelper.setInCallBackgroundImagePath(context, savedPath)
@@ -410,8 +410,9 @@ private fun InCallBackgroundPreview(
  * Copies a picked image URI into internal app storage (`context.filesDir`) so it never
  * breaks if external permissions or URIs expire. Runs off the main thread.
  */
-private suspend fun Context.copyPickedImageToInternalStorage(uri: Uri): String? {
+private suspend fun Context.copyPickedImageToInternalStorage(uriString: String): String? {
     return withContext(Dispatchers.IO) {
+        val uri = Uri.parse(uriString)
         val destFile = java.io.File(filesDir, BACKGROUND_FILE_NAME)
         destFile.outputStream().use { out ->
             contentResolver.openInputStream(uri)?.use { input ->
