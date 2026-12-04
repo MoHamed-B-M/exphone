@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
@@ -83,6 +84,7 @@ fun IncomingCallControls(
     onHangup: () -> Unit,
     onAnswer: () -> Unit,
     onMessage: (String) -> Unit,
+    buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -100,6 +102,7 @@ fun IncomingCallControls(
     val reduceMotion = LocalReduceMotion.current
     val messageInteraction = remember { MutableInteractionSource() }
     val messagePressed by messageInteraction.collectIsPressedAsState()
+    val messageVerticalPadding = (buttonSize.pillButtonHeight - 36.dp) * 0.5f
     val messageContentColor by animateColorAsState(
         targetValue = if (messagePressed) colors.primary else colors.onSurface,
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
@@ -129,12 +132,12 @@ fun IncomingCallControls(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp)
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = messageVerticalPadding)
             ) {
                 AppIcon(
                     icon = icons.message,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(buttonSize.iconSize * 0.79f)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(stringResource(R.string.action_message), style = MaterialTheme.typography.titleMedium)
@@ -148,6 +151,7 @@ fun IncomingCallControls(
             declineDescription = declineDescription,
             slideDescription = slideDescription,
             slideAction = slideAction,
+            buttonSize = buttonSize,
         )
     }
 
@@ -205,6 +209,7 @@ private fun SlideToAnswerTrack(
     declineDescription: String,
     slideDescription: String,
     slideAction: String,
+    buttonSize: InCallButtonSize,
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -216,9 +221,9 @@ private fun SlideToAnswerTrack(
     val trackColor = colors.surfaceContainerHigh
     val thumbColor = Color.White
 
-    val trackHeight = 88.dp
-    val thumbWidth = 88.dp
-    val thumbHeight = 72.dp
+    val trackHeight = buttonSize.pillButtonHeight + 24.dp
+    val thumbWidth = trackHeight
+    val thumbHeight = buttonSize.pillButtonHeight + 8.dp
     val horizontalPadding = 8.dp
 
     val offsetX = remember { Animatable(0f) }
@@ -395,7 +400,7 @@ private fun SlideToAnswerTrack(
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(buttonSize.iconSize * 1.14f)
                                     .graphicsLayer {
                                         // Green at rest, morphing to hang-up red as the thumb
                                         // moves toward decline.

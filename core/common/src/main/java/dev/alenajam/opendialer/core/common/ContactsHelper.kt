@@ -15,6 +15,7 @@ object ContactsHelper {
         ContactsContract.PhoneLookup.PHOTO_ID,
         ContactsContract.PhoneLookup.LOOKUP_KEY,
         ContactsContract.PhoneLookup.PHOTO_URI,
+        ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
         ContactsContract.PhoneLookup._ID
     )
 
@@ -39,6 +40,7 @@ object ContactsHelper {
                     name = it.getString(it.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)),
                     number = phoneNumber,
                     imageUri = it.getString(it.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI))
+                        ?: it.getString(it.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI))
                 )
                 contact.phoneType = it.getInt(it.getColumnIndexOrThrow(ContactsContract.PhoneLookup.TYPE))
                 contact.phoneLabel = it.getString(it.getColumnIndexOrThrow(ContactsContract.PhoneLookup.LABEL))

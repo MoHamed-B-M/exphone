@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -27,18 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.feature.inCall.R
-
-private val CallButtonSize = 64.dp
-private val CircleRadius = 32.dp
-private val SquircleRadius = 20.dp
-private val PressedCircleRadius = 20.dp
-private val PressedSquircleRadius = 12.dp
 
 @Composable
 internal fun CallButton(
@@ -49,10 +45,16 @@ internal fun CallButton(
     onClick: () -> Unit,
     activeIcon: IconSource = icon,
     iconDescription: String = label,
+    buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
+    useLightForeground: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val checked = isActive
     val colors = MaterialTheme.colorScheme
+    val circleRadius = buttonSize.circularButtonSize * 0.5f
+    val squircleRadius = buttonSize.circularButtonSize * 0.3125f
+    val pressedCircleRadius = buttonSize.circularButtonSize * 0.3125f
+    val pressedSquircleRadius = buttonSize.circularButtonSize * 0.1875f
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val reduceMotion = LocalReduceMotion.current
@@ -61,11 +63,11 @@ internal fun CallButton(
     )
 
     val targetRadius = when {
-        reduceMotion -> if (checked) SquircleRadius else CircleRadius
-        checked && pressed -> PressedSquircleRadius
-        checked -> SquircleRadius
-        pressed -> PressedCircleRadius
-        else -> CircleRadius
+        reduceMotion -> if (checked) squircleRadius else circleRadius
+        checked && pressed -> pressedSquircleRadius
+        checked -> squircleRadius
+        pressed -> pressedCircleRadius
+        else -> circleRadius
     }
     val radius by animateDpAsState(
         targetValue = targetRadius,
@@ -76,6 +78,7 @@ internal fun CallButton(
         targetValue = when {
             !enabled -> colors.onSurface.copy(alpha = 0.38f)
             checked -> colors.onPrimaryContainer
+            useLightForeground -> Color.White
             else -> colors.onSurface
         },
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
@@ -83,7 +86,7 @@ internal fun CallButton(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(buttonSize.labelSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.padding(horizontal = 2.dp, vertical = 4.dp)
     ) {
@@ -102,14 +105,14 @@ internal fun CallButton(
                 checkedContentColor = colors.onPrimaryContainer,
             ),
             modifier = Modifier
-                .size(CallButtonSize)
+                .size(buttonSize.circularButtonSize)
                 .expressivePressScale(interactionSource, pressedScale = 0.94f)
                 .semantics { this.stateDescription = stateDescription },
         ) {
             AppIcon(
                 icon = if (checked) activeIcon else icon,
                 contentDescription = iconDescription,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(buttonSize.iconSize),
             )
         }
 

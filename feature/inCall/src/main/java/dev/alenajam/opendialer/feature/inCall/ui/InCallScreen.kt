@@ -29,8 +29,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
+import dev.alenajam.opendialer.core.common.ui.InCallBackground
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
 
@@ -41,6 +43,8 @@ internal fun InCallScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val durationMillis by viewModel.activeCallDuration.collectAsStateWithLifecycle(0L)
+    val appearanceState by InCallAppearancePreferences.state.collectAsStateWithLifecycle()
+    val hasImageBackground = appearanceState.resolveBackgroundImageUri(uiState.callerImageUri) != null
     val context = LocalContext.current
     val contactAccent = Color(
         contactAvatarColors(
@@ -109,6 +113,7 @@ internal fun InCallScreen(
             contentAlignment = Alignment.Center,
         ) {
             InCallBackground(
+                state = appearanceState,
                 callerImageUri = uiState.callerImageUri?.takeIf { it.isNotBlank() },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -136,6 +141,7 @@ internal fun InCallScreen(
                         isConference = canManageConference,
                         showCallerImage = !compactHeader,
                         useCompactCallerText = compactHeader,
+                        useLightForeground = hasImageBackground,
                         modifier = Modifier
                             .fillMaxWidth()
                             .statusBarsPadding()
@@ -157,6 +163,7 @@ internal fun InCallScreen(
                         onHangup = viewModel::hangup,
                         onAnswer = viewModel::answer,
                         onMessage = { viewModel.hangup(it) },
+                        buttonSize = appearanceState.buttonSize,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 } else {
@@ -189,6 +196,9 @@ internal fun InCallScreen(
                         onDigitRelease = viewModel::stopDtmf,
                         onExpandedChange = { isControlsExpanded = it },
                         maxHeight = maxHeight * 0.68f,
+                        buttonSize = appearanceState.buttonSize,
+                        useTransparentBackground = hasImageBackground,
+                        useLightForeground = hasImageBackground,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }

@@ -51,6 +51,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onOpenQuickResponses: () -> Unit = {},
     onOpenDisplayOptions: () -> Unit = {},
+    onOpenCallCustomization: () -> Unit = {},
     onOpenOnboarding: () -> Unit = {},
     subpages: List<SettingsSubpage> = emptyList(),
     onOpenSubpage: (String, String?) -> Unit = { _, _ -> }
@@ -62,7 +63,6 @@ fun SettingsScreen(
     }
     var showCallScreening by remember { mutableStateOf(false) }
     var showAvatarShapePicker by remember { mutableStateOf(false) }
-    var showInCallBackgroundSheet by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
@@ -146,13 +146,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.call_customization),
                     description = stringResource(R.string.call_customization_description),
                     icon = icons.callSparkle,
-                    onClick = { showInCallBackgroundSheet = true },
-                ),
-                SettingsListItem(
-                    title = stringResource(R.string.in_call_background),
-                    description = stringResource(R.string.in_call_background_description),
-                    icon = icons.inCallBackgroundImage,
-                    onClick = { showInCallBackgroundSheet = true },
+                    onClick = onOpenCallCustomization,
                 ),
             )
         ),
@@ -256,10 +250,6 @@ fun SettingsScreen(
 
     if (showAvatarShapePicker) {
         AvatarShapePickerSheet(onDismiss = { showAvatarShapePicker = false })
-    }
-
-    if (showInCallBackgroundSheet) {
-        InCallBackgroundSheet(onDismiss = { showInCallBackgroundSheet = false })
     }
 }
 

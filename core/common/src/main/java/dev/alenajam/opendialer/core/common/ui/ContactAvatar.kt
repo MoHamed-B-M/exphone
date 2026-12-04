@@ -110,6 +110,7 @@ fun ScallopedAvatar(
     contentDescription: String? = null,
     avatarIcon: IconSource? = null,
     isActive: Boolean = true,
+    shape: Shape = LocalContactAvatarShape.current.toShape(),
 ) {
     val scale = rememberBreathingScale(active = isActive, max = 1.035f)
     Box(
@@ -121,14 +122,14 @@ fun ScallopedAvatar(
                 scaleX = breathing
                 scaleY = breathing
             }
-            .clip(ScallopedCircleShape(lobes = 20, amplitude = 0.05f))
+            .clip(shape)
             .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f))
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(size * 0.9f)
-                .clip(ScallopedCircleShape(lobes = 20, amplitude = 0.04f))
+                .clip(shape)
                 .background(MaterialTheme.colorScheme.primaryContainer)
         ) {
             ContactAvatar(

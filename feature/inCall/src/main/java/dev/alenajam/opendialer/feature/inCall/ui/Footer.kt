@@ -34,11 +34,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.Dialpad
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
@@ -76,6 +78,9 @@ fun InCallControls(
     onDigitRelease: () -> Unit,
     onExpandedChange: (Boolean) -> Unit = {},
     maxHeight: Dp = Dp.Unspecified,
+    buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
+    useTransparentBackground: Boolean = false,
+    useLightForeground: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val icons = LocalAppIcons.current
@@ -108,8 +113,13 @@ fun InCallControls(
 
     Surface(
         tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = if (useTransparentBackground) {
+            Color.Transparent
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
         shape = ExpressiveShapes.sheet
     ) {
         Column(
@@ -180,7 +190,8 @@ fun InCallControls(
                             MoreActionRow(
                                 action = action,
                                 roundTop = index == 0,
-                                roundBottom = index == moreActions.lastIndex
+                                roundBottom = index == moreActions.lastIndex,
+                                buttonSize = buttonSize,
                             )
                         }
                     }
@@ -262,6 +273,8 @@ fun InCallControls(
                 isMoreOpen = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
                 enabled = controlsEnabled,
                 canEndCall = canHangup,
+                buttonSize = buttonSize,
+                useLightForeground = useLightForeground,
                 onToggleDialpad = { toggleSectionButton(OpenSection.DIALPAD) },
                 onToggleMute = onMute,
                 onToggleSpeaker = {
@@ -303,7 +316,8 @@ fun InCallControls(
 private fun MoreActionRow(
     action: MoreAction,
     roundTop: Boolean,
-    roundBottom: Boolean
+    roundBottom: Boolean,
+    buttonSize: InCallButtonSize,
 ) {
     Surface(
         onClick = action.onClick,
@@ -328,14 +342,14 @@ private fun MoreActionRow(
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHigh
                 },
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.size(48.dp)
+                shape = RoundedCornerShape(buttonSize.circularButtonSize * 0.3125f),
+                modifier = Modifier.size(buttonSize.circularButtonSize * 0.75f)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     AppIcon(
                         icon = action.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(buttonSize.iconSize * 0.86f),
                         tint = if (action.isActive) {
                             MaterialTheme.colorScheme.onPrimary
                         } else if (action.enabled) {

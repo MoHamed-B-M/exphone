@@ -137,10 +137,16 @@ class CallsHandler @Inject constructor(
             return
         }
 
-        var newOngoingCall: OngoingCall? = null
+        var callToResolve: OngoingCall? = null
         _calls.update { currentMap ->
-            if (currentMap.containsKey(call)) {
-                currentMap[call]?.refreshIdentity()
+            val existingCall = currentMap[call]
+            if (existingCall != null) {
+                // A repeated onCallAdded must not clear an already resolved contact photo.
+                // Re-resolve only when the photo is still missing (for example, contacts
+                // permission was granted after the first lookup).
+                if (existingCall.callerImageUri.isNullOrBlank()) {
+                    callToResolve = existingCall
+                }
                 currentMap
             } else {
                 val ongoingCall = OngoingCall(
@@ -149,12 +155,12 @@ class CallsHandler @Inject constructor(
                     onRemoved = { removeCall(it) },
                     sequence = nextCallSequence++
                 )
-                newOngoingCall = ongoingCall
+                callToResolve = ongoingCall
                 currentMap + (call to ongoingCall)
             }
         }
 
-        newOngoingCall?.let { resolveContact(it) }
+        callToResolve?.let { resolveContact(it) }
         reconcileCallsFromTelecom()
     }
 

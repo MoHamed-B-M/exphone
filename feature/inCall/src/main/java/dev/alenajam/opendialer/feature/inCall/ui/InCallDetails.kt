@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,8 +31,12 @@ fun InCallDetails(
     modifier: Modifier = Modifier,
     showCallerImage: Boolean = true,
     useCompactCallerText: Boolean = false,
+    useLightForeground: Boolean = false,
 ) {
     val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+    val primaryTextColor = if (useLightForeground) Color.White else colors.onSurface
+    val secondaryTextColor = if (useLightForeground) Color.White else colors.onSurfaceVariant
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -47,7 +52,7 @@ fun InCallDetails(
         Text(
             text = stringResource(R.string.call_screen_label),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = secondaryTextColor,
         )
 
         if (statusText.isNotBlank()) {
@@ -55,7 +60,7 @@ fun InCallDetails(
             Text(
                 text = statusText,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = secondaryTextColor
             )
         }
 
@@ -87,7 +92,8 @@ fun InCallDetails(
             },
             textAlign = TextAlign.Center,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            color = primaryTextColor,
         )
 
         if (callerName.isNotBlank() && callerNumber.isNotBlank() && callerName != callerNumber) {
@@ -103,7 +109,7 @@ fun InCallDetails(
                 } else {
                     MaterialTheme.typography.bodyLarge
                 },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondaryTextColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

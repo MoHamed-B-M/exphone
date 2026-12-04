@@ -57,18 +57,39 @@
     <string name="relaunch_onboarding" comment="Settings item title to re-run the first-launch onboarding.">Relaunch onboarding</string>
     <string name="relaunch_onboarding_description" comment="Settings item summary for re-running onboarding.">Revisit welcome, permissions and customization steps</string>
     <string name="call_customization" comment="Settings section title for in-call appearance preferences.">Call customization</string>
-    <string name="call_customization_description" comment="Settings item summary for in-call appearance preferences.">Personalize incoming and active call screens</string>
+    <string name="call_customization_description" comment="Settings item summary for in-call appearance preferences.">Personalize buttons, layout, and in-call background</string>
+    <string name="call_customization_section_controls" comment="Settings section for call button size and layout.">Buttons &amp; layout</string>
+    <string name="call_customization_section_background" comment="Settings section for the in-call background.">In-call background</string>
+    <string name="in_call_button_size" comment="Settings label for the in-call button size preference.">In-call button size</string>
+    <string name="in_call_button_size_description" comment="Settings summary for the in-call button size preference.">Scale the call action buttons</string>
+    <string name="in_call_button_size_small" comment="Compact in-call button size option.">Small</string>
+    <string name="in_call_button_size_small_description" comment="Description of the compact in-call button size option.">Compact</string>
+    <string name="in_call_button_size_medium" comment="Default in-call button size option.">Medium</string>
+    <string name="in_call_button_size_medium_description" comment="Description of the default in-call button size option.">Default</string>
+    <string name="in_call_button_size_large" comment="Large in-call button size option.">Large</string>
+    <string name="in_call_button_size_large_description" comment="Description of the large in-call button size option.">Expressive</string>
     <string name="in_call_background" comment="Settings item title for in-call background customization.">In-call background</string>
     <string name="in_call_background_description" comment="Settings item summary for in-call background preference.">Set a custom background image and blur for call screens</string>
     <string name="in_call_background_use_contact_image" comment="In-call background toggle: use caller contact image.">Use contact image blur</string>
     <string name="in_call_background_use_contact_image_description" comment="In-call background toggle summary.">Render the caller contact photo behind call screens with blur</string>
     <string name="in_call_background_custom_image" comment="In-call background item title for custom image.">Custom background image</string>
     <string name="in_call_background_custom_image_description" comment="In-call background item summary for custom image.">Upload a custom background for call screens</string>
+    <string name="in_call_background_custom_image_selected" comment="Status shown when a custom in-call background image is saved.">Custom image selected</string>
+    <string name="in_call_background_pick_image" comment="Accessibility label for choosing a custom in-call background.">Choose an image</string>
     <string name="in_call_background_remove_image" comment="In-call background button to remove custom image.">Remove image</string>
     <string name="in_call_background_blur" comment="In-call background slider label for blur radius.">Background blur</string>
     <string name="in_call_background_blur_description" comment="In-call background slider summary for blur radius.">Blur the background image behind call screens</string>
+    <string name="in_call_background_blur_value" comment="Current background blur value. %1$d is the radius in density-independent pixels.">%1$d dp</string>
     <string name="in_call_background_dim" comment="In-call background slider label for dark scrim opacity.">Background dim</string>
     <string name="in_call_background_dim_description" comment="In-call background slider summary for dark scrim opacity.">Darken the background image so text stays readable</string>
+    <string name="in_call_background_dim_value" comment="Current background dim value. %1$d is a percentage.">%1$d%%</string>
+    <string name="call_preview_name" translatable="false">Jordan Avery</string>
+    <string name="call_preview_number" translatable="false">+1 555-010-0000</string>
+    <string name="call_preview_duration" translatable="false">0:42</string>
+    <string name="call_preview_dialpad" comment="Label of the dialpad button in the call customization preview.">Dialpad</string>
+    <string name="call_preview_mute" comment="Label of the mute button in the call customization preview.">Mute</string>
+    <string name="call_preview_speaker" comment="Label of the speaker button in the call customization preview.">Speaker</string>
+    <string name="call_preview_end_call" comment="Label of the end-call button in the call customization preview.">End call</string>
     <string name="screen_settings_title" comment="Title of the Settings screen.">Settings</string>
     <string name="settings_search_placeholder" comment="Placeholder for the settings search field.">Search settings</string>
     <string name="settings_search_clear" comment="Accessibility label for clearing the settings search.">Clear search</string>

@@ -76,9 +76,15 @@ class OngoingCall(
         val handle = call.details.handle
         val isAnon = handle == null
         val isVoicemail = handle?.scheme.equals("voicemail", ignoreCase = true)
+        val callerNumber = if (!isConf && !isAnon && !isVoicemail) {
+            handle?.schemeSpecificPart ?: ""
+        } else {
+            ""
+        }
 
-        _state.update {
-            it.copy(
+        _state.update { state ->
+            val identityChanged = state.callerNumber != callerNumber
+            state.copy(
                 isConference = isConf,
                 isAnonymous = isAnon,
                 callerName = when {
@@ -87,9 +93,11 @@ class OngoingCall(
                     !isAnon -> handle?.schemeSpecificPart
                     else -> null
                 },
-                callerNumber = if (!isConf && !isAnon && !isVoicemail) handle?.schemeSpecificPart ?: "" else "",
-                callerNumberLabel = "",
-                callerImageUri = null
+                callerNumber = callerNumber,
+                callerNumberLabel = if (identityChanged) "" else state.callerNumberLabel,
+                // Details updates arrive after the contact lookup. Only clear the photo when
+                // the call handle actually changed so a resolved contact image is preserved.
+                callerImageUri = if (identityChanged) null else state.callerImageUri
             )
         }
         syncState()

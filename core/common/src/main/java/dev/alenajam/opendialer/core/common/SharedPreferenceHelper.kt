@@ -27,11 +27,11 @@ object SharedPreferenceHelper {
     private const val KEY_AVAILABLE_UPDATE_VERSION = "available_update_version"
     private const val KEY_AVAILABLE_UPDATE_URL = "available_update_url"
     private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
-    private const val KEY_IN_CALL_BACKGROUND_ENABLED = "in_call_background_enabled"
     private const val KEY_IN_CALL_BACKGROUND_BLUR = "in_call_background_blur"
     private const val KEY_IN_CALL_BACKGROUND_DIM = "in_call_background_dim"
     private const val KEY_IN_CALL_BACKGROUND_IMAGE_PATH = "in_call_background_image_path"
     private const val KEY_IN_CALL_BACKGROUND_USE_CONTACT_IMAGE = "in_call_background_use_contact_image"
+    private const val KEY_IN_CALL_BUTTON_SIZE = "in_call_button_size"
 
     enum class ThemeMode(val nightMode: Int) {
         LIGHT(AppCompatDelegate.MODE_NIGHT_NO),
@@ -207,13 +207,33 @@ object SharedPreferenceHelper {
             .apply()
     }
 
-    fun isInCallBackgroundEnabled(context: Context): Boolean =
-        getSharedPreferences(context).getBoolean(KEY_IN_CALL_BACKGROUND_ENABLED, false)
+    fun getInCallButtonSize(context: Context): InCallButtonSize =
+        InCallButtonSize.fromStoredValue(
+            getSharedPreferences(context).getString(KEY_IN_CALL_BUTTON_SIZE, null)
+        )
 
-    fun setInCallBackgroundEnabled(context: Context, enabled: Boolean) {
+    fun setInCallButtonSize(context: Context, size: InCallButtonSize) {
         getSharedPreferences(context)
             .edit()
-            .putBoolean(KEY_IN_CALL_BACKGROUND_ENABLED, enabled)
+            .putString(KEY_IN_CALL_BUTTON_SIZE, size.name)
+            .apply()
+    }
+
+    /** Writes the full in-call appearance snapshot in one transaction. */
+    fun setInCallAppearance(context: Context, appearance: InCallAppearanceState) {
+        getSharedPreferences(context)
+            .edit()
+            .putString(KEY_IN_CALL_BUTTON_SIZE, appearance.buttonSize.name)
+            .putBoolean(KEY_IN_CALL_BACKGROUND_USE_CONTACT_IMAGE, appearance.useContactImageBlur)
+            .putFloat(KEY_IN_CALL_BACKGROUND_BLUR, appearance.blurRadiusDp)
+            .putFloat(KEY_IN_CALL_BACKGROUND_DIM, appearance.dimAlpha)
+            .apply {
+                if (appearance.backgroundImagePath == null) {
+                    remove(KEY_IN_CALL_BACKGROUND_IMAGE_PATH)
+                } else {
+                    putString(KEY_IN_CALL_BACKGROUND_IMAGE_PATH, appearance.backgroundImagePath)
+                }
+            }
             .apply()
     }
 

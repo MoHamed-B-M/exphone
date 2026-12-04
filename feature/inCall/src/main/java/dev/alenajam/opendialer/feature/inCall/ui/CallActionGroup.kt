@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.AppTheme
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
@@ -44,6 +45,8 @@ internal fun CallActionGroup(
     onEndCall: () -> Unit,
     enabled: Boolean = true,
     canEndCall: Boolean = true,
+    buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
+    useLightForeground: Boolean = false,
     speakerMenu: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -53,7 +56,7 @@ internal fun CallActionGroup(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(buttonSize.groupSpacing),
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             CallButton(
@@ -63,6 +66,8 @@ internal fun CallActionGroup(
                 isActive = isDialpadOpen,
                 enabled = enabled,
                 onClick = onToggleDialpad,
+                buttonSize = buttonSize,
+                useLightForeground = useLightForeground,
                 modifier = Modifier.weight(1f),
             )
             CallButton(
@@ -72,6 +77,8 @@ internal fun CallActionGroup(
                 isActive = isMuted,
                 enabled = enabled,
                 onClick = onToggleMute,
+                buttonSize = buttonSize,
+                useLightForeground = useLightForeground,
                 modifier = Modifier.weight(1f),
             )
             Box(modifier = Modifier.weight(1f)) {
@@ -83,6 +90,8 @@ internal fun CallActionGroup(
                     isActive = isSpeakerOn,
                     enabled = enabled,
                     onClick = onToggleSpeaker,
+                    buttonSize = buttonSize,
+                    useLightForeground = useLightForeground,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 speakerMenu()
@@ -94,6 +103,8 @@ internal fun CallActionGroup(
                 isActive = isMoreOpen,
                 enabled = enabled,
                 onClick = onToggleMore,
+                buttonSize = buttonSize,
+                useLightForeground = useLightForeground,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -106,12 +117,12 @@ internal fun CallActionGroup(
             contentColor = MaterialTheme.colorScheme.onError,
             shape = expressiveButtonShape(
                 interactionSource = endCallInteractionSource,
-                defaultRadius = 32.dp,
-                pressedRadius = 20.dp,
+                defaultRadius = buttonSize.pillButtonHeight * 0.5f,
+                pressedRadius = buttonSize.pillButtonHeight * 0.3125f,
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(buttonSize.pillButtonHeight)
                 .expressivePressScale(endCallInteractionSource, pressedScale = 0.98f)
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
@@ -126,7 +137,8 @@ internal fun CallActionGroup(
                 AppIcon(
                     icon = icons.hangup,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onError
+                    tint = MaterialTheme.colorScheme.onError,
+                    modifier = Modifier.size(buttonSize.iconSize),
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
