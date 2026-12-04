@@ -70,6 +70,14 @@
     <string name="in_call_background_dim" comment="In-call background slider label for dark scrim opacity.">Background dim</string>
     <string name="in_call_background_dim_description" comment="In-call background slider summary for dark scrim opacity.">Darken the background image so text stays readable</string>
     <string name="screen_settings_title" comment="Title of the Settings screen.">Settings</string>
+    <string name="settings_search_placeholder" comment="Placeholder for the settings search field.">Search settings</string>
+    <string name="settings_search_clear" comment="Accessibility label for clearing the settings search.">Clear search</string>
+    <string name="settings_search_no_results" comment="Empty state shown when no settings match the search query.">No settings found</string>
+    <string name="navigate_back" comment="Accessibility label for navigating to the previous screen.">Back</string>
+    <string name="settings_category_interface" comment="Settings category for appearance preferences.">Interface</string>
+    <string name="settings_category_call_management" comment="Settings category for call handling and blocking.">Call management</string>
+    <string name="settings_category_personalization" comment="Settings category for personal preferences.">Personalization</string>
+    <string name="settings_category_system_support" comment="Settings category for system actions and support.">System &amp; Support</string>
     <string name="screen_about_title" comment="Title of the About screen.">About</string>
     <string name="about_section_developer" comment="Heading for developer information on the About screen.">Developer</string>
     <string name="about_section_community" comment="Heading for community links on the About screen.">Community</string>

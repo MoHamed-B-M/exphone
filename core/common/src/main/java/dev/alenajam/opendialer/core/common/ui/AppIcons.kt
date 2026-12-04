@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.outlined.CallMissed
 import androidx.compose.material.icons.automirrored.outlined.CallReceived
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Message
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -26,7 +27,9 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.AddIcCall
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Close
@@ -43,15 +46,19 @@ import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.PhoneDisabled
 import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.PhonePaused
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.StarBorder
@@ -179,7 +186,16 @@ data class AppIcons(
     val menu: IconSource = IconSource.Vector(Icons.Outlined.Menu),
     val mic: IconSource = IconSource.Vector(Icons.Outlined.Mic),
     val check: IconSource = IconSource.Vector(Icons.Rounded.Check),
-    val settings: IconSource = IconSource.Vector(Icons.Outlined.Settings)
+    val settings: IconSource = IconSource.Vector(Icons.Outlined.Settings),
+    val displayOptions: IconSource = IconSource.Vector(Icons.Outlined.Palette),
+    val callScreening: IconSource = IconSource.Vector(Icons.Outlined.Shield),
+    val blockedNumbers: IconSource = IconSource.Vector(Icons.Outlined.PhoneDisabled),
+    val messageEdit: IconSource = IconSource.Vector(Icons.Outlined.Edit),
+    val avatarShape: IconSource = IconSource.Vector(Icons.Outlined.StarBorder),
+    val callSparkle: IconSource = IconSource.Vector(Icons.Outlined.AutoAwesome),
+    val inCallBackgroundImage: IconSource = IconSource.Vector(Icons.Outlined.BlurOn),
+    val relaunch: IconSource = IconSource.Vector(Icons.Outlined.Refresh),
+    val chevronRight: IconSource = IconSource.Vector(Icons.AutoMirrored.Outlined.KeyboardArrowRight)
 )
 
 val DefaultAppIcons = AppIcons(

@@ -13,19 +13,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,23 +33,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
+import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
-import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
-import dev.alenajam.opendialer.feature.settings.AvatarShapePickerSheet
-import dev.alenajam.opendialer.feature.settings.InCallBackgroundSheet
-
-private data class SettingsListItem(
-    val title: String,
-    val description: String?,
-    val onClick: () -> Unit
-)
+import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,12 +56,15 @@ fun SettingsScreen(
     onOpenSubpage: (String, String?) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
+    val icons = LocalAppIcons.current
     var updateChecksEnabled by remember {
         mutableStateOf(SharedPreferenceHelper.isUpdateCheckEnabled(context))
     }
     var showCallScreening by remember { mutableStateOf(false) }
     var showAvatarShapePicker by remember { mutableStateOf(false) }
     var showInCallBackgroundSheet by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
     val appName = stringResource(R.string.app_name)
     val displayOptionsTitle = stringResource(R.string.display_options)
@@ -78,92 +75,124 @@ fun SettingsScreen(
     val manageBlockedNumbersDescription = stringResource(R.string.manage_blocked_numbers_description)
     val callScreeningTitle = stringResource(R.string.call_screening)
     val callScreeningDescription = stringResource(R.string.call_screening_description)
-    val extensionTitle = appName
-    val dialerItems = buildList {
-        add(
-            SettingsListItem(
-                title = callScreeningTitle,
-                description = callScreeningDescription,
-                onClick = { showCallScreening = true }
-            )
-        )
-        add(
-            SettingsListItem(
-                title = displayOptionsTitle,
-                description = displayOptionsDescription,
-                onClick = onOpenDisplayOptions
-            )
-        )
-        add(
-            SettingsListItem(
-                title = quickResponsesTitle,
-                description = quickResponsesDescription,
-                onClick = onOpenQuickResponses
-            )
-        )
-        if (canManageBlockedNumbers) {
-            add(
+
+    val categories = listOf(
+        SettingsCategory(
+            title = stringResource(R.string.settings_category_interface),
+            items = listOf(
                 SettingsListItem(
-                    title = manageBlockedNumbersTitle,
-                    description = manageBlockedNumbersDescription,
-                    onClick = {
-                        try {
-                            val telecomManager = context.getSystemService(Context.TELECOM_SERVICE)
-                                as? TelecomManager
-                            val intent = telecomManager?.createManageBlockedNumbersIntent()
-                                ?: throw ActivityNotFoundException()
-                            context.startActivity(intent)
-                        } catch (_: ActivityNotFoundException) {
-                            Toast.makeText(
-                                context,
-                                R.string.manage_blocked_numbers_unavailable,
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    title = displayOptionsTitle,
+                    description = displayOptionsDescription,
+                    icon = icons.displayOptions,
+                    onClick = onOpenDisplayOptions,
                 )
             )
-        }
-        add(
-            SettingsListItem(
-                title = stringResource(R.string.contact_avatar_shape),
-                description = stringResource(R.string.contact_avatar_shape_description),
-                onClick = { showAvatarShapePicker = true }
+        ),
+        SettingsCategory(
+            title = stringResource(R.string.settings_category_call_management),
+            items = buildList {
+                add(
+                    SettingsListItem(
+                        title = callScreeningTitle,
+                        description = callScreeningDescription,
+                        icon = icons.callScreening,
+                        onClick = { showCallScreening = true },
+                    )
+                )
+                if (canManageBlockedNumbers) {
+                    add(
+                        SettingsListItem(
+                            title = manageBlockedNumbersTitle,
+                            description = manageBlockedNumbersDescription,
+                            icon = icons.blockedNumbers,
+                            onClick = {
+                                try {
+                                    val telecomManager =
+                                        context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+                                    val intent = telecomManager?.createManageBlockedNumbersIntent()
+                                        ?: throw ActivityNotFoundException()
+                                    context.startActivity(intent)
+                                } catch (_: ActivityNotFoundException) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.manage_blocked_numbers_unavailable,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                        )
+                    )
+                }
+                add(
+                    SettingsListItem(
+                        title = quickResponsesTitle,
+                        description = quickResponsesDescription,
+                        icon = icons.messageEdit,
+                        onClick = onOpenQuickResponses,
+                    )
+                )
+            }
+        ),
+        SettingsCategory(
+            title = stringResource(R.string.settings_category_personalization),
+            items = listOf(
+                SettingsListItem(
+                    title = stringResource(R.string.contact_avatar_shape),
+                    description = stringResource(R.string.contact_avatar_shape_description),
+                    icon = icons.avatarShape,
+                    onClick = { showAvatarShapePicker = true },
+                ),
+                SettingsListItem(
+                    title = stringResource(R.string.call_customization),
+                    description = stringResource(R.string.call_customization_description),
+                    icon = icons.callSparkle,
+                    onClick = { showInCallBackgroundSheet = true },
+                ),
+                SettingsListItem(
+                    title = stringResource(R.string.in_call_background),
+                    description = stringResource(R.string.in_call_background_description),
+                    icon = icons.inCallBackgroundImage,
+                    onClick = { showInCallBackgroundSheet = true },
+                ),
             )
-        )
-        add(
-            SettingsListItem(
-                title = stringResource(R.string.relaunch_onboarding),
-                description = stringResource(R.string.relaunch_onboarding_description),
-                onClick = onOpenOnboarding
+        ),
+        SettingsCategory(
+            title = stringResource(R.string.settings_category_system_support),
+            items = listOf(
+                SettingsListItem(
+                    title = stringResource(R.string.relaunch_onboarding),
+                    description = stringResource(R.string.relaunch_onboarding_description),
+                    icon = icons.relaunch,
+                    onClick = onOpenOnboarding,
+                )
             )
-        )
-        add(
-            SettingsListItem(
-                title = stringResource(R.string.call_customization),
-                description = stringResource(R.string.call_customization_description),
-                onClick = { showInCallBackgroundSheet = true }
-            )
-        )
-        add(
-            SettingsListItem(
-                title = stringResource(R.string.in_call_background),
-                description = stringResource(R.string.in_call_background_description),
-                onClick = { showInCallBackgroundSheet = true }
-            )
-        )
-    }
+        ),
+    )
+
     val extensionItems = subpages.mapNotNull { page ->
         if (!page.visibleInSettings) return@mapNotNull null
-        SettingsListItem(page.title, page.description) { onOpenSubpage(page.id, null) }
+        SettingsListItem(page.title, page.description, icons.settings) {
+            onOpenSubpage(page.id, null)
+        }
     }
+
+    val query = searchQuery.trim()
+    val visibleCategories = categories.mapNotNull { category ->
+        val matchingItems = category.items.matchingQuery(query)
+        if (matchingItems.isEmpty()) null else category.copy(items = matchingItems)
+    }
+    val visibleExtensionItems = extensionItems.matchingQuery(query)
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.screen_settings_title)) },
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
-                        AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
+                        AppIcon(
+                            icons.arrowLeft,
+                            contentDescription = stringResource(R.string.navigate_back),
+                        )
                     }
                 }
             )
@@ -171,26 +200,52 @@ fun SettingsScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding.copy(top = innerPadding.calculateTopPadding() + 16.dp, start = 16.dp, end = 16.dp))
+                .padding(
+                    innerPadding.copy(
+                        top = innerPadding.calculateTopPadding() + 16.dp,
+                        start = 16.dp,
+                        end = 16.dp
+                    )
+                )
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Top
         ) {
-            SettingsSection(
-                title = stringResource(R.string.dialer),
-                items = dialerItems
+            SettingsSearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
             )
-            Spacer(Modifier.height(12.dp))
-            UpdateChecksSection(
-                enabled = updateChecksEnabled,
-                onEnabledChange = { enabled ->
-                    updateChecksEnabled = enabled
-                    SharedPreferenceHelper.setUpdateCheckEnabled(context, enabled)
-                },
-            )
-            if (extensionItems.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                SettingsSection(title = extensionTitle, items = extensionItems)
+            Spacer(Modifier.height(20.dp))
+            visibleCategories.forEach { category ->
+                SettingsCategoryCard(category = category)
+                Spacer(Modifier.height(16.dp))
+            }
+            if (query.isNotEmpty() && visibleCategories.isEmpty() && visibleExtensionItems.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_search_no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                )
+            }
+            if (query.isEmpty()) {
+                UpdateChecksSection(
+                    enabled = updateChecksEnabled,
+                    onEnabledChange = { enabled ->
+                        updateChecksEnabled = enabled
+                        SharedPreferenceHelper.setUpdateCheckEnabled(context, enabled)
+                    },
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+            if (visibleExtensionItems.isNotEmpty()) {
+                SettingsCategoryCard(
+                    category = SettingsCategory(title = appName, items = visibleExtensionItems)
+                )
+                Spacer(Modifier.height(16.dp))
             }
         }
     }
@@ -208,75 +263,85 @@ fun SettingsScreen(
     }
 }
 
+/** Case-insensitive title/description filter used by the settings search field. */
+private fun List<SettingsListItem>.matchingQuery(query: String): List<SettingsListItem> {
+    if (query.isEmpty()) return this
+    return filter { item ->
+        item.title.contains(query, ignoreCase = true) ||
+            item.description?.contains(query, ignoreCase = true) == true
+    }
+}
+
+@Composable
+private fun SettingsSearchBar(query: String, onQueryChange: (String) -> Unit) {
+    val icons = LocalAppIcons.current
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.settings_search_placeholder)) },
+        leadingIcon = {
+            AppIcon(
+                icon = icons.search,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+            )
+        },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    AppIcon(
+                        icon = icons.close,
+                        contentDescription = stringResource(R.string.settings_search_clear),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(50),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        ),
+    )
+}
+
 @Composable
 private fun UpdateChecksSection(enabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
-    Text(
-        text = stringResource(R.string.update_checks),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-    )
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
-        onClick = { onEnabledChange(!enabled) },
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsCategoryHeader(title = stringResource(R.string.update_checks))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.check_for_updates), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(R.string.check_for_updates_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.check_for_updates),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.check_for_updates_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = enabled, onCheckedChange = onEnabledChange)
             }
-            Switch(checked = enabled, onCheckedChange = onEnabledChange)
-        }
-    }
-}
-
-@Composable
-private fun SettingsSection(title: String, items: List<SettingsListItem>) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-    )
-    items.forEachIndexed { index, item ->
-        SettingsCard(
-            title = item.title,
-            description = item.description,
-            onClick = item.onClick,
-            shape = RoundedCornerShape(
-                topStart = if (index == 0) 28.dp else 4.dp,
-                topEnd = if (index == 0) 28.dp else 4.dp,
-                bottomStart = if (index == items.lastIndex) 28.dp else 4.dp,
-                bottomEnd = if (index == items.lastIndex) 28.dp else 4.dp
-            )
-        )
-    }
-}
-
-@Composable
-private fun SettingsCard(
-    title: String,
-    description: String?,
-    onClick: () -> Unit,
-    shape: RoundedCornerShape = RoundedCornerShape(20.dp)
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        onClick = onClick,
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }
