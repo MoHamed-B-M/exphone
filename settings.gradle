@@ -43,4 +43,7 @@ include(
 
         // app
         ":app",
+
+        // baseline profile
+        ":baselineprofile",
 )

@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.baselineprofile)
 }
 
 // Firebase is used for production telemetry, but local debug builds should not
@@ -57,6 +58,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -88,6 +90,12 @@ android {
     }
 }
 
+baselineProfile {
+    // Profiles are generated on demand with :app:generateReleaseBaselineProfile so that routine
+    // release builds stay device-free and fast.
+    automaticGenerationDuringBuild = false
+}
+
 tasks.register("validateReleaseVersion") {
     group = "release"
     description = "Validates that RELEASE_TAG matches appVersionName."
@@ -116,6 +124,10 @@ dependencies {
     implementation(project(":data:calls"))
     implementation(project(":data:voicemail"))
     implementation(project(":core:common"))
+
+    baselineProfile(project(":baselineprofile"))
+
+    implementation(libs.androidx.profileinstaller)
 
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
