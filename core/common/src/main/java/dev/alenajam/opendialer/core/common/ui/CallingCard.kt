@@ -118,10 +118,10 @@ data class CallingCardConfig(
 /**
  * Development gate plus every saved per-contact card.
  *
- * [enabled] defaults to false while the feature is under development. While it is false the
- * editor is locked and both call surfaces fall back to the normal call UI, so no card (and no
- * partial card data) can ever reach a real call. The test key documented in
- * [CallingCardTestAccess] unlocks the editor and persists this flag.
+ * [enabled] defaults to false while the feature is experimental. While it is false the editor
+ * stays hidden from normal Settings navigation (unlocked by a 5-tap on the Settings title) and
+ * both call surfaces fall back to the normal call UI, so no card (and no partial card data) can
+ * ever reach a real call.
  */
 data class CallingCardState(
     val enabled: Boolean = false,
@@ -153,14 +153,6 @@ object CallingCardKey {
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
             ?.let { PhoneNumbers.matchKey(context, it) }
-}
-
-/** Development-only access gate for the unfinished calling card editor. */
-object CallingCardTestAccess {
-    /** Test key required to open the calling card editor while the feature is hidden. */
-    const val TEST_KEY = "opendialer-calling-card-dev"
-
-    fun isValid(key: String?): Boolean = key == TEST_KEY
 }
 
 /** Broadcasts the feature gate and saved per-contact cards through the composition tree. */

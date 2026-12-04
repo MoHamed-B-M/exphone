@@ -77,9 +77,7 @@ import dev.alenajam.opendialer.core.common.ui.CallingCardConfig
 import dev.alenajam.opendialer.core.common.ui.CallingCardFont
 import dev.alenajam.opendialer.core.common.ui.CallingCardKey
 import dev.alenajam.opendialer.core.common.ui.CallingCardStore
-import dev.alenajam.opendialer.core.common.ui.CallingCardTestAccess
 import dev.alenajam.opendialer.core.common.ui.CallingCardTextColor
-import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
@@ -88,22 +86,16 @@ import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import kotlinx.coroutines.launch
 
 /**
- * Development-only calling-card editor.
+ * Experimental calling-card editor.
  *
- * The screen refuses to open without [CallingCardTestAccess.TEST_KEY], so the unfinished feature
- * stays unreachable from regular navigation. Each card belongs to the picked contact and is
- * persisted immediately, which keeps both call surfaces in sync through
+ * Reachable from Settings with a 5-tap on the Settings title. Each card belongs to the picked
+ * contact and is persisted immediately, which keeps both call surfaces in sync through
  * [dev.alenajam.opendialer.core.common.ui.LocalCallingCardState].
  */
 @Composable
 fun CallingCardScreen(
     onNavigateBack: () -> Unit,
-    accessKey: String? = null,
 ) {
-    if (!CallingCardTestAccess.isValid(accessKey)) {
-        CallingCardBlockedScreen(onNavigateBack = onNavigateBack)
-        return
-    }
     CallingCardEditor(onNavigateBack = onNavigateBack)
 }
 
@@ -279,57 +271,6 @@ private fun CallingCardEditor(onNavigateBack: () -> Unit) {
                 showContactPicker = false
             },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CallingCardBlockedScreen(onNavigateBack: () -> Unit) {
-    val icons = LocalAppIcons.current
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.calling_card)) },
-                navigationIcon = {
-                    ExpressiveIconButton(onClick = onNavigateBack) {
-                        AppIcon(
-                            icons.arrowLeft,
-                            contentDescription = stringResource(R.string.navigate_back),
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            AppIcon(
-                icon = icons.block,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.calling_card_blocked_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.calling_card_blocked_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }
 

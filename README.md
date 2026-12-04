@@ -70,6 +70,13 @@ Exphone must be selected as the device's default phone app to make and receive c
 - Guided onboarding for permissions, the default-dialer role, call screening, and avatar shape
 - Community translations in 11 languages: Arabic, Chinese, Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Romanian, and Spanish
 
+**Calling card (experimental)**
+
+- Per-contact calling cards: choose artwork, name font, and name color for each contact
+- Cards render only on the matching caller's incoming/active call screen
+- Hidden by default: tap the **Settings** title five times to unlock the editor
+- While experimental, cards are off by default and can be enabled from the editor
+
 ## Screenshots
 
 |                 Incoming call                  |                   Recents                    |

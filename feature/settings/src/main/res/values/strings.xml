@@ -78,8 +78,6 @@
     <string name="calling_card_no_contacts_title" comment="Empty state when the device has no contacts with phone numbers.">No contacts to choose</string>
     <string name="calling_card_no_contacts_description" comment="Explanation of the empty calling card contact list.">Contacts with a phone number will appear here.</string>
     <string name="calling_card_no_search_results" comment="Empty state when no contact matches the calling card search.">No contacts found</string>
-    <string name="calling_card_blocked_title" comment="Title shown when the calling card editor is opened without a test key.">Calling card is locked</string>
-    <string name="calling_card_blocked_description" comment="Explanation shown when the calling card editor is opened without a test key.">This feature is under development. Open it with a valid test key.</string>
     <string name="calling_card_next" comment="Top-bar button that reveals the calling card style controls.">Next</string>
     <string name="calling_card_done" comment="Top-bar button that hides the calling card style controls.">Done</string>
     <string name="calling_card_preview_status" comment="Status label shown on the calling card preview.">Incoming call</string>
