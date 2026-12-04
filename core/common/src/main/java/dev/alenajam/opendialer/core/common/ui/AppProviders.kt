@@ -28,12 +28,14 @@ fun AppProviders(
         LocalInCallScreen provides inCallScreen
     ) {
         ContactAvatarShapeProvider(context = LocalContext.current) {
-            AppTheme(
-                darkTheme = appearance.darkTheme,
-                dynamicColor = appearance.dynamicColor,
-                seedColor = appearance.seedColor,
-            ) {
-                content()
+            CallingCardProvider(context = LocalContext.current) {
+                AppTheme(
+                    darkTheme = appearance.darkTheme,
+                    dynamicColor = appearance.dynamicColor,
+                    seedColor = appearance.seedColor,
+                ) {
+                    content()
+                }
             }
         }
     }

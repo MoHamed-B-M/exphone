@@ -1,9 +1,5 @@
 package dev.alenajam.opendialer.feature.settings
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,22 +19,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,35 +38,22 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.InCallAppearanceState
-import dev.alenajam.opendialer.core.common.InCallBackgroundImageStore
 import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.IconSource
-import dev.alenajam.opendialer.core.common.ui.InCallBackground
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import kotlin.math.roundToInt
-
-private const val MIN_BLUR_DP = 0f
-private const val MAX_BLUR_DP = 32f
-private const val MAX_DIM_PERCENT = 80f
-private const val PERCENT_DIVISOR = 100f
 
 /**
- * Full-screen hub for in-call appearance preferences.
+ * Full-screen hub for in-call layout preferences.
  *
- * This is the single destination for call button size and in-call background settings.
+ * Call button size lives here. The calling card (artwork, font and caller-name color) has its own
+ * top-level Settings destination so the two surfaces stay focused.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,27 +62,11 @@ fun CallCustomizationScreen(
 ) {
     val context = LocalContext.current
     val icons = LocalAppIcons.current
-    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(context) {
         InCallAppearancePreferences.initialize(context)
     }
     val appearance by InCallAppearancePreferences.state.collectAsState()
-
-    val pickImageLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { selectedUri ->
-        if (selectedUri != null) {
-            coroutineScope.launch {
-                val savedPath = InCallBackgroundImageStore.copyToInternalStorage(context, selectedUri)
-                if (savedPath != null) {
-                    InCallAppearancePreferences.update(context) {
-                        it.copy(backgroundImagePath = savedPath)
-                    }
-                }
-            }
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -143,97 +106,20 @@ fun CallCustomizationScreen(
                     },
                 )
             }
-
-            SectionCard(title = stringResource(R.string.call_customization_section_background)) {
-                SettingSwitchRow(
-                    title = stringResource(R.string.in_call_background_use_contact_image),
-                    description = stringResource(R.string.in_call_background_use_contact_image_description),
-                    checked = appearance.useContactImageBlur,
-                    onCheckedChange = { enabled ->
-                        InCallAppearancePreferences.update(context) {
-                            it.copy(useContactImageBlur = enabled)
-                        }
-                    },
-                )
-                SectionDivider()
-                CustomBackgroundRow(
-                    path = appearance.backgroundImagePath,
-                    onPickImage = {
-                        pickImageLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    onRemoveImage = { path ->
-                        coroutineScope.launch {
-                            withContext(Dispatchers.IO) {
-                                InCallBackgroundImageStore.delete(context, path)
-                            }
-                            InCallAppearancePreferences.update(context) {
-                                it.copy(backgroundImagePath = null)
-                            }
-                        }
-                    },
-                )
-                SectionDivider()
-                SliderSetting(
-                    title = stringResource(R.string.in_call_background_blur),
-                    description = stringResource(R.string.in_call_background_blur_description),
-                    valueText = stringResource(
-                        R.string.in_call_background_blur_value,
-                        appearance.blurRadiusDp.roundToInt(),
-                    ),
-                    value = appearance.blurRadiusDp,
-                    valueRange = MIN_BLUR_DP..MAX_BLUR_DP,
-                    steps = (MAX_BLUR_DP - MIN_BLUR_DP).roundToInt() - 1,
-                    onValueChange = { value ->
-                        InCallAppearancePreferences.update(context) {
-                            it.copy(blurRadiusDp = value.coerceIn(MIN_BLUR_DP, MAX_BLUR_DP))
-                        }
-                    },
-                )
-                SectionDivider()
-                SliderSetting(
-                    title = stringResource(R.string.in_call_background_dim),
-                    description = stringResource(R.string.in_call_background_dim_description),
-                    valueText = stringResource(
-                        R.string.in_call_background_dim_value,
-                        (appearance.dimAlpha * PERCENT_DIVISOR).roundToInt(),
-                    ),
-                    value = appearance.dimAlpha * PERCENT_DIVISOR,
-                    valueRange = 0f..MAX_DIM_PERCENT,
-                    steps = 15,
-                    onValueChange = { value ->
-                        InCallAppearancePreferences.update(context) {
-                            it.copy(
-                                dimAlpha = (value / PERCENT_DIVISOR).coerceIn(0f, MAX_DIM_PERCENT / PERCENT_DIVISOR)
-                            )
-                        }
-                    },
-                )
-            }
         }
     }
 }
 
-/** Miniature call screen that uses the same background renderer as the real call UI. */
+/** Miniature call screen that previews the selected button scale on a neutral card. */
 @Composable
 private fun CallCustomizationPreview(state: InCallAppearanceState) {
-    val context = LocalContext.current
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
     val sampleName = stringResource(R.string.call_preview_name)
     val sampleNumber = stringResource(R.string.call_preview_number)
-    val sampleImageUri = Uri.parse(
-        "android.resource://${context.packageName}/${R.drawable.in_call_preview_sample}"
-    ).toString()
-    val useLightForeground = state.resolveBackgroundImageUri(sampleImageUri) != null
-    val foregroundColor = if (useLightForeground) Color.White else colors.onSurface
-    val secondaryColor = if (useLightForeground) Color.White else colors.onSurfaceVariant
-    val buttonContainerColor = if (useLightForeground) {
-        Color.White.copy(alpha = 0.20f)
-    } else {
-        colors.surfaceContainerHigh
-    }
+    val foregroundColor = colors.onSurface
+    val secondaryColor = colors.onSurfaceVariant
+    val buttonContainerColor = colors.surfaceContainerHigh
     val buttonSize = state.buttonSize
 
     Surface(
@@ -249,14 +135,16 @@ private fun CallCustomizationPreview(state: InCallAppearanceState) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(28.dp)),
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.surfaceContainer,
+                            colors.surfaceContainerLow,
+                        )
+                    )
+                ),
         ) {
-            InCallBackground(
-                state = state,
-                callerImageUri = sampleImageUri,
-                modifier = Modifier.fillMaxSize(),
-            )
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -445,16 +333,6 @@ private fun SectionCard(
 }
 
 @Composable
-private fun ColumnScope.SectionDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)),
-    )
-}
-
-@Composable
 private fun SettingHeader(title: String, description: String) {
     Column {
         Text(
@@ -531,161 +409,5 @@ private fun ButtonSizeSelector(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SettingSwitchRow(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-@Composable
-private fun CustomBackgroundRow(
-    path: String?,
-    onPickImage: () -> Unit,
-    onRemoveImage: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    val icons = LocalAppIcons.current
-    val currentPath = path?.takeIf { it.isNotBlank() }
-    val hasImage = currentPath != null
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (currentPath != null) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(Uri.fromFile(File(currentPath)))
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-            )
-        } else {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(12.dp),
-                shadowElevation = 0.dp,
-                tonalElevation = 0.dp,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    AppIcon(
-                        icon = icons.inCallBackgroundImage,
-                        contentDescription = null,
-                    )
-                }
-            }
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.in_call_background_custom_image),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(
-                    if (hasImage) {
-                        R.string.in_call_background_custom_image_selected
-                    } else {
-                        R.string.in_call_background_custom_image_description
-                    }
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        ExpressiveIconButton(onClick = onPickImage) {
-            AppIcon(
-                icon = icons.inCallBackgroundImage,
-                contentDescription = stringResource(R.string.in_call_background_pick_image),
-            )
-        }
-        if (currentPath != null) {
-            ExpressiveIconButton(onClick = { onRemoveImage(currentPath) }) {
-                AppIcon(
-                    icon = icons.close,
-                    contentDescription = stringResource(R.string.in_call_background_remove_image),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SliderSetting(
-    title: String,
-    description: String,
-    valueText: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    onValueChange: (Float) -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = valueText,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
-            colors = SliderDefaults.colors(
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.24f),
-                thumbColor = MaterialTheme.colorScheme.primary,
-            ),
-        )
     }
 }

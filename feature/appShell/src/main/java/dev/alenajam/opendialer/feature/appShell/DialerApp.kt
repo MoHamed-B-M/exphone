@@ -68,6 +68,8 @@ import dev.alenajam.opendialer.feature.settings.DisplayOptionsRoute
 import dev.alenajam.opendialer.feature.settings.DisplayOptionsScreen
 import dev.alenajam.opendialer.feature.settings.CallCustomizationRoute
 import dev.alenajam.opendialer.feature.settings.CallCustomizationScreen
+import dev.alenajam.opendialer.feature.settings.CallingCardRoute
+import dev.alenajam.opendialer.feature.settings.CallingCardScreen
 import dev.alenajam.opendialer.feature.settings.AboutRoute
 import dev.alenajam.opendialer.feature.settings.AboutScreen
 import dev.alenajam.opendialer.feature.settings.SettingsSubpage
@@ -108,6 +110,7 @@ data class SettingsScreenCallbacks(
     val onOpenQuickResponses: () -> Unit,
     val onOpenDisplayOptions: () -> Unit,
     val onOpenCallCustomization: () -> Unit,
+    val onOpenCallingCard: () -> Unit,
     val onOpenOnboarding: () -> Unit,
 )
 
@@ -370,6 +373,7 @@ fun DialerApp(
                         onOpenQuickResponses = { navController.navigate(QuickResponsesRoute) },
                         onOpenDisplayOptions = { navController.navigate(DisplayOptionsRoute) },
                         onOpenCallCustomization = { navController.navigate(CallCustomizationRoute) },
+                        onOpenCallingCard = { navController.navigate(CallingCardRoute) },
                         onOpenOnboarding = {
                             SharedPreferenceHelper.setOnboardingCompleted(context, false)
                         },
@@ -379,6 +383,7 @@ fun DialerApp(
                         onOpenQuickResponses = settingsCallbacks.onOpenQuickResponses,
                         onOpenDisplayOptions = settingsCallbacks.onOpenDisplayOptions,
                         onOpenCallCustomization = settingsCallbacks.onOpenCallCustomization,
+                        onOpenCallingCard = settingsCallbacks.onOpenCallingCard,
                         subpages = settingsSubpages,
                         onOpenSubpage = onOpenSubpage,
                         onOpenOnboarding = settingsCallbacks.onOpenOnboarding,
@@ -396,6 +401,9 @@ fun DialerApp(
                 }
                 composable<CallCustomizationRoute> {
                     CallCustomizationScreen(onNavigateBack = { navController.popBackStack() })
+                }
+                composable<CallingCardRoute> {
+                    CallingCardScreen(onNavigateBack = { navController.popBackStack() })
                 }
                 composable<SettingsSubpageRoute> { backStackEntry ->
                     val route = backStackEntry.toRoute<SettingsSubpageRoute>()

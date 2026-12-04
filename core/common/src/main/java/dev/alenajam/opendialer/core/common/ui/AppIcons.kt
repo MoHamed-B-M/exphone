@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.AddIcCall
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Close
@@ -53,6 +52,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PhoneDisabled
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.PhonePaused
 import androidx.compose.material.icons.outlined.Refresh
@@ -62,6 +63,7 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.SwapCalls
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Voicemail
@@ -193,7 +195,9 @@ data class AppIcons(
     val messageEdit: IconSource = IconSource.Vector(Icons.Outlined.Edit),
     val avatarShape: IconSource = IconSource.Vector(Icons.Outlined.StarBorder),
     val callSparkle: IconSource = IconSource.Vector(Icons.Outlined.AutoAwesome),
-    val inCallBackgroundImage: IconSource = IconSource.Vector(Icons.Outlined.BlurOn),
+    val callingCard: IconSource = IconSource.Vector(Icons.Outlined.Style),
+    val camera: IconSource = IconSource.Vector(Icons.Outlined.PhotoCamera),
+    val gallery: IconSource = IconSource.Vector(Icons.Outlined.PhotoLibrary),
     val relaunch: IconSource = IconSource.Vector(Icons.Outlined.Refresh),
     val chevronRight: IconSource = IconSource.Vector(Icons.AutoMirrored.Outlined.KeyboardArrowRight)
 )

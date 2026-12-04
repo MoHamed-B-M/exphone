@@ -36,4 +36,18 @@
     <string name="avatar_shape_clover" comment="Avatar shape option: four-leaf clover.">Clover</string>
     <string name="avatar_shape_scalloped" comment="Avatar shape option: scalloped or cookie edge.">Scalloped</string>
     <string name="avatar_shape_selected" comment="Accessibility label indicating the currently selected avatar shape.">Selected shape</string>
+    <string name="calling_card_font_serif" comment="Calling card font option: classic serif.">Serif</string>
+    <string name="calling_card_font_sans" comment="Calling card font option: clean sans serif.">Sans</string>
+    <string name="calling_card_font_condensed" comment="Calling card font option: narrow condensed sans.">Condensed</string>
+    <string name="calling_card_font_italic" comment="Calling card font option: italic sans.">Italic</string>
+    <string name="calling_card_font_slab" comment="Calling card font option: heavy slab display serif.">Slab</string>
+    <string name="calling_card_font_expressive" comment="Calling card font option: expressive script.">Expressive</string>
+    <string name="calling_card_color_white" comment="Calling card text color option: white.">White</string>
+    <string name="calling_card_color_black" comment="Calling card text color option: black.">Black</string>
+    <string name="calling_card_color_blush" comment="Calling card text color option: pastel pink.">Blush</string>
+    <string name="calling_card_color_rose" comment="Calling card text color option: rose pink.">Rose</string>
+    <string name="calling_card_color_red" comment="Calling card text color option: red.">Red</string>
+    <string name="calling_card_color_orange" comment="Calling card text color option: orange.">Orange</string>
+    <string name="calling_card_color_butter" comment="Calling card text color option: soft yellow.">Butter</string>
+    <string name="calling_card_color_mint" comment="Calling card text color option: mint green.">Mint</string>
 </resources>

@@ -50,9 +50,8 @@
     <string name="relaunch_onboarding" comment="Settings item title to re-run the first-launch onboarding.">Relaunch onboarding</string>
     <string name="relaunch_onboarding_description" comment="Settings item summary for re-running onboarding.">Revisit welcome, permissions and customization steps</string>
     <string name="call_customization" comment="Settings section title for in-call appearance preferences.">Call customization</string>
-    <string name="call_customization_description" comment="Settings item summary for in-call appearance preferences.">Personalize buttons, layout, and in-call background</string>
+    <string name="call_customization_description" comment="Settings item summary for in-call appearance preferences.">Personalize call button size and layout</string>
     <string name="call_customization_section_controls" comment="Settings section for call button size and layout.">Buttons &amp; layout</string>
-    <string name="call_customization_section_background" comment="Settings section for the in-call background.">In-call background</string>
     <string name="in_call_button_size" comment="Settings label for the in-call button size preference.">In-call button size</string>
     <string name="in_call_button_size_description" comment="Settings summary for the in-call button size preference.">Scale the call action buttons</string>
     <string name="in_call_button_size_small" comment="Compact in-call button size option.">Small</string>
@@ -61,21 +60,26 @@
     <string name="in_call_button_size_medium_description" comment="Description of the default in-call button size option.">Default</string>
     <string name="in_call_button_size_large" comment="Large in-call button size option.">Large</string>
     <string name="in_call_button_size_large_description" comment="Description of the large in-call button size option.">Expressive</string>
-    <string name="in_call_background" comment="Settings item title for in-call background customization.">In-call background</string>
-    <string name="in_call_background_description" comment="Settings item summary for in-call background preference.">Set a custom background image and blur for call screens</string>
-    <string name="in_call_background_use_contact_image" comment="In-call background toggle: use caller contact image.">Use contact image blur</string>
-    <string name="in_call_background_use_contact_image_description" comment="In-call background toggle summary.">Render the caller contact photo behind call screens with blur</string>
-    <string name="in_call_background_custom_image" comment="In-call background item title for custom image.">Custom background image</string>
-    <string name="in_call_background_custom_image_description" comment="In-call background item summary for custom image.">Upload a custom background for call screens</string>
-    <string name="in_call_background_custom_image_selected" comment="Status shown when a custom in-call background image is saved.">Custom image selected</string>
-    <string name="in_call_background_pick_image" comment="Accessibility label for choosing a custom in-call background.">Choose an image</string>
-    <string name="in_call_background_remove_image" comment="In-call background button to remove custom image.">Remove image</string>
-    <string name="in_call_background_blur" comment="In-call background slider label for blur radius.">Background blur</string>
-    <string name="in_call_background_blur_description" comment="In-call background slider summary for blur radius.">Blur the background image behind call screens</string>
-    <string name="in_call_background_blur_value" comment="Current background blur value. %1$d is the radius in density-independent pixels.">%1$d dp</string>
-    <string name="in_call_background_dim" comment="In-call background slider label for dark scrim opacity.">Background dim</string>
-    <string name="in_call_background_dim_description" comment="In-call background slider summary for dark scrim opacity.">Darken the background image so text stays readable</string>
-    <string name="in_call_background_dim_value" comment="Current background dim value. %1$d is a percentage.">%1$d%%</string>
+    <string name="calling_card" comment="Settings item title for the call-screen calling card.">Calling card</string>
+    <string name="calling_card_description" comment="Settings item summary for the call-screen calling card.">Pick the artwork and name style shown on calls</string>
+    <string name="calling_card_next" comment="Top-bar button that reveals the calling card style controls.">Next</string>
+    <string name="calling_card_done" comment="Top-bar button that hides the calling card style controls.">Done</string>
+    <string name="calling_card_preview_status" comment="Status label shown on the calling card preview.">Incoming call</string>
+    <string name="calling_card_preview_slide" comment="Hint inside the swipe-to-answer bar on the calling card preview.">Slide to answer</string>
+    <string name="calling_card_media_camera" comment="Calling card media action that takes a picture.">Camera</string>
+    <string name="calling_card_media_gallery" comment="Calling card media action that picks an existing picture.">Gallery</string>
+    <string name="calling_card_media_remove" comment="Calling card media action that restores the default artwork.">Remove</string>
+    <string name="calling_card_media_camera_description" comment="Accessibility label for taking a calling card picture.">Take a photo for your calling card</string>
+    <string name="calling_card_media_gallery_description" comment="Accessibility label for choosing a calling card picture.">Choose a picture for your calling card</string>
+    <string name="calling_card_media_remove_description" comment="Accessibility label for restoring the default calling card artwork.">Use the default calling card artwork</string>
+    <string name="calling_card_camera_unavailable" comment="Message shown when the device has no camera app.">No camera app is available on this device</string>
+    <string name="calling_card_style_title" comment="Heading of the calling card text styling panel.">Text style</string>
+    <string name="calling_card_style_font" comment="Heading of the calling card font selector.">Font</string>
+    <string name="calling_card_style_color" comment="Heading of the calling card name-color selector.">Name color</string>
+    <string name="calling_card_font_option_description" comment="Accessibility label for a calling card font option. %1$s is the font name.">Font style: %1$s</string>
+    <string name="calling_card_color_option_description" comment="Accessibility label for a calling card color option. %1$s is the color name.">Text color: %1$s</string>
+    <string name="calling_card_option_selected" comment="Accessibility state for the selected calling card style option.">Selected</string>
+    <string name="calling_card_font_glyph" translatable="false">A</string>
     <string name="call_preview_name" translatable="false">Jordan Avery</string>
     <string name="call_preview_number" translatable="false">+1 555-010-0000</string>
     <string name="call_preview_duration" translatable="false">0:42</string>

@@ -18,6 +18,9 @@ data object DisplayOptionsRoute
 data object CallCustomizationRoute
 
 @Serializable
+data object CallingCardRoute
+
+@Serializable
 data class SettingsSubpageRoute(val pageId: String, val payload: String? = null)
 
 @Serializable

@@ -32,7 +32,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
-import dev.alenajam.opendialer.core.common.ui.InCallBackground
+import dev.alenajam.opendialer.core.common.ui.CallingCardBackdrop
+import dev.alenajam.opendialer.core.common.ui.LocalCallingCard
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
 
@@ -44,7 +45,6 @@ internal fun InCallScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val durationMillis by viewModel.activeCallDuration.collectAsStateWithLifecycle(0L)
     val appearanceState by InCallAppearancePreferences.state.collectAsStateWithLifecycle()
-    val hasImageBackground = appearanceState.resolveBackgroundImageUri(uiState.callerImageUri) != null
     val context = LocalContext.current
     val contactAccent = Color(
         contactAvatarColors(
@@ -86,6 +86,7 @@ internal fun InCallScreen(
     }
 
     AppProviders {
+        val callingCard = LocalCallingCard.current
         if (showManageSheet && canManageConference) {
             ModalBottomSheet(
                 onDismissRequest = { showManageSheet = false },
@@ -112,9 +113,8 @@ internal fun InCallScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            InCallBackground(
-                state = appearanceState,
-                callerImageUri = uiState.callerImageUri?.takeIf { it.isNotBlank() },
+            CallingCardBackdrop(
+                config = callingCard,
                 modifier = Modifier.fillMaxSize(),
             )
             BoxWithConstraints(
@@ -141,7 +141,7 @@ internal fun InCallScreen(
                         isConference = canManageConference,
                         showCallerImage = !compactHeader,
                         useCompactCallerText = compactHeader,
-                        useLightForeground = hasImageBackground,
+                        useLightForeground = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .statusBarsPadding()
@@ -197,8 +197,8 @@ internal fun InCallScreen(
                         onExpandedChange = { isControlsExpanded = it },
                         maxHeight = maxHeight * 0.68f,
                         buttonSize = appearanceState.buttonSize,
-                        useTransparentBackground = hasImageBackground,
-                        useLightForeground = hasImageBackground,
+                        useTransparentBackground = true,
+                        useLightForeground = true,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }

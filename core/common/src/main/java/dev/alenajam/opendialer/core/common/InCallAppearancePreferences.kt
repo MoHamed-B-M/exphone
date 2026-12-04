@@ -2,13 +2,11 @@ package dev.alenajam.opendialer.core.common
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.net.Uri
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.io.File
 
 /**
  * Call-control scale shared by the settings preview and the real call screens.
@@ -50,37 +48,13 @@ enum class InCallButtonSize(
     }
 }
 
-/** Snapshot of every in-call appearance setting, observed by both settings and call screens. */
+/** Snapshot of the in-call layout settings, observed by both settings and call screens. */
 data class InCallAppearanceState(
     val buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
-    val useContactImageBlur: Boolean = false,
-    val backgroundImagePath: String? = null,
-    val blurRadiusDp: Float = 0f,
-    val dimAlpha: Float = 0f,
-) {
-    val hasCustomBackgroundImage: Boolean get() = !backgroundImagePath.isNullOrBlank()
-    val hasImageBackground: Boolean get() = useContactImageBlur || hasCustomBackgroundImage
-
-    /**
-     * Resolves the image the call UI should render. Contact photos take priority so the
-     * caller's own picture wins when both sources are configured.
-     */
-    fun resolveBackgroundImageUri(callerImageUri: String?): Uri? {
-        if (useContactImageBlur && !callerImageUri.isNullOrBlank()) {
-            return runCatching { Uri.parse(callerImageUri) }.getOrNull()
-        }
-        if (hasCustomBackgroundImage) {
-            return runCatching {
-                val file = File(backgroundImagePath.orEmpty())
-                if (file.exists()) Uri.fromFile(file) else null
-            }.getOrNull()
-        }
-        return null
-    }
-}
+)
 
 /**
- * Reactive source of truth for in-call appearance.
+ * Reactive source of truth for in-call layout.
  *
  * Preferences stay in [SharedPreferences] for compatibility, but are exposed as a [StateFlow]
  * so a call UI launched directly by `InCallService` always observes the latest saved values,
@@ -114,7 +88,7 @@ object InCallAppearancePreferences {
     fun update(context: Context, transform: (InCallAppearanceState) -> InCallAppearanceState) {
         initialize(context)
         val updated = transform(mutableState.value)
-        SharedPreferenceHelper.setInCallAppearance(context, updated)
+        SharedPreferenceHelper.setInCallButtonSize(context, updated.buttonSize)
         publish()
     }
 
@@ -122,10 +96,6 @@ object InCallAppearancePreferences {
         val context = synchronized(lock) { appContext } ?: return
         mutableState.value = InCallAppearanceState(
             buttonSize = SharedPreferenceHelper.getInCallButtonSize(context),
-            useContactImageBlur = SharedPreferenceHelper.isInCallBackgroundUseContactImage(context),
-            backgroundImagePath = SharedPreferenceHelper.getInCallBackgroundImagePath(context),
-            blurRadiusDp = SharedPreferenceHelper.getInCallBackgroundBlur(context),
-            dimAlpha = SharedPreferenceHelper.getInCallBackgroundDim(context),
         )
     }
 }

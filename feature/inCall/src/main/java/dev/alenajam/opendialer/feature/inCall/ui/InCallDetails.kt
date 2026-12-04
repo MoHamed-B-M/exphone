@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.CommonUtils
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalCallingCard
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.feature.inCall.R
@@ -35,7 +36,7 @@ fun InCallDetails(
 ) {
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
-    val primaryTextColor = if (useLightForeground) Color.White else colors.onSurface
+    val callingCard = LocalCallingCard.current
     val secondaryTextColor = if (useLightForeground) Color.White else colors.onSurfaceVariant
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -85,15 +86,17 @@ fun InCallDetails(
 
         Text(
             text = displayName,
-            style = if (useCompactCallerText) {
-                MaterialTheme.typography.headlineSmall
-            } else {
-                MaterialTheme.typography.headlineLarge
-            },
+            style = callingCard.nameTextStyle(
+                if (useCompactCallerText) {
+                    MaterialTheme.typography.headlineSmall
+                } else {
+                    MaterialTheme.typography.headlineLarge
+                }
+            ),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            color = primaryTextColor,
+            color = callingCard.nameColor(),
         )
 
         if (callerName.isNotBlank() && callerNumber.isNotBlank() && callerName != callerNumber) {

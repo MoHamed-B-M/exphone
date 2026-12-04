@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Camera captures for the calling card artwork are written to this cache folder. -->
+    <cache-path
+        name="calling_card"
+        path="calling_card/" />
+</paths>

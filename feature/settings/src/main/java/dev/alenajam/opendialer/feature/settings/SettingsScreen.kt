@@ -52,6 +52,7 @@ fun SettingsScreen(
     onOpenQuickResponses: () -> Unit = {},
     onOpenDisplayOptions: () -> Unit = {},
     onOpenCallCustomization: () -> Unit = {},
+    onOpenCallingCard: () -> Unit = {},
     onOpenOnboarding: () -> Unit = {},
     subpages: List<SettingsSubpage> = emptyList(),
     onOpenSubpage: (String, String?) -> Unit = { _, _ -> }
@@ -141,6 +142,12 @@ fun SettingsScreen(
                     description = stringResource(R.string.contact_avatar_shape_description),
                     icon = icons.avatarShape,
                     onClick = { showAvatarShapePicker = true },
+                ),
+                SettingsListItem(
+                    title = stringResource(R.string.calling_card),
+                    description = stringResource(R.string.calling_card_description),
+                    icon = icons.callingCard,
+                    onClick = onOpenCallingCard,
                 ),
                 SettingsListItem(
                     title = stringResource(R.string.call_customization),
