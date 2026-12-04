@@ -17,4 +17,23 @@
         <item name="array_quick_responses3">Can\'t talk now. Call me later?</item>
     </string-array>
     <string name="write_your_own" comment="Option for composing a custom reply instead of using a preset response.">Write your own…</string>
+    <string name="avatar_shape_circle" comment="Avatar shape option: circle.">Circle</string>
+    <string name="avatar_shape_square" comment="Avatar shape option: square.">Square</string>
+    <string name="avatar_shape_slanted" comment="Avatar shape option: slanted.">Slanted</string>
+    <string name="avatar_shape_arch" comment="Avatar shape option: arch.">Arch</string>
+    <string name="avatar_shape_semicircle" comment="Avatar shape option: semicircle.">Semicircle</string>
+    <string name="avatar_shape_oval" comment="Avatar shape option: oval.">Oval</string>
+    <string name="avatar_shape_pill" comment="Avatar shape option: pill.">Pill</string>
+    <string name="avatar_shape_triangle" comment="Avatar shape option: triangle.">Triangle</string>
+    <string name="avatar_shape_arrow" comment="Avatar shape option: arrow.">Arrow</string>
+    <string name="avatar_shape_fan" comment="Avatar shape option: fan.">Fan</string>
+    <string name="avatar_shape_diamond" comment="Avatar shape option: diamond.">Diamond</string>
+    <string name="avatar_shape_clamshell" comment="Avatar shape option: clamshell.">Clamshell</string>
+    <string name="avatar_shape_pentagon" comment="Avatar shape option: pentagon.">Pentagon</string>
+    <string name="avatar_shape_gem" comment="Avatar shape option: hexagonal gem.">Gem</string>
+    <string name="avatar_shape_very_sunny" comment="Avatar shape option: eight-point sun with sharp points.">Very sunny</string>
+    <string name="avatar_shape_sunny" comment="Avatar shape option: eight-point sun with soft points.">Sunny</string>
+    <string name="avatar_shape_clover" comment="Avatar shape option: four-leaf clover.">Clover</string>
+    <string name="avatar_shape_scalloped" comment="Avatar shape option: scalloped or cookie edge.">Scalloped</string>
+    <string name="avatar_shape_selected" comment="Accessibility label indicating the currently selected avatar shape.">Selected shape</string>
 </resources>

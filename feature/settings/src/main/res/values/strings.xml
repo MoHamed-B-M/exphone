@@ -47,13 +47,6 @@
     <string name="contact_avatar_shape" comment="Settings item title for choosing the contact avatar clip shape.">Contact avatar shape</string>
     <string name="contact_avatar_shape_description" comment="Settings item summary describing the avatar shape preference.">Choose the shape of contact avatars across the dialer</string>
     <string name="contact_avatar_shape_picker_title" comment="Title of the avatar shape picker sheet.">Avatar shape</string>
-    <string name="avatar_shape_circle" comment="Avatar shape option: circle.">Circle</string>
-    <string name="avatar_shape_squircle" comment="Avatar shape option: squircle.">Squircle</string>
-    <string name="avatar_shape_scalloped" comment="Avatar shape option: scalloped or cookie edge.">Scalloped</string>
-    <string name="avatar_shape_clover" comment="Avatar shape option: four-lobed clover.">Clover</string>
-    <string name="avatar_shape_pill" comment="Avatar shape option: pill.">Pill</string>
-    <string name="avatar_shape_gem" comment="Avatar shape option: faceted gem.">Gem</string>
-    <string name="avatar_shape_selected" comment="Accessibility label indicating the currently selected avatar shape.">Selected shape</string>
     <string name="relaunch_onboarding" comment="Settings item title to re-run the first-launch onboarding.">Relaunch onboarding</string>
     <string name="relaunch_onboarding_description" comment="Settings item summary for re-running onboarding.">Revisit welcome, permissions and customization steps</string>
     <string name="call_customization" comment="Settings section title for in-call appearance preferences.">Call customization</string>
