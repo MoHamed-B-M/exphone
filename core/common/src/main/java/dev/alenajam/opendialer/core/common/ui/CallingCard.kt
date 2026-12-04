@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.R
+import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 import java.io.File
 
 /**
@@ -96,11 +97,11 @@ enum class CallingCardTextColor(
 }
 
 /**
- * Persisted calling-card look: the artwork behind the call surface plus the caller-name style.
+ * Persisted calling-card look for a single contact: the artwork behind the call surface plus the
+ * caller-name style.
  *
- * A null [imagePath] means the built-in gradient artwork is used. The card is global because a
- * live call is resolved from telecom state without a contact id; the store keeps this shape so a
- * per-contact override can be added without changing the renderers.
+ * A null [imagePath] means the caller photo (when available) or the built-in gradient artwork is
+ * used. Cards are keyed by [CallingCardKey] so unrelated callers never inherit them.
  */
 data class CallingCardConfig(
     val imagePath: String? = null,
@@ -114,24 +115,72 @@ data class CallingCardConfig(
     fun nameColor(): Color = textColor.color
 }
 
-/** Broadcasts the saved calling card through the composition tree. */
-val LocalCallingCard = staticCompositionLocalOf { CallingCardConfig() }
-
-/** Collects the saved calling card and re-reads it whenever the preference changes. */
-@Composable
-fun rememberCallingCardConfig(context: Context): CallingCardConfig {
-    val flow = remember(context) { CallingCardStore.config(context) }
-    return flow.collectAsState(initial = CallingCardConfig()).value
+/**
+ * Development gate plus every saved per-contact card.
+ *
+ * [enabled] defaults to false while the feature is under development. While it is false the
+ * editor is locked and both call surfaces fall back to the normal call UI, so no card (and no
+ * partial card data) can ever reach a real call. The test key documented in
+ * [CallingCardTestAccess] unlocks the editor and persists this flag.
+ */
+data class CallingCardState(
+    val enabled: Boolean = false,
+    val cards: Map<String, CallingCardConfig> = emptyMap(),
+) {
+    /**
+     * Returns the card saved for [key], but only while the feature is enabled.
+     *
+     * Call surfaces use this so a hidden or disabled feature can never apply a card to a caller.
+     */
+    fun cardForCall(key: String?): CallingCardConfig? {
+        if (!enabled || key.isNullOrBlank()) return null
+        return cards[key]
+    }
 }
 
-/** Applies [LocalCallingCard] to [content] from the stored preference. */
+/**
+ * Stable per-contact keys shared by the editor and the live call surfaces.
+ *
+ * Saved contacts use their contact id so every number of one person shares the same card.
+ * Callers that are not in contacts fall back to the libphonenumber-backed number key, which
+ * tolerates formatting differences between telecom state and the dialer.
+ */
+object CallingCardKey {
+    fun forContact(contactId: Int): String = "contact:$contactId"
+
+    fun fromNumber(context: Context, number: String?): String? =
+        number
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { PhoneNumbers.matchKey(context, it) }
+}
+
+/** Development-only access gate for the unfinished calling card editor. */
+object CallingCardTestAccess {
+    /** Test key required to open the calling card editor while the feature is hidden. */
+    const val TEST_KEY = "opendialer-calling-card-dev"
+
+    fun isValid(key: String?): Boolean = key == TEST_KEY
+}
+
+/** Broadcasts the feature gate and saved per-contact cards through the composition tree. */
+val LocalCallingCardState = staticCompositionLocalOf { CallingCardState() }
+
+/** Collects the calling-card state and re-reads it whenever the preference changes. */
+@Composable
+fun rememberCallingCardState(context: Context): CallingCardState {
+    val flow = remember(context) { CallingCardStore.state(context) }
+    return flow.collectAsState(initial = CallingCardState()).value
+}
+
+/** Applies [LocalCallingCardState] to [content] from the stored preference. */
 @Composable
 fun CallingCardProvider(
     context: Context,
     content: @Composable () -> Unit,
 ) {
-    val config = rememberCallingCardConfig(context)
-    CompositionLocalProvider(LocalCallingCard provides config) {
+    val state = rememberCallingCardState(context)
+    CompositionLocalProvider(LocalCallingCardState provides state) {
         content()
     }
 }
@@ -139,23 +188,27 @@ fun CallingCardProvider(
 /**
  * Full-bleed calling-card artwork used by the editor preview and both call surfaces.
  *
- * When the user has not chosen a picture, the built-in expressive gradient is drawn so the card
- * (and the white default name) always has artwork behind it. A vertical scrim keeps the name and
- * controls readable over any picture.
+ * A saved picture wins. Otherwise the selected/calling contact photo is used so the card still
+ * feels personal, and the built-in expressive gradient is the final fallback. A vertical scrim
+ * keeps the name and controls readable over any picture.
  */
 @Composable
 fun CallingCardBackdrop(
     config: CallingCardConfig,
     modifier: Modifier = Modifier,
+    fallbackImageUri: String? = null,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val artworkUri = remember(config.imagePath) {
+    val artworkUri = remember(config.imagePath, fallbackImageUri) {
         config.imagePath
             ?.takeIf { it.isNotBlank() }
             ?.let(::File)
             ?.takeIf { it.exists() }
             ?.let(Uri::fromFile)
+            ?: fallbackImageUri
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { Uri.parse(it) }.getOrNull() }
     }
 
     Box(modifier = modifier.fillMaxSize()) {

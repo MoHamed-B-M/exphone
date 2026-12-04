@@ -49,6 +49,7 @@ import dev.alenajam.opendialer.core.common.ui.AppTheme
 import dev.alenajam.opendialer.core.common.ui.AppThemeExtension
 import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.CallingCardTestAccess
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
@@ -373,7 +374,9 @@ fun DialerApp(
                         onOpenQuickResponses = { navController.navigate(QuickResponsesRoute) },
                         onOpenDisplayOptions = { navController.navigate(DisplayOptionsRoute) },
                         onOpenCallCustomization = { navController.navigate(CallCustomizationRoute) },
-                        onOpenCallingCard = { navController.navigate(CallingCardRoute) },
+                        onOpenCallingCard = {
+                            navController.navigate(CallingCardRoute(CallingCardTestAccess.TEST_KEY))
+                        },
                         onOpenOnboarding = {
                             SharedPreferenceHelper.setOnboardingCompleted(context, false)
                         },
@@ -402,8 +405,12 @@ fun DialerApp(
                 composable<CallCustomizationRoute> {
                     CallCustomizationScreen(onNavigateBack = { navController.popBackStack() })
                 }
-                composable<CallingCardRoute> {
-                    CallingCardScreen(onNavigateBack = { navController.popBackStack() })
+                composable<CallingCardRoute> { backStackEntry ->
+                    val route = backStackEntry.toRoute<CallingCardRoute>()
+                    CallingCardScreen(
+                        accessKey = route.key,
+                        onNavigateBack = { navController.popBackStack() },
+                    )
                 }
                 composable<SettingsSubpageRoute> { backStackEntry ->
                     val route = backStackEntry.toRoute<SettingsSubpageRoute>()

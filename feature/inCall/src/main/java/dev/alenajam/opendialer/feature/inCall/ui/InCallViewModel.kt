@@ -55,6 +55,7 @@ class InCallViewModel @Inject constructor(
             callerNumber = primary?.callerNumber.orEmpty(),
             callerNumberLabel = primary?.callerNumberLabel.orEmpty(),
             callerImageUri = primary?.callerImageUri,
+            callerContactId = primary?.callerContactId,
             isIncoming = primary?.state == Call.STATE_RINGING,
             canHold = primary?.canBeHeld() == true,
             canMerge = primary?.canBeMerged() == true,

@@ -14,8 +14,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.CommonUtils
+import dev.alenajam.opendialer.core.common.ui.CallingCardConfig
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
-import dev.alenajam.opendialer.core.common.ui.LocalCallingCard
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.feature.inCall.R
@@ -28,6 +28,7 @@ fun InCallDetails(
     status: CallStatus,
     durationMillis: Long,
     callerImageUri: String? = null,
+    callingCard: CallingCardConfig? = null,
     isConference: Boolean = false,
     modifier: Modifier = Modifier,
     showCallerImage: Boolean = true,
@@ -36,8 +37,9 @@ fun InCallDetails(
 ) {
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
-    val callingCard = LocalCallingCard.current
     val secondaryTextColor = if (useLightForeground) Color.White else colors.onSurfaceVariant
+    val nameColor = callingCard?.nameColor()
+        ?: if (useLightForeground) Color.White else colors.onSurface
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -86,17 +88,21 @@ fun InCallDetails(
 
         Text(
             text = displayName,
-            style = callingCard.nameTextStyle(
+            style = callingCard?.nameTextStyle(
                 if (useCompactCallerText) {
                     MaterialTheme.typography.headlineSmall
                 } else {
                     MaterialTheme.typography.headlineLarge
                 }
-            ),
+            ) ?: if (useCompactCallerText) {
+                MaterialTheme.typography.headlineSmall
+            } else {
+                MaterialTheme.typography.headlineLarge
+            },
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            color = callingCard.nameColor(),
+            color = nameColor,
         )
 
         if (callerName.isNotBlank() && callerNumber.isNotBlank() && callerName != callerNumber) {

@@ -33,7 +33,8 @@ import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
 import dev.alenajam.opendialer.core.common.ui.CallingCardBackdrop
-import dev.alenajam.opendialer.core.common.ui.LocalCallingCard
+import dev.alenajam.opendialer.core.common.ui.CallingCardKey
+import dev.alenajam.opendialer.core.common.ui.LocalCallingCardState
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
 
@@ -86,7 +87,14 @@ internal fun InCallScreen(
     }
 
     AppProviders {
-        val callingCard = LocalCallingCard.current
+        val callingCardState = LocalCallingCardState.current
+        val callingCardKey = remember(uiState.callerContactId, uiState.callerNumber, context) {
+            uiState.callerContactId?.let(CallingCardKey::forContact)
+                ?: CallingCardKey.fromNumber(context, uiState.callerNumber)
+        }
+        // Null while the feature is disabled/undeveloped or when this caller has no saved card,
+        // which is the signal to keep the normal call UI untouched.
+        val callingCard = callingCardState.cardForCall(callingCardKey)
         if (showManageSheet && canManageConference) {
             ModalBottomSheet(
                 onDismissRequest = { showManageSheet = false },
@@ -113,10 +121,13 @@ internal fun InCallScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            CallingCardBackdrop(
-                config = callingCard,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (callingCard != null) {
+                CallingCardBackdrop(
+                    config = callingCard,
+                    modifier = Modifier.fillMaxSize(),
+                    fallbackImageUri = uiState.callerImageUri,
+                )
+            }
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
@@ -138,6 +149,7 @@ internal fun InCallScreen(
                         status = uiState.status,
                         durationMillis = durationMillis,
                         callerImageUri = uiState.callerImageUri,
+                        callingCard = callingCard,
                         isConference = canManageConference,
                         showCallerImage = !compactHeader,
                         useCompactCallerText = compactHeader,

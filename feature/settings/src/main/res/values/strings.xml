@@ -62,6 +62,24 @@
     <string name="in_call_button_size_large_description" comment="Description of the large in-call button size option.">Expressive</string>
     <string name="calling_card" comment="Settings item title for the call-screen calling card.">Calling card</string>
     <string name="calling_card_description" comment="Settings item summary for the call-screen calling card.">Pick the artwork and name style shown on calls</string>
+    <string name="calling_card_warning_title" comment="Heading of the warning on the unfinished calling card editor.">Under development</string>
+    <string name="calling_card_warning_message" comment="Warning shown on the unfinished calling card editor.">This feature is incomplete and may change or behave unexpectedly.</string>
+    <string name="calling_card_show_on_calls" comment="Calling card toggle that applies saved cards to real call screens.">Show calling cards on calls</string>
+    <string name="calling_card_show_on_calls_description" comment="Summary of the calling card toggle while the feature is unfinished.">When off, call screens stay exactly as they are without any card</string>
+    <string name="calling_card_select_contact" comment="Calling card row that opens the contact picker.">Select contact</string>
+    <string name="calling_card_select_contact_description" comment="Summary of the calling card contact row before a contact is chosen.">Choose whose card you want to design</string>
+    <string name="calling_card_no_contact_title" comment="Empty state heading when no contact is selected in the calling card editor.">No contact selected</string>
+    <string name="calling_card_no_contact_description" comment="Empty state explaining how to start designing a calling card.">Choose a contact above to design their calling card</string>
+    <string name="calling_card_contact_picker_title" comment="Title of the sheet that picks a contact for a calling card.">Choose a contact</string>
+    <string name="calling_card_contact_search_placeholder" comment="Placeholder for searching contacts in the calling card picker.">Search contacts</string>
+    <string name="calling_card_contacts_permission_title" comment="Title asking for contacts access in the calling card picker.">Allow contacts access</string>
+    <string name="calling_card_contacts_permission_description" comment="Explanation for why the calling card picker needs contacts access.">Choose a contact so their card is shown only when they call.</string>
+    <string name="calling_card_contacts_permission_action" comment="Button that requests contacts permission.">Allow</string>
+    <string name="calling_card_no_contacts_title" comment="Empty state when the device has no contacts with phone numbers.">No contacts to choose</string>
+    <string name="calling_card_no_contacts_description" comment="Explanation of the empty calling card contact list.">Contacts with a phone number will appear here.</string>
+    <string name="calling_card_no_search_results" comment="Empty state when no contact matches the calling card search.">No contacts found</string>
+    <string name="calling_card_blocked_title" comment="Title shown when the calling card editor is opened without a test key.">Calling card is locked</string>
+    <string name="calling_card_blocked_description" comment="Explanation shown when the calling card editor is opened without a test key.">This feature is under development. Open it with a valid test key.</string>
     <string name="calling_card_next" comment="Top-bar button that reveals the calling card style controls.">Next</string>
     <string name="calling_card_done" comment="Top-bar button that hides the calling card style controls.">Done</string>
     <string name="calling_card_preview_status" comment="Status label shown on the calling card preview.">Incoming call</string>

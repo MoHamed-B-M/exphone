@@ -19,6 +19,7 @@ data class OngoingCallState(
     val callerNumberLabel: String = "",
     val callerName: String? = null,
     val callerImageUri: String? = null,
+    val callerContactId: Int? = null,
     val startTime: Long = -1,
     val totalTime: Long = 0,
     val state: Int = Call.STATE_NEW,
@@ -95,9 +96,11 @@ class OngoingCall(
                 },
                 callerNumber = callerNumber,
                 callerNumberLabel = if (identityChanged) "" else state.callerNumberLabel,
-                // Details updates arrive after the contact lookup. Only clear the photo when
-                // the call handle actually changed so a resolved contact image is preserved.
-                callerImageUri = if (identityChanged) null else state.callerImageUri
+                // Details updates arrive after the contact lookup. Only clear the photo and
+                // contact id when the call handle actually changed so a resolved contact is
+                // preserved.
+                callerImageUri = if (identityChanged) null else state.callerImageUri,
+                callerContactId = if (identityChanged) null else state.callerContactId
             )
         }
         syncState()
@@ -110,6 +113,7 @@ class OngoingCall(
             it.copy(
                 callerName = contact.name,
                 callerImageUri = contact.imageUri,
+                callerContactId = contact.id,
                 callerNumberLabel = ContactsContract.CommonDataKinds.Phone.getTypeLabel(
                     context.resources,
                     contact.phoneType,
@@ -176,6 +180,7 @@ class OngoingCall(
     val callerName: String? get() = _state.value.callerName
     val callerNumberLabel: String get() = _state.value.callerNumberLabel
     val callerImageUri: String? get() = _state.value.callerImageUri
+    val callerContactId: Int? get() = _state.value.callerContactId
     val isConference: Boolean get() = _state.value.isConference
     val isConferenced: Boolean get() = _state.value.isConferenced
     val startTime: Long get() = _state.value.startTime

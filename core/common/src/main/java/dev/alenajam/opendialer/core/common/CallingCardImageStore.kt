@@ -18,14 +18,20 @@ data class CallingCardCapture(
  * expire and break the call screen, and hands the camera a writable FileProvider target.
  */
 object CallingCardImageStore {
-    private const val FILE_NAME = "calling_card_image.jpg"
+    private const val FILE_PREFIX = "calling_card_image"
     private const val CAPTURE_DIRECTORY = "calling_card"
     private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
 
-    /** Copies [uri] into `filesDir` and returns the stable absolute path, or null on failure. */
+    /**
+     * Copies [uri] into `filesDir` and returns the stable absolute path, or null on failure.
+     *
+     * Every saved card gets its own unique file, so editing one contact can never overwrite the
+     * artwork of another.
+     */
     suspend fun copyToInternalStorage(context: Context, uri: Uri): String? =
         withContext(Dispatchers.IO) {
-            val temporary = File(context.filesDir, "$FILE_NAME.tmp")
+            val stamp = "${System.currentTimeMillis()}_${System.nanoTime()}"
+            val temporary = File(context.filesDir, "${FILE_PREFIX}_$stamp.tmp")
             try {
                 val input = context.contentResolver.openInputStream(uri) ?: return@withContext null
                 input.use { source ->
@@ -35,7 +41,7 @@ object CallingCardImageStore {
                 }
                 if (temporary.length() == 0L) return@withContext null
 
-                val destination = File(context.filesDir, FILE_NAME)
+                val destination = File(context.filesDir, "${FILE_PREFIX}_$stamp.jpg")
                 if (!temporary.renameTo(destination)) {
                     temporary.copyTo(destination, overwrite = true)
                     temporary.delete()

@@ -5,6 +5,7 @@ import android.content.Context
 import android.provider.BlockedNumberContract
 import android.telecom.TelecomManager
 import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,12 +30,14 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +68,9 @@ fun SettingsScreen(
     var showCallScreening by remember { mutableStateOf(false) }
     var showAvatarShapePicker by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
+    // Hidden development entry point: the editor stays out of Settings until the title is
+    // tapped five times, and the route still requires a valid test key.
+    var titleTapCount by remember { mutableIntStateOf(0) }
 
     val canManageBlockedNumbers = BlockedNumberContract.canCurrentUserBlockNumbers(context)
     val appName = stringResource(R.string.app_name)
@@ -144,12 +150,6 @@ fun SettingsScreen(
                     onClick = { showAvatarShapePicker = true },
                 ),
                 SettingsListItem(
-                    title = stringResource(R.string.calling_card),
-                    description = stringResource(R.string.calling_card_description),
-                    icon = icons.callingCard,
-                    onClick = onOpenCallingCard,
-                ),
-                SettingsListItem(
                     title = stringResource(R.string.call_customization),
                     description = stringResource(R.string.call_customization_description),
                     icon = icons.callSparkle,
@@ -187,7 +187,20 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.screen_settings_title)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.screen_settings_title),
+                        modifier = Modifier.pointerInput(onOpenCallingCard) {
+                            detectTapGestures {
+                                titleTapCount += 1
+                                if (titleTapCount >= CALLING_CARD_UNLOCK_TAPS) {
+                                    titleTapCount = 0
+                                    onOpenCallingCard()
+                                }
+                            }
+                        },
+                    )
+                },
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(
@@ -259,6 +272,9 @@ fun SettingsScreen(
         AvatarShapePickerSheet(onDismiss = { showAvatarShapePicker = false })
     }
 }
+
+/** Number of taps on the Settings title that reveal the calling-card editor test entry. */
+private const val CALLING_CARD_UNLOCK_TAPS = 5
 
 /** Case-insensitive title/description filter used by the settings search field. */
 private fun List<SettingsListItem>.matchingQuery(query: String): List<SettingsListItem> {
