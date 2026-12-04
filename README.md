@@ -14,6 +14,10 @@
 [![Android API](https://img.shields.io/badge/Android%20API-24%2B?style=flat&logo=android&logoColor=1B3A0F&labelColor=2E4A1F&color=9CD67D#gh-dark-mode-only)](https://developer.android.com/about/versions/nougat)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0?style=flat&labelColor=FFD8EE&color=76546A&logo=conventionalcommits&logoColor=76546A#gh-light-mode-only)](https://conventionalcommits.org)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0?style=flat&labelColor=5D3B52&color=E5BAD6&logo=conventionalcommits&logoColor=2C1226#gh-dark-mode-only)](https://conventionalcommits.org)
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0?style=flat&labelColor=DCE1FF&color=4A5F9E&logo=github&logoColor=4A5F9E#gh-light-mode-only)](https://github.com/MoHamed-B-M/exphone/releases/tag/v1.0.0)
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0?style=flat&labelColor=33477A&color=B4C5FF&logo=github&logoColor=1A2E60#gh-dark-mode-only)](https://github.com/MoHamed-B-M/exphone/releases/tag/v1.0.0)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2?style=flat&labelColor=FFD8EE&color=76546A&logo=kotlin&logoColor=76546A#gh-light-mode-only)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2?style=flat&labelColor=5D3B52&color=E5BAD6&logo=kotlin&logoColor=2C1226#gh-dark-mode-only)](https://kotlinlang.org/)
 
 Exphone is an open-source Android phone app that provides a clean, modern calling experience with a Material 3 Expressive interface. Manage contacts and recent calls, place and receive calls, screen unwanted callers, and personalize the dialer to match your device.
 
