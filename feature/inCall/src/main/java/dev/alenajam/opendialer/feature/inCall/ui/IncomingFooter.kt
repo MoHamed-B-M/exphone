@@ -85,6 +85,7 @@ fun IncomingCallControls(
     onAnswer: () -> Unit,
     onMessage: (String) -> Unit,
     buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
+    useLightForeground: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -103,8 +104,14 @@ fun IncomingCallControls(
     val messageInteraction = remember { MutableInteractionSource() }
     val messagePressed by messageInteraction.collectIsPressedAsState()
     val messageVerticalPadding = (buttonSize.pillButtonHeight - 36.dp) * 0.5f
+    val messageContainerColor = if (useLightForeground) Color.Black.copy(alpha = 0.28f) else colors.surfaceContainerHigh
     val messageContentColor by animateColorAsState(
-        targetValue = if (messagePressed) colors.primary else colors.onSurface,
+        targetValue = when {
+            messagePressed && useLightForeground -> Color.White
+            messagePressed -> colors.primary
+            useLightForeground -> Color.White
+            else -> colors.onSurface
+        },
         animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
         label = "messagePillContent",
     )
@@ -120,7 +127,7 @@ fun IncomingCallControls(
         Surface(
             onClick = { showQuickResponses = true },
             shape = ExpressiveShapes.pill,
-            color = colors.surfaceContainerHigh,
+            color = messageContainerColor,
             contentColor = messageContentColor,
             interactionSource = messageInteraction,
             tonalElevation = 0.dp,
@@ -152,6 +159,7 @@ fun IncomingCallControls(
             slideDescription = slideDescription,
             slideAction = slideAction,
             buttonSize = buttonSize,
+            useLightForeground = useLightForeground,
         )
     }
 
@@ -210,6 +218,7 @@ private fun SlideToAnswerTrack(
     slideDescription: String,
     slideAction: String,
     buttonSize: InCallButtonSize,
+    useLightForeground: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -218,7 +227,7 @@ private fun SlideToAnswerTrack(
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
 
-    val trackColor = colors.surfaceContainerHigh
+    val trackColor = if (useLightForeground) Color.Black.copy(alpha = 0.28f) else colors.surfaceContainerHigh
     val thumbColor = Color.White
 
     val trackHeight = buttonSize.pillButtonHeight + 24.dp

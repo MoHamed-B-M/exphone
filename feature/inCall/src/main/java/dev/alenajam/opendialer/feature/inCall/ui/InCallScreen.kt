@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,18 +25,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
 import dev.alenajam.opendialer.core.common.ui.CallingCardBackdrop
+import dev.alenajam.opendialer.core.common.ui.CallingCardConfig
 import dev.alenajam.opendialer.core.common.ui.CallingCardKey
 import dev.alenajam.opendialer.core.common.ui.LocalCallingCardState
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
+import androidx.compose.ui.graphics.luminance
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +101,35 @@ internal fun InCallScreen(
         // Null while the feature is disabled/undeveloped or when this caller has no saved card,
         // which is the signal to keep the normal call UI untouched.
         val callingCard = callingCardState.cardForCall(callingCardKey)
+        // True only when a real image or active calling-card backdrop is actually rendered behind
+        // the call UI. False on the default theme surface (no custom image, no calling card).
+        val hasRenderedImageBackground = remember(callingCard, uiState.callerImageUri) {
+            hasRenderableCallBackground(callingCard, uiState.callerImageUri)
+        }
+        val hasActiveImageBackground = hasRenderedImageBackground || callingCard != null
+                val useLightForeground = hasActiveImageBackground
+        val lightStatusBarIcons = if (hasActiveImageBackground) {
+            false
+        } else {
+            MaterialTheme.colorScheme.background.luminance() > 0.5f
+        }
+        val view = LocalView.current
+        if (!view.isInEditMode) {
+            DisposableEffect(view, lightStatusBarIcons) {
+                val window = (view.context as? Activity)?.window
+                val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+                val previous = controller?.isAppearanceLightStatusBars
+                if (controller != null) {
+                    controller.isAppearanceLightStatusBars = lightStatusBarIcons
+                }
+                onDispose {
+                    if (controller != null && previous != null) {
+                        controller.isAppearanceLightStatusBars = previous
+                    }
+                }
+            }
+        }
+
         if (showManageSheet && canManageConference) {
             ModalBottomSheet(
                 onDismissRequest = { showManageSheet = false },
@@ -131,14 +166,20 @@ internal fun InCallScreen(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                backgroundAccent.copy(alpha = 0.10f),
-                                Color.Transparent,
-                                colors.tertiary.copy(alpha = 0.08f),
+                    .then(
+                        if (hasActiveImageBackground) {
+                            Modifier.background(Color.Black.copy(alpha = 0.35f.coerceAtLeast(0.35f)))
+                        } else {
+                            Modifier.background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        backgroundAccent.copy(alpha = 0.10f),
+                                        Color.Transparent,
+                                        colors.tertiary.copy(alpha = 0.08f),
+                                    )
+                                )
                             )
-                        )
+                        }
                     )
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -153,7 +194,7 @@ internal fun InCallScreen(
                         isConference = canManageConference,
                         showCallerImage = !compactHeader,
                         useCompactCallerText = compactHeader,
-                        useLightForeground = true,
+                        useLightForeground = useLightForeground,
                         modifier = Modifier
                             .fillMaxWidth()
                             .statusBarsPadding()
@@ -176,6 +217,7 @@ internal fun InCallScreen(
                         onAnswer = viewModel::answer,
                         onMessage = { viewModel.hangup(it) },
                         buttonSize = appearanceState.buttonSize,
+                        useLightForeground = useLightForeground,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 } else {
@@ -209,14 +251,27 @@ internal fun InCallScreen(
                         onExpandedChange = { isControlsExpanded = it },
                         maxHeight = maxHeight * 0.68f,
                         buttonSize = appearanceState.buttonSize,
-                        useTransparentBackground = true,
-                        useLightForeground = true,
+                        useTransparentBackground = useLightForeground,
+                        useLightForeground = useLightForeground,
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }
             }
         }
     }
+}
+
+private fun hasRenderableCallBackground(
+    callingCard: CallingCardConfig?,
+    fallbackImageUri: String?,
+): Boolean {
+    if (callingCard == null) return false
+    val customArtwork = callingCard.imagePath
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::File)
+        ?.exists() == true
+    if (customArtwork) return true
+    return !fallbackImageUri.isNullOrBlank()
 }
 
 enum class OpenSection {

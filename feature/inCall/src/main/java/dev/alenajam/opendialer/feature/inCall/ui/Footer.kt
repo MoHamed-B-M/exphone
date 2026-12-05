@@ -139,7 +139,13 @@ fun InCallControls(
                     .width(32.dp)
                     .height(4.dp)
                     .clip(ExpressiveShapes.pill)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+                    .background(
+                        if (useLightForeground) {
+                            Color.White.copy(alpha = 0.55f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                        }
+                    )
             )
             AnimatedVisibility(
                 visible = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
@@ -161,7 +167,11 @@ fun InCallControls(
                             .fillMaxWidth()
                             .padding(bottom = 16.dp)
                     ) {
-                        Text(text = stringResource(R.string.control_more), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = stringResource(R.string.control_more),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurface
+                        )
                         Spacer(modifier = Modifier.weight(1f))
                         ExpressiveIconButton(
                             onClick = { toggleSectionButton(OpenSection.ADDITIONAL_ACTIONS) }
@@ -169,6 +179,7 @@ fun InCallControls(
                             AppIcon(
                                 icon = icons.close,
                                 contentDescription = stringResource(R.string.action_close),
+                                tint = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -215,7 +226,11 @@ fun InCallControls(
                         modifier = Modifier
                             .fillMaxWidth()
                     ) {
-                        Text(text = stringResource(R.string.control_dialpad), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = stringResource(R.string.control_dialpad),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurface
+                        )
                         Spacer(modifier = Modifier.weight(1f))
                         ExpressiveIconButton(
                             onClick = { toggleSectionButton(OpenSection.DIALPAD) }
@@ -223,6 +238,7 @@ fun InCallControls(
                             AppIcon(
                                 icon = icons.close,
                                 contentDescription = stringResource(R.string.action_close),
+                                tint = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -243,7 +259,7 @@ fun InCallControls(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         ExpressiveIconButton(
@@ -252,7 +268,8 @@ fun InCallControls(
                         ) {
                             AppIcon(
                                 icon = icons.backspace,
-                                contentDescription = stringResource(R.string.action_delete_digit)
+                                contentDescription = stringResource(R.string.action_delete_digit),
+                                tint = if (useLightForeground) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
