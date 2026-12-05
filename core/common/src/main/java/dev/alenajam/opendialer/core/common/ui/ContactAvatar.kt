@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,36 +37,50 @@ fun ContactAvatar(
     fallbackIcon: IconSource = LocalAppIcons.current.person,
     fallbackIconModifier: Modifier = Modifier.size(24.dp),
     avatarIcon: IconSource? = null,
-    initialTextStyle: TextStyle = MaterialTheme.typography.titleLarge
+    initialTextStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    containerColor: Color? = null,
+    contentColor: Color? = null,
+    fallbackText: String? = null,
 ) {
     val contactName = name.orEmpty().trim()
     val colors = contactAvatarColors(colorKey)
+    val resolvedContainerColor = containerColor ?: Color(colors.background)
+    val resolvedContentColor = contentColor ?: Color(colors.foreground)
 
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(Color(colors.background))
+            .background(resolvedContainerColor)
     ) {
         if (avatarIcon != null) {
             AppIcon(
                 icon = avatarIcon,
                 contentDescription = contentDescription,
-                tint = Color(colors.foreground),
+                tint = resolvedContentColor,
                 modifier = fallbackIconModifier,
             )
         } else if (contactName.isBlank()) {
-            AppIcon(
-                icon = fallbackIcon,
-                contentDescription = contentDescription,
-                tint = Color(colors.foreground),
-                modifier = fallbackIconModifier
-            )
+            val fallback = fallbackText?.trim()?.takeIf { it.isNotEmpty() }
+            if (fallback != null) {
+                Text(
+                    text = fallback.take(1).uppercase(Locale.ROOT),
+                    style = initialTextStyle,
+                    color = resolvedContentColor
+                )
+            } else {
+                AppIcon(
+                    icon = fallbackIcon,
+                    contentDescription = contentDescription,
+                    tint = resolvedContentColor,
+                    modifier = fallbackIconModifier
+                )
+            }
         } else {
             Text(
                 text = contactName.take(1).uppercase(Locale.ROOT),
                 style = initialTextStyle,
-                color = Color(colors.foreground)
+                color = resolvedContentColor
             )
         }
 
@@ -95,8 +108,12 @@ fun ContactAvatar(
 }
 
 /**
- * Scalloped avatar container used on the ringing and in-call surfaces. The outer wavy ring
- * breathes slowly; the motion is skipped when the platform asks for reduced motion.
+ * Call/contact avatar used on ringing and in-call surfaces.
+ *
+ * Renders a single shape-clipped container with no outer frame, border, or shadow.
+ * When a photo exists it is cropped to the selected shape; otherwise the caller's
+ * initial (or a fallback glyph) is centered on a clean M3 container color.
+ * Breathing motion is skipped when the platform asks for reduced motion.
  */
 @Composable
 fun ScallopedAvatar(
@@ -122,26 +139,20 @@ fun ScallopedAvatar(
                 scaleX = breathing
                 scaleY = breathing
             }
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f))
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(size * 0.9f)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            ContactAvatar(
-                name = name,
-                photoUri = photoUri,
-                colorKey = colorKey,
-                contentDescription = contentDescription,
-                fallbackIcon = fallbackIcon,
-                avatarIcon = avatarIcon,
-                initialTextStyle = initialTextStyle,
-                modifier = Modifier.size(size * 0.74f)
-            )
-        }
+        ContactAvatar(
+            name = name,
+            photoUri = photoUri,
+            colorKey = colorKey,
+            contentDescription = contentDescription,
+            fallbackIcon = fallbackIcon,
+            avatarIcon = avatarIcon,
+            initialTextStyle = initialTextStyle,
+            shape = shape,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            fallbackText = "#",
+            modifier = Modifier.size(size)
+        )
     }
 }
