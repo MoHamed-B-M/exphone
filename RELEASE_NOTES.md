@@ -1,4 +1,4 @@
-Exphone 1.0.0
+Exphone 1.1.0
 
 A clean, modern Android phone app with Material 3 Expressive theming for managing calls and contacts.
 
@@ -16,33 +16,36 @@ A clean, modern Android phone app with Material 3 Expressive theming for managin
 
 ## Contacts and recents
 . Searchable contacts and call history #ac8ef32
-. Recents filters for all, missed, voicemail, and saved contacts #ac8ef32
-. Expressive contact details screen with call, message, history, copy, edit-before-call, and blocking actions #91f5e9c
-. Favorites strip with a collapsible speed dial row #a506751
-. Home-screen speed dial widget for favorite contacts, built with Jetpack Glance #4ebc4a1
-. Contact avatars with six expressive clip shapes: circle, squircle, scalloped, clover, pill, and gem #bffbbd2
-. Contact avatar picker and avatar shape persistence across the dialer #bffbbd2
-. Contacts indexed for search with formatted dialpad numbers #ac8ef32
+. Recents filters for all, missed, voicemail, and saved contacts #345517d
+. Favorites strip with a collapsible speed dial row #bbd5cb2
+. Home-screen speed dial widget for favorite contacts, built with Jetpack Glance #4c29560
+. Contact avatars with expressive clip shapes #86af239
+. Contact details with call, message, history, copy, edit-before-call, and blocking actions #e924325
 
 ## Spam and privacy
-. Call screening against on-device blocked and spam lists #bf88ff4
-. Block unknown callers that are not saved in your contacts #bf88ff4
-. Report numbers as spam locally and review or undo both lists at any time #bf88ff4
-. No account required; screening lists stay on the device #bf88ff4
+. Call screening against on-device blocked and spam lists #3760277
+. Block unknown callers that are not saved in your contacts #e41f901
+. Report numbers as spam locally and review or undo both lists at any time #e41f901
+. No account required, and screening lists stay on the device #3760277
 
 ## Personalization
-. Material 3 Expressive theming with an expressive typography scale and 8–36 dp shape system #66e939c
-. Material You dynamic color, custom seed colors, and light, dark, or system themes #f852ddb
-. In-call background customization with custom image upload, blur, and dim controls #7628390
-. Segmented system/light/dark theme selector in settings #f852ddb
-. Searchable, categorized settings for Interface, Call management, Personalization, and System & Support #e8b010f
-. Guided onboarding for permissions, the default-dialer role, call screening, and avatar shape #bffbbd2
-. Community translations in 11 languages: Arabic, Chinese, Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Romanian, and Spanish #c6b1f3d
+. Material 3 Expressive theming with an expressive typography scale and 8-36 dp shape system #223e8c4
+. Material You dynamic color, custom seed colors, and light, dark, or system themes #83d293b
+. Searchable, categorized settings for Interface, Call management, Personalization, and System & Support #d038aa3
+. Guided onboarding for permissions, the default-dialer role, call screening, and avatar shape #d25510e
+. Community translations in 11 languages: Arabic, Chinese, Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Romanian, and Spanish #5bf15b1
 
-## Navigation
-. Contacts integrated into the bottom bar for quick access #81dfa28
-. Expressive overflow menu on the home screen and open contacts from avatar #a5a1988
-. About screen with developer information and upstream fork credit #c1dda69
+## Fixes and polish
+. Simplified call-screen contact avatar to a single shape-clipped image with a clean letter fallback #ee6315e
+. Fixed incoming and active call text/icon contrast on default light and dark surfaces #797c90d
+. App lock with passcode and system biometric support #9c8b318
+. In-call haptics, including button presses and keypad tones #9210033
+. Launcher icon and widget shape aligned to the platform #9e41cb4
+. Compose and Hilt upgrades with an R8 rules fix #4b2ddc8
+. Navigation and search previews and Material motion migration #9313803
+. Default dialer prompt on launch #9a38d00
 
-## Notice
-. Exphone must be selected as the device's default phone app to make and receive calls.
+## Build and reliability
+. Firebase telemetry is optional for local builds and CI now catches deprecated-API warnings #fd69940
+. Release builds are minified and resource-shrunk with Baseline Profiles #ee3c5fb
+. Signed release workflow and checksum packaging for tagged releases #c110ed8

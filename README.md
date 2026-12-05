@@ -2,7 +2,7 @@
 
 [![Android CI](https://img.shields.io/badge/Android%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/MoHamed-B-M/exphone/actions/workflows/android.yml)
 [![Test Release](https://img.shields.io/badge/Test%20Release-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/MoHamed-B-M/exphone/actions/workflows/test-release.yml)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-6E40C9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MoHamed-B-M/exphone/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-6E40C9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MoHamed-B-M/exphone/releases/tag/v1.1.0)
 [![License](https://img.shields.io/badge/License-Apache_2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-24%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/about/versions/nougat)
 [![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
