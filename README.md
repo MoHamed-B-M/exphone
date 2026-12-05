@@ -1,19 +1,14 @@
 # Exphone
 
-[![Android CI](https://img.shields.io/github/actions/workflow/status/MoHamed-B-M/exphone/android.yml?branch=main&label=android%20ci&style=flat&labelColor=DCE1FF&color=4A5F9E&logo=githubactions&logoColor=4A5F9E#gh-light-mode-only)](https://github.com/MoHamed-B-M/exphone/actions/workflows/android.yml)
-[![Android CI](https://img.shields.io/github/actions/workflow/status/MoHamed-B-M/exphone/android.yml?branch=main&label=android%20ci&style=flat&labelColor=33477A&color=B4C5FF&logo=githubactions&logoColor=1A2E60#gh-dark-mode-only)](https://github.com/MoHamed-B-M/exphone/actions/workflows/android.yml)
-[![Test release](https://img.shields.io/github/actions/workflow/status/MoHamed-B-M/exphone/test-release.yml?branch=test&label=test%20release&style=flat&labelColor=FFD8EE&color=76546A&logo=githubactions&logoColor=76546A#gh-light-mode-only)](https://github.com/MoHamed-B-M/exphone/actions/workflows/test-release.yml)
-[![Test release](https://img.shields.io/github/actions/workflow/status/MoHamed-B-M/exphone/test-release.yml?branch=test&label=test%20release&style=flat&labelColor=5D3B52&color=E5BAD6&logo=githubactions&logoColor=2C1226#gh-dark-mode-only)](https://github.com/MoHamed-B-M/exphone/actions/workflows/test-release.yml)
-[![Latest release](https://img.shields.io/github/v/release/MoHamed-B-M/exphone?display_name=tag&sort=semver&style=flat&labelColor=DCE1FF&color=4A5F9E&logo=github&logoColor=4A5F9E#gh-light-mode-only)](https://github.com/MoHamed-B-M/exphone/releases/latest)
-[![Latest release](https://img.shields.io/github/v/release/MoHamed-B-M/exphone?display_name=tag&sort=semver&style=flat&labelColor=33477A&color=B4C5FF&logo=github&logoColor=1A2E60#gh-dark-mode-only)](https://github.com/MoHamed-B-M/exphone/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/MoHamed-B-M/exphone/total?style=flat&labelColor=E0E1F9&color=5B5F71&logo=github&logoColor=5B5F71#gh-light-mode-only)](https://github.com/MoHamed-B-M/exphone/releases)
-[![Downloads](https://img.shields.io/github/downloads/MoHamed-B-M/exphone/total?style=flat&labelColor=434659&color=C4C5DD&logo=github&logoColor=1A1B21#gh-dark-mode-only)](https://github.com/MoHamed-B-M/exphone/releases)
-[![License](https://img.shields.io/github/license/MoHamed-B-M/exphone?style=flat&labelColor=FFD8EE&color=76546A#gh-light-mode-only)](./LICENSE)
-[![License](https://img.shields.io/github/license/MoHamed-B-M/exphone?style=flat&labelColor=5D3B52&color=E5BAD6#gh-dark-mode-only)](./LICENSE)
-[![Android API](https://img.shields.io/badge/Android%20API-24%2B?style=flat&logo=android&logoColor=white&labelColor=386A20&color=3DDC84#gh-light-mode-only)](https://developer.android.com/about/versions/nougat)
-[![Android API](https://img.shields.io/badge/Android%20API-24%2B?style=flat&logo=android&logoColor=1B3A0F&labelColor=2E4A1F&color=9CD67D#gh-dark-mode-only)](https://developer.android.com/about/versions/nougat)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0?style=flat&labelColor=FFD8EE&color=76546A&logo=conventionalcommits&logoColor=76546A#gh-light-mode-only)](https://conventionalcommits.org)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0?style=flat&labelColor=5D3B52&color=E5BAD6&logo=conventionalcommits&logoColor=2C1226#gh-dark-mode-only)](https://conventionalcommits.org)
+[![Android CI](https://img.shields.io/badge/Android%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/MoHamed-B-M/exphone/actions/workflows/android.yml)
+[![Test Release](https://img.shields.io/badge/Test%20Release-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/MoHamed-B-M/exphone/actions/workflows/test-release.yml)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-6E40C9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MoHamed-B-M/exphone/releases/tag/v1.0.0)
+[![License](https://img.shields.io/badge/License-Apache_2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)](./LICENSE)
+[![Android](https://img.shields.io/badge/Android-24%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/about/versions/nougat)
+[![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Material 3](https://img.shields.io/badge/Material%203-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white)](https://m3.material.io/)
+[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/hKXzFFMTFN)
 
 Exphone is an open-source Android phone app that provides a clean, modern calling experience with a Material 3 Expressive interface. Manage contacts and recent calls, place and receive calls, screen unwanted callers, and personalize the dialer to match your device.
 
