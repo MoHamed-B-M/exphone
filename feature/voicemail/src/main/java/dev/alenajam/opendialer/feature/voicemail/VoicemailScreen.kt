@@ -40,6 +40,7 @@ import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveOutlinedButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
@@ -144,7 +145,12 @@ private fun VoicemailList(
     onPlay: (Voicemail) -> Unit,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            top = 16.dp,
+            end = 16.dp,
+            bottom = 16.dp + LocalFloatingNavBarBottomPadding.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize(),
     ) {

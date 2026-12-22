@@ -3,7 +3,11 @@ package dev.alenajam.opendialer.feature.appShell
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -14,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,8 +35,10 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveNavItem
 import dev.alenajam.opendialer.core.common.ui.ExpressiveNavigationBar
 import dev.alenajam.opendialer.core.common.ui.ExpressivePopupMenu
 import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
+import dev.alenajam.opendialer.core.common.ui.FloatingNavBarOverlayHeight
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
@@ -140,96 +147,118 @@ internal fun HomeScreen(
         currentTab = tab
     }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            if (currentTab == HomeTab.HOME || currentTab == HomeTab.CONTACTS) {
-                HomeSearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    onClear = { searchQuery = "" },
-                    onBack = if (currentTab == HomeTab.CONTACTS) {
-                        { currentTab = HomeTab.HOME }
+    val useFloatingNavBar = configuration.customNavigationItem == null
+    val floatingNavBarBottomPadding = if (useFloatingNavBar) {
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+            FloatingNavBarOverlayHeight
+    } else {
+        0.dp
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                if (currentTab == HomeTab.HOME || currentTab == HomeTab.CONTACTS) {
+                    HomeSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        onClear = { searchQuery = "" },
+                        onBack = if (currentTab == HomeTab.CONTACTS) {
+                            { currentTab = HomeTab.HOME }
+                        } else {
+                            null
+                        },
+                        onOpenSettings = onOpenSettings,
+                        onOpenAbout = onOpenAbout,
+                        onOpenVoicemail = onOpenVoicemail,
+                        showVoicemailInOverflow = configuration.showVoicemailInOverflow,
+                        currentTab = currentTab,
+                        onSelectTab = ::selectTab,
+                    )
+                }
+            },
+            bottomBar = {
+                if (!useFloatingNavBar) {
+                    LegacyNavigationBar(
+                        entries = navEntries,
+                        currentTab = currentTab,
+                        customItem = configuration.customNavigationItem!!,
+                        onTabSelected = {
+                            if (it != HomeTab.HOME && it != HomeTab.CONTACTS) searchQuery = ""
+                            currentTab = it
+                        },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            val contentModifier = if (useFloatingNavBar) {
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
+            } else {
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            }
+            CompositionLocalProvider(
+                LocalFloatingNavBarBottomPadding provides floatingNavBarBottomPadding
+            ) {
+                Surface(modifier = contentModifier) {
+                    if (showSearchResults) {
+                        ContactsTextSearchResults(
+                            query = searchQuery,
+                            onOpenHistory = onOpenHistory,
+                            onOpenContact = onOpenContact,
+                        )
                     } else {
-                        null
-                    },
-                    onOpenSettings = onOpenSettings,
-                    onOpenAbout = onOpenAbout,
-                    onOpenVoicemail = onOpenVoicemail,
-                    showVoicemailInOverflow = configuration.showVoicemailInOverflow,
-                    currentTab = currentTab,
-                    onSelectTab = ::selectTab,
-                )
-            }
-        },
-        bottomBar = {
-            if (configuration.customNavigationItem == null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.Transparent)
-                ) {
-                    ExpressiveNavigationBar(
-                        items = navEntries.map {
-                            ExpressiveNavItem(
-                                label = it.label,
-                                icon = it.icon,
-                                selectedIcon = it.selectedIcon,
+                        when (currentTab) {
+                            HomeTab.HOME -> CallsScreen(
+                                onOpenHistory = onOpenHistory,
+                                onOpenContacts = { currentTab = HomeTab.CONTACTS },
+                                onOpenContact = onOpenContact,
+                                onAddFavorite = onAddFavorite,
+                                onEditNumberBeforeCall = onOpenDialpad,
                             )
-                        },
-                        selectedIndex = selectedEntryIndex,
-                        onSelected = { index ->
-                            val tab = navEntries[index].tab
-                            if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
-                            currentTab = tab
-                        },
-                    )
-                }
-            } else {
-                LegacyNavigationBar(
-                    entries = navEntries,
-                    currentTab = currentTab,
-                    customItem = configuration.customNavigationItem,
-                    onTabSelected = {
-                        if (it != HomeTab.HOME && it != HomeTab.CONTACTS) searchQuery = ""
-                        currentTab = it
-                    },
-                )
-            }
-        },
-    ) { innerPadding ->
-        Surface(modifier = Modifier.padding(innerPadding)) {
-            if (showSearchResults) {
-                ContactsTextSearchResults(
-                    query = searchQuery,
-                    onOpenHistory = onOpenHistory,
-                    onOpenContact = onOpenContact,
-                )
-            } else {
-                when (currentTab) {
-                    HomeTab.HOME -> CallsScreen(
-                        onOpenHistory = onOpenHistory,
-                        onOpenContacts = { currentTab = HomeTab.CONTACTS },
-                        onOpenContact = onOpenContact,
-                        onAddFavorite = onAddFavorite,
-                        onEditNumberBeforeCall = onOpenDialpad,
-                    )
-                    HomeTab.KEYPAD -> ContactsSearchScreen(
-                        onOpenHistory = onOpenHistory,
-                        embedded = true,
-                        onOpenContact = onOpenContact,
-                        onHideDialpad = { currentTab = HomeTab.HOME },
-                    )
-                    HomeTab.CONTACTS -> ContactsScreen(
-                        onOpenHistory = onOpenHistory,
-                        contactRowTrailingContent = configuration.contactRowTrailingContent,
-                        onOpenSettingsSubpage = onOpenSettingsSubpage,
-                        onOpenContact = onOpenContact,
-                    )
-                    HomeTab.VOICEMAIL -> VoicemailScreen()
-                    HomeTab.CUSTOM -> configuration.customNavigationItem?.content(onOpenSettingsSubpage)
+                            HomeTab.KEYPAD -> ContactsSearchScreen(
+                                onOpenHistory = onOpenHistory,
+                                embedded = true,
+                                onOpenContact = onOpenContact,
+                                onHideDialpad = { currentTab = HomeTab.HOME },
+                            )
+                            HomeTab.CONTACTS -> ContactsScreen(
+                                onOpenHistory = onOpenHistory,
+                                contactRowTrailingContent = configuration.contactRowTrailingContent,
+                                onOpenSettingsSubpage = onOpenSettingsSubpage,
+                                onOpenContact = onOpenContact,
+                            )
+                            HomeTab.VOICEMAIL -> VoicemailScreen()
+                            HomeTab.CUSTOM -> configuration.customNavigationItem?.content(onOpenSettingsSubpage)
+                        }
+                    }
                 }
             }
+        }
+
+        if (useFloatingNavBar) {
+            ExpressiveNavigationBar(
+                items = navEntries.map {
+                    ExpressiveNavItem(
+                        label = it.label,
+                        icon = it.icon,
+                        selectedIcon = it.selectedIcon,
+                    )
+                },
+                selectedIndex = selectedEntryIndex,
+                onSelected = { index ->
+                    val tab = navEntries[index].tab
+                    if (tab != HomeTab.HOME && tab != HomeTab.CONTACTS) searchQuery = ""
+                    currentTab = tab
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .background(Color.Transparent),
+            )
         }
     }
 }

@@ -57,6 +57,7 @@ import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.CommonUtils
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.data.contacts.DialerContactSummary
@@ -128,10 +129,11 @@ fun ContactsScreen(
             return@Surface
         }
 
+        val floatingBottom = LocalFloatingNavBarBottomPadding.current
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(bottom = 88.dp),
+                contentPadding = PaddingValues(bottom = 24.dp + floatingBottom),
             ) {
             if (searchQuery.isBlank()) {
                 item(key = "new-contact", contentType = "new-contact") {
@@ -211,7 +213,9 @@ fun ContactsScreen(
             ContactFastScroller(
                 listState = listState,
                 contentDescription = stringResource(R.string.fast_scroll_contacts),
-                modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = 8.dp),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(top = 8.dp, bottom = 8.dp + floatingBottom),
             )
         }
     }

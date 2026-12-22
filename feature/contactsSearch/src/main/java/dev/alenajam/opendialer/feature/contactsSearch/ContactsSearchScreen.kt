@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,6 +74,7 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.rememberAppIsDarkTheme
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.getActivity
@@ -353,6 +355,7 @@ fun ContactsTextSearchResults(
         result = result.value,
         openRowKey = openRowKey,
         icons = icons,
+        contentPadding = PaddingValues(bottom = LocalFloatingNavBarBottomPadding.current + 16.dp),
         onRowClick = { key -> openRowKey = if (openRowKey == key) null else key },
         onCall = { makeCall(it.number) },
         onMessage = { viewModel.sendMessage(context.getActivity() as Activity, it.number) },
@@ -405,7 +408,8 @@ internal fun SearchList(
     onMessage: (contact: DialerSearchContact) -> Unit,
     onAddContact: (contact: DialerSearchContact) -> Unit,
     onOpenContact: (contact: DialerSearchContact) -> Unit,
-    onHistory: (contact: DialerSearchContact) -> Unit
+    onHistory: (contact: DialerSearchContact) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val contacts = result?.contacts.orEmpty()
     val header = when {
@@ -415,7 +419,7 @@ internal fun SearchList(
         else -> null
     }
 
-    LazyColumn {
+    LazyColumn(contentPadding = contentPadding) {
         if (header != null) {
             item(key = "dialpad-header", contentType = "header") {
                 Text(
@@ -743,10 +747,14 @@ private fun Footer(
         )
     }
 
+    val floatingBottom = LocalFloatingNavBarBottomPadding.current
+    val contentBottomPadding = if (embedded && floatingBottom > 0.dp) {
+        floatingBottom + 14.dp
+    } else {
+        16.dp
+    }
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (embedded) Modifier else Modifier.navigationBarsPadding()),
+        modifier = Modifier.fillMaxWidth(),
         color = sheetColor,
         shape = ExpressiveShapes.sheet,
         tonalElevation = 0.dp,
@@ -754,7 +762,9 @@ private fun Footer(
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp, start = 16.dp, end = 16.dp)
+            modifier = Modifier
+                .then(if (embedded && floatingBottom > 0.dp) Modifier else Modifier.navigationBarsPadding())
+                .padding(top = 4.dp, bottom = contentBottomPadding, start = 16.dp, end = 16.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

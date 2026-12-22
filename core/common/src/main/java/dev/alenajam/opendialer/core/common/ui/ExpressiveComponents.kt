@@ -296,10 +296,16 @@ fun ExpressiveNavigationBar(
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val darkTheme = rememberAppIsDarkTheme()
+        val barContainerColor = if (darkTheme) {
+            warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerHighest, amount = 0.14f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = ExpressiveShapes.navBar,
-            color = warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerHigh, amount = 0.22f),
+            color = barContainerColor,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {

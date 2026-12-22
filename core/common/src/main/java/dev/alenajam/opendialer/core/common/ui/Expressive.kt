@@ -114,6 +114,18 @@ object ExpressiveMotion {
  */
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
+/**
+ * Height occupied by the floating capsule navigation bar above the system navigation bar inset
+ * (10.dp outer bottom margin + 6.dp top/bottom inner padding + 58.dp destination height).
+ */
+val FloatingNavBarOverlayHeight = 80.dp
+
+/**
+ * Total bottom clearance (including system navigation bar inset) covered by the floating
+ * navigation bar overlay so tabs can render edge-to-edge behind it without obscuring content.
+ */
+val LocalFloatingNavBarBottomPadding = staticCompositionLocalOf { 0.dp }
+
 /** Scales a surface while it is pressed, without exceeding the reduced-motion contract. */
 @Composable
 fun Modifier.expressivePressScale(
