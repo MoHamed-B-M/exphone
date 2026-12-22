@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -246,9 +247,10 @@ private fun CallingCardEditor(onNavigateBack: () -> Unit) {
 
             AnimatedVisibility(
                 visible = showStylePanel && contactKey != null,
-                enter = expandVertically(animationSpec = ExpressiveMotion.defaultSpatial()) +
-                    fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
-                exit = shrinkVertically(animationSpec = ExpressiveMotion.defaultSpatial()),
+                enter = expandVertically(animationSpec = ExpressiveMotion.slowSpatial()) +
+                    fadeIn(animationSpec = ExpressiveMotion.defaultEffects()),
+                exit = shrinkVertically(animationSpec = ExpressiveMotion.slowSpatial()) +
+                    fadeOut(animationSpec = ExpressiveMotion.defaultEffects()),
             ) {
                 CallingCardStylePanel(
                     config = config,

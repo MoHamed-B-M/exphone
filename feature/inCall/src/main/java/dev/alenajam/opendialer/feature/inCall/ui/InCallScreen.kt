@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -35,13 +34,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
+import dev.alenajam.opendialer.core.common.ui.CallBackgroundLayer
 import dev.alenajam.opendialer.core.common.ui.CallingCardBackdrop
 import dev.alenajam.opendialer.core.common.ui.CallingCardConfig
 import dev.alenajam.opendialer.core.common.ui.CallingCardKey
 import dev.alenajam.opendialer.core.common.ui.LocalCallingCardState
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
-import androidx.compose.ui.graphics.luminance
+import dev.alenajam.opendialer.core.common.ui.resolveCallBackgroundUri
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,13 +101,29 @@ internal fun InCallScreen(
         // Null while the feature is disabled/undeveloped or when this caller has no saved card,
         // which is the signal to keep the normal call UI untouched.
         val callingCard = callingCardState.cardForCall(callingCardKey)
+        val customOrContactBackgroundUri = remember(
+            appearanceState.customBackgroundImagePath,
+            appearanceState.useContactImageBlur,
+            uiState.callerImageUri,
+        ) {
+            resolveCallBackgroundUri(
+                customBackgroundImagePath = appearanceState.customBackgroundImagePath,
+                callerImageUri = uiState.callerImageUri,
+                useContactImageBlur = appearanceState.useContactImageBlur,
+            )
+        }
         // True only when a real image or active calling-card backdrop is actually rendered behind
-        // the call UI. False on the default theme surface (no custom image, no calling card).
-        val hasRenderedImageBackground = remember(callingCard, uiState.callerImageUri) {
-            hasRenderableCallBackground(callingCard, uiState.callerImageUri)
+        // the call UI. False on the default theme surface.
+        val hasRenderedImageBackground = remember(
+            callingCard,
+            uiState.callerImageUri,
+            customOrContactBackgroundUri,
+        ) {
+            customOrContactBackgroundUri != null ||
+                hasRenderableCallBackground(callingCard, uiState.callerImageUri)
         }
         val hasActiveImageBackground = hasRenderedImageBackground || callingCard != null
-                val useLightForeground = hasActiveImageBackground
+        val useLightForeground = hasActiveImageBackground
         val lightStatusBarIcons = if (hasActiveImageBackground) {
             false
         } else {
@@ -161,26 +177,20 @@ internal fun InCallScreen(
                     config = callingCard,
                     modifier = Modifier.fillMaxSize(),
                     fallbackImageUri = uiState.callerImageUri,
+                    blurRadius = appearanceState.sanitizedBlurDp.dp,
+                    dimAlpha = appearanceState.sanitizedDimAlpha,
+                )
+            } else {
+                CallBackgroundLayer(
+                    imageUri = customOrContactBackgroundUri,
+                    blurDp = appearanceState.sanitizedBlurDp.dp,
+                    dimAlpha = appearanceState.sanitizedDimAlpha,
+                    defaultAccent = backgroundAccent,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (hasActiveImageBackground) {
-                            Modifier.background(Color.Black.copy(alpha = 0.35f.coerceAtLeast(0.35f)))
-                        } else {
-                            Modifier.background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        backgroundAccent.copy(alpha = 0.10f),
-                                        Color.Transparent,
-                                        colors.tertiary.copy(alpha = 0.08f),
-                                    )
-                                )
-                            )
-                        }
-                    )
+                modifier = Modifier.fillMaxSize()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     InCallDetails(
@@ -189,7 +199,11 @@ internal fun InCallScreen(
                         callerNumberLabel = uiState.callerNumberLabel,
                         status = uiState.status,
                         durationMillis = durationMillis,
-                        callerImageUri = uiState.callerImageUri,
+                        callerImageUri = if (appearanceState.showContactPhoto) {
+                            uiState.callerImageUri
+                        } else {
+                            null
+                        },
                         callingCard = callingCard,
                         isConference = canManageConference,
                         showCallerImage = !compactHeader,

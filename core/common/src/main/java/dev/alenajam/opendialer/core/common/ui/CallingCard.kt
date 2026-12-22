@@ -14,6 +14,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -24,7 +26,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -189,6 +193,8 @@ fun CallingCardBackdrop(
     config: CallingCardConfig,
     modifier: Modifier = Modifier,
     fallbackImageUri: String? = null,
+    blurRadius: Dp = 0.dp,
+    dimAlpha: Float? = null,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
@@ -202,58 +208,85 @@ fun CallingCardBackdrop(
                 ?.takeIf { it.isNotBlank() }
                 ?.let { runCatching { Uri.parse(it) }.getOrNull() }
     }
+    val blurModifier = if (supportsRenderEffectBlur && blurRadius > 0.dp) {
+        Modifier.blur(
+            radius = blurRadius,
+            edgeTreatment = BlurredEdgeTreatment.Rectangle,
+        )
+    } else {
+        Modifier
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            colors.primaryContainer,
-                            colors.tertiaryContainer,
-                            colors.secondaryContainer,
+                .then(blurModifier)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                colors.primaryContainer,
+                                colors.tertiaryContainer,
+                                colors.secondaryContainer,
+                            )
                         )
                     )
+            )
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.14f),
+                    radius = size.minDimension * 0.55f,
+                    center = Offset(size.width * 0.12f, size.height * 0.16f),
                 )
-        )
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                color = Color.White.copy(alpha = 0.14f),
-                radius = size.minDimension * 0.55f,
-                center = Offset(size.width * 0.12f, size.height * 0.16f),
-            )
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.12f),
-                radius = size.minDimension * 0.62f,
-                center = Offset(size.width * 0.98f, size.height * 0.82f),
-            )
+                drawCircle(
+                    color = Color.Black.copy(alpha = 0.12f),
+                    radius = size.minDimension * 0.62f,
+                    center = Offset(size.width * 0.98f, size.height * 0.82f),
+                )
+            }
+
+            if (artworkUri != null) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(artworkUri)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
 
-        if (artworkUri != null) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(artworkUri)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+        if (dimAlpha != null) {
+            val fallbackExtra = if (!supportsRenderEffectBlur && blurRadius > 0.dp) {
+                (blurRadius.value / 32f) * 0.25f
+            } else {
+                0f
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = (dimAlpha + fallbackExtra).coerceIn(0f, 0.88f)))
             )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.Black.copy(alpha = 0.20f),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.52f),
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Black.copy(alpha = 0.20f),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.52f),
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
     }
 }

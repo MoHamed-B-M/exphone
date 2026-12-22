@@ -28,7 +28,11 @@ val appVersionCode = providers.gradleProperty("appVersionCode").orNull
 
 android {
     namespace = "dev.alenajam.opendialer"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.hama.expone"
@@ -41,8 +45,14 @@ android {
     }
 
     val keystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
-    if (keystorePath != null) {
-        signingConfigs {
+    signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
                 storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
@@ -70,6 +80,7 @@ android {
         debug {
             isDebuggable = true
             versionNameSuffix = "-debug"
+            signingConfig = signingConfigs.getByName("debugConfig")
         }
     }
 

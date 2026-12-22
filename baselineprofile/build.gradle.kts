@@ -6,7 +6,11 @@ plugins {
 
 android {
     namespace = "dev.alenajam.opendialer.baselineprofile"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         // Macrobenchmark requires API 28+, while the generated profile still applies to the

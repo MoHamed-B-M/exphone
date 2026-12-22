@@ -2,6 +2,7 @@ package dev.alenajam.opendialer.core.common.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
@@ -47,44 +48,55 @@ object ExpressiveShapes {
     val card = RoundedCornerShape(24.dp)
     val listItem = RoundedCornerShape(20.dp)
     val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-    val navBar = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val navBar = RoundedCornerShape(percent = 50)
     val key = RoundedCornerShape(28.dp)
     val control = RoundedCornerShape(22.dp)
     val avatar = RoundedCornerShape(percent = 50)
 }
 
 /**
- * Material 3 Expressive motion scheme tokens.
+ * Material 3 Expressive motion scheme tokens, tuned slightly slower and smoother so screen
+ * transitions, bottom sheets, button presses, and tab switches feel fluid and unhurried while
+ * staying controlled and responsive.
  *
- * The values mirror `androidx.compose.material3.tokens.ExpressiveMotionTokens`:
- * **spatial** springs move position, size and corner radius, while **effects** springs
- * (critical damping) carry color, alpha and elevation. Fast tokens handle small, frequent
- * feedback such as press states; slow tokens handle large surfaces that need to settle
- * gently. Pick a token with the *scale of the change*, not with the widget.
+ * **Spatial** springs move position, size, and corner radius, while **effects** springs
+ * (critically damped) carry color, alpha, and elevation. [jellySpatial] and [bouncySpatial]
+ * provide playful low-stiffness bounce for expressive navigation pills and tab feedback.
  */
 object ExpressiveMotion {
-    private const val FastSpatialDamping = 0.6f
-    private const val FastSpatialStiffness = 800f
-    private const val DefaultSpatialDamping = 0.8f
-    private const val DefaultSpatialStiffness = 380f
-    private const val SlowSpatialDamping = 0.8f
-    private const val SlowSpatialStiffness = 200f
+    private const val FastSpatialDamping = 0.72f
+    private const val FastSpatialStiffness = 460f
+    private const val DefaultSpatialDamping = 0.84f
+    private const val DefaultSpatialStiffness = 240f
+    private const val SlowSpatialDamping = 0.88f
+    private const val SlowSpatialStiffness = 140f
+
+    private const val BouncySpatialDamping = Spring.DampingRatioMediumBouncy
+    private const val BouncySpatialStiffness = 320f
+    private const val JellySpatialDamping = Spring.DampingRatioLowBouncy
+    private const val JellySpatialStiffness = 240f
 
     private const val FastEffectsDamping = 1f
-    private const val FastEffectsStiffness = 3800f
+    private const val FastEffectsStiffness = 1800f
     private const val DefaultEffectsDamping = 1f
-    private const val DefaultEffectsStiffness = 1600f
+    private const val DefaultEffectsStiffness = 900f
     private const val SlowEffectsDamping = 1f
-    private const val SlowEffectsStiffness = 800f
+    private const val SlowEffectsStiffness = 450f
 
-    /** Snappy motion for press feedback, toggles and small shape morphs. */
+    /** Smooth, unhurried motion for press feedback, toggles, and small shape morphs. */
     fun <T> fastSpatial(): SpringSpec<T> = spring(FastSpatialDamping, FastSpatialStiffness)
 
-    /** Signature expressive motion for pills, sheets, navigation and shared elements. */
+    /** Signature expressive motion for pills, sheets, navigation, and shared elements. */
     fun <T> defaultSpatial(): SpringSpec<T> = spring(DefaultSpatialDamping, DefaultSpatialStiffness)
 
-    /** Long, gentle settling for large surfaces that enter or leave the screen. */
+    /** Long, fluid settling for large surfaces and screen transitions. */
     fun <T> slowSpatial(): SpringSpec<T> = spring(SlowSpatialDamping, SlowSpatialStiffness)
+
+    /** Medium-bouncy expressive spring for leading edges and interactive pops. */
+    fun <T> bouncySpatial(): SpringSpec<T> = spring(BouncySpatialDamping, BouncySpatialStiffness)
+
+    /** Low-stiffness jelly-like spring for floating navigation pill stretch and tab bounce. */
+    fun <T> jellySpatial(): SpringSpec<T> = spring(JellySpatialDamping, JellySpatialStiffness)
 
     /** Quick color/alpha change paired with [fastSpatial]. */
     fun <T> fastEffects(): SpringSpec<T> = spring(FastEffectsDamping, FastEffectsStiffness)

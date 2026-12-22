@@ -60,6 +60,21 @@
     <string name="in_call_button_size_medium_description" comment="Description of the default in-call button size option.">Default</string>
     <string name="in_call_button_size_large" comment="Large in-call button size option.">Large</string>
     <string name="in_call_button_size_large_description" comment="Description of the large in-call button size option.">Expressive</string>
+    <string name="call_customization_section_background" comment="Settings section for call screen background image, blur, dimming, and contact photo options.">Background &amp; photo</string>
+    <string name="call_background_image" comment="Settings label for choosing a custom image shown behind calls.">Background image</string>
+    <string name="call_background_image_description" comment="Settings summary when no custom call background image is chosen.">Optional image behind incoming and active calls</string>
+    <string name="call_background_image_selected" comment="Settings summary when a custom call background image is chosen.">Custom image active</string>
+    <string name="call_background_pick_image" comment="Action button that opens the photo picker to select a call background image.">Choose</string>
+    <string name="call_background_remove_image" comment="Action button that removes the custom call background image.">Remove</string>
+    <string name="call_show_contact_photo" comment="Settings toggle controlling whether the caller photo is displayed inside the avatar shape.">Show contact photo</string>
+    <string name="call_show_contact_photo_description" comment="Settings summary for showing the caller photo inside the avatar shape.">Display the caller photo inside your selected avatar shape</string>
+    <string name="call_use_contact_image_blur" comment="Settings toggle for using the caller contact photo as the blurred call screen backdrop.">Use contact image blur</string>
+    <string name="call_use_contact_image_blur_description" comment="Settings summary for using the caller contact photo as a blurred full-screen background.">Render the caller photo behind the call UI when available</string>
+    <string name="call_background_blur" comment="Slider label for adjusting call screen background blur radius.">Background blur</string>
+    <string name="call_background_blur_value" comment="Formatted blur radius value. %1$d is the blur radius in dp.">%1$d dp</string>
+    <string name="call_background_blur_fallback_hint" comment="Hint explaining that older Android versions use a soft scrim instead of hardware blur.">Soft scrim fallback is active on this Android version</string>
+    <string name="call_background_dim" comment="Slider label for adjusting call screen background dim scrim opacity.">Background dim</string>
+    <string name="call_background_dim_value" comment="Formatted dim scrim percentage. %1$d is the opacity percentage.">%1$d%%</string>
     <string name="calling_card" comment="Settings item title for the call-screen calling card.">Calling card</string>
     <string name="calling_card_description" comment="Settings item summary for the call-screen calling card.">Pick the artwork and name style shown on calls</string>
     <string name="calling_card_warning_title" comment="Heading of the warning on the unfinished calling card editor.">Under development</string>

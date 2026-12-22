@@ -33,7 +33,6 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
-import dev.alenajam.opendialer.core.common.ui.expressiveDialpadSheetColor
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactRowTrailingContent
@@ -165,18 +164,10 @@ internal fun HomeScreen(
         },
         bottomBar = {
             if (configuration.customNavigationItem == null) {
-                // The navigation bar has rounded top corners, so the strip behind those
-                // corners has to match whatever sits directly above it. On the keypad tab
-                // that is the dialpad sheet; everywhere else it is the page surface.
-                val cornerBackdrop = if (currentTab == HomeTab.KEYPAD) {
-                    expressiveDialpadSheetColor()
-                } else {
-                    Color.Transparent
-                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(cornerBackdrop)
+                        .background(Color.Transparent)
                 ) {
                     ExpressiveNavigationBar(
                         items = navEntries.map {

@@ -151,10 +151,10 @@ fun InCallControls(
                 visible = openSection.value == OpenSection.ADDITIONAL_ACTIONS,
                 enter = expandVertically(
                     animationSpec = ExpressiveMotion.defaultSpatial()
-                ) + fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
+                ) + fadeIn(animationSpec = ExpressiveMotion.defaultEffects()),
                 exit = shrinkVertically(
                     animationSpec = ExpressiveMotion.defaultSpatial()
-                ) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
+                ) + fadeOut(animationSpec = ExpressiveMotion.defaultEffects())
             ) {
                 Column(
                     modifier = Modifier
@@ -213,10 +213,10 @@ fun InCallControls(
                 visible = openSection.value == OpenSection.DIALPAD,
                 enter = expandVertically(
                     animationSpec = ExpressiveMotion.defaultSpatial()
-                ) + fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
+                ) + fadeIn(animationSpec = ExpressiveMotion.defaultEffects()),
                 exit = shrinkVertically(
                     animationSpec = ExpressiveMotion.defaultSpatial()
-                ) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
+                ) + fadeOut(animationSpec = ExpressiveMotion.defaultEffects())
             ) {
                 Column(
                     modifier = Modifier.padding(bottom = 8.dp)

@@ -261,29 +261,29 @@ fun DialerApp(
             val enterTransition = if (reduceMotion) {
                 EnterTransition.None
             } else {
-                fadeIn(animationSpec = ExpressiveMotion.fastEffects()) +
+                fadeIn(animationSpec = ExpressiveMotion.defaultEffects()) +
                     scaleIn(
-                        animationSpec = ExpressiveMotion.defaultSpatial(),
-                        initialScale = 0.98f,
+                        animationSpec = ExpressiveMotion.slowSpatial(),
+                        initialScale = 0.97f,
                     )
             }
             val exitTransition = if (reduceMotion) {
                 ExitTransition.None
             } else {
-                fadeOut(animationSpec = ExpressiveMotion.fastEffects())
+                fadeOut(animationSpec = ExpressiveMotion.defaultEffects())
             }
             val popEnterTransition = if (reduceMotion) {
                 EnterTransition.None
             } else {
-                fadeIn(animationSpec = ExpressiveMotion.fastEffects())
+                fadeIn(animationSpec = ExpressiveMotion.defaultEffects())
             }
             val popExitTransition = if (reduceMotion) {
                 ExitTransition.None
             } else {
-                fadeOut(animationSpec = ExpressiveMotion.fastEffects()) +
+                fadeOut(animationSpec = ExpressiveMotion.defaultEffects()) +
                     scaleOut(
-                        animationSpec = ExpressiveMotion.defaultSpatial(),
-                        targetScale = 0.98f,
+                        animationSpec = ExpressiveMotion.slowSpatial(),
+                        targetScale = 0.97f,
                     )
             }
             NavHost(

@@ -1,35 +1,40 @@
 [versions]
-agp = "9.3.3"
-kotlin = "2.2.10"
-hilt = "2.57.2"
-androidx-core = "1.12.0"
-androidx-appcompat = "1.6.1"
-material = "1.10.0"
+agp = "9.4.1"
+kotlin = "2.3.21"
+hilt = "2.61"
+androidx-core = "1.20.0"
+androidx-appcompat = "1.8.0"
+material = "1.14.0"
 junit = "4.13.2"
 androidx-test-ext = "1.3.0"
 androidx-espresso = "3.7.0"
-androidx-lifecycle = "2.6.2"
+androidx-lifecycle = "2.12.0-rc01"
 androidx-lifecycle-extensions = "2.2.0"
-androidx-navigation = "2.9.6"
-androidx-constraintlayout = "2.1.4"
-androidx-fragment = "1.6.2"
-androidx-preference = "1.2.1"
-androidx-recyclerview = "1.3.2"
-androidx-annotation = "1.7.0"
-androidx-datastore = "1.0.0"
-kotlinx-coroutines = "1.6.4"
+androidx-navigation = "2.10.2"
+androidx-constraintlayout = "2.2.2"
+androidx-fragment = "1.9.2"
+androidx-preference = "1.3.0-rc01"
+androidx-recyclerview = "1.4.0"
+androidx-annotation = "1.11.0"
+androidx-datastore = "1.4.0-alpha01"
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"
 gson = "2.9.0"
 picasso = "2.71828"
 prettytime = "4.0.1.Final"
-compose-bom = "2026.08.00"
+compose-bom = "2026.12.00"
+compose-material3 = "1.6.0-alpha03"
+activity-compose = "1.14.0-alpha03"
+coil = "2.7.0"
+hilt-navigation-compose = "1.4.0"
 desugar-jdk-libs = "2.0.4"
 mockito = "5.23.0"
-firebase-bom = "34.18.0"
+firebase-bom = "35.3.0"
 firebase-crashlytics-plugin = "3.0.8"
 google-services = "4.5.0"
 libphonenumber = "9.0.40"
 guava = "21.0"
-glance = "1.2.0"
+glance = "1.3.0-alpha02"
 baselineprofile = "1.5.0"
 benchmark-macro = "1.5.0"
 androidx-test-runner = "1.7.0"
@@ -40,9 +45,9 @@ profileinstaller = "1.4.1"
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
-compose-activity = { group = "androidx.activity", name = "activity-compose", version = "1.9.2" }
-androidx-material3 = { module = "androidx.compose.material3:material3" }
-coil-compose = { module = "io.coil-kt:coil-compose", version = "2.5.0" }
+compose-activity = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
+androidx-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark-macro" }
@@ -50,8 +55,8 @@ androidx-test-runner = { group = "androidx.test", name = "runner", version.ref =
 androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
-kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.7.3" }
-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.2.0" }
+kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-navigation-compose" }
 androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version = "1.0.0" }
 guava-listenablefuture = { module = "com.google.guava:listenablefuture", version = "9999.0-empty-to-avoid-conflict-with-guava" }
 guava-core = { module = "com.google.guava:guava", version.ref = "guava" }
@@ -84,7 +89,7 @@ picasso = { group = "com.squareup.picasso", name = "picasso", version.ref = "pic
 prettytime = { group = "org.ocpsoft.prettytime", name = "prettytime", version.ref = "prettytime" }
 libphonenumber-android = { group = "io.michaelrocks", name = "libphonenumber-android", version.ref = "libphonenumber" }
 
-androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom-alpha", version.ref = "compose-bom" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }

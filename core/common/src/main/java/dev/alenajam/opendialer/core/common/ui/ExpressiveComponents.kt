@@ -1,11 +1,12 @@
 package dev.alenajam.opendialer.core.common.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,23 +40,30 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.alenajam.opendialer.core.common.ui.ExpressiveFloatingActionButton
-import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * Full-width pill search field used by the home surface and the contacts destination.
@@ -214,7 +222,11 @@ data class ExpressiveNavItem(
 )
 
 /**
- * Bottom navigation with a single tonal pill that slides between destinations.
+ * Material 3 Expressive floating capsule navigation bar with jelly-like spring animations.
+ *
+ * The active tonal pill uses staggered leading and trailing edge springs so it stretches while
+ * travelling between destinations and settles with a gentle squash-and-bounce. All animated
+ * transforms are read inside draw or [graphicsLayer] lambda modifiers to avoid recompositions.
  */
 @Composable
 fun ExpressiveNavigationBar(
@@ -225,88 +237,224 @@ fun ExpressiveNavigationBar(
 ) {
     if (items.isEmpty()) return
     val reduceMotion = LocalReduceMotion.current
+    val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+    val pillColor = MaterialTheme.colorScheme.tertiaryContainer
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = ExpressiveShapes.navBar,
-        color = warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerLow, amount = 0.18f),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-    ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
-            val itemWidth = maxWidth / items.size
-            val targetOffset = itemWidth * selectedIndex.coerceIn(0, items.lastIndex)
-            val offset by animateDpAsState(
-                targetValue = targetOffset,
-                animationSpec = if (reduceMotion) {
-                    snap()
+    // Normalized edge positions in tab-index units (e.g. tab 1 spans [1f, 2f]).
+    val startEdge = remember { Animatable(safeIndex.toFloat()) }
+    val endEdge = remember { Animatable(safeIndex + 1f) }
+    val pillSquash = remember { Animatable(0f) }
+    var previousIndex by remember { mutableIntStateOf(safeIndex) }
+
+    LaunchedEffect(safeIndex, reduceMotion) {
+        val targetStart = safeIndex.toFloat()
+        val targetEnd = safeIndex + 1f
+        if (reduceMotion) {
+            startEdge.snapTo(targetStart)
+            endEdge.snapTo(targetEnd)
+            pillSquash.snapTo(0f)
+            previousIndex = safeIndex
+            return@LaunchedEffect
+        }
+        val movingForward = safeIndex >= previousIndex
+        val distance = abs(safeIndex - previousIndex).coerceAtLeast(1)
+        previousIndex = safeIndex
+
+        launch {
+            startEdge.animateTo(
+                targetValue = targetStart,
+                animationSpec = if (movingForward) {
+                    ExpressiveMotion.jellySpatial()
                 } else {
-                    ExpressiveMotion.defaultSpatial()
+                    ExpressiveMotion.bouncySpatial()
                 },
-                label = "navigationPill"
             )
-
-            Box(
-                modifier = Modifier
-                    .offset {
-                        // Read the animated pill offset during placement so switching
-                        // destinations doesn't recompose every navigation item per frame.
-                        IntOffset(offset.roundToPx(), 0)
-                    }
-                    .width(itemWidth)
-                    .height(56.dp)
-                    .clip(ExpressiveShapes.pill)
-                    .background(MaterialTheme.colorScheme.tertiaryContainer)
+        }
+        launch {
+            endEdge.animateTo(
+                targetValue = targetEnd,
+                animationSpec = if (movingForward) {
+                    ExpressiveMotion.bouncySpatial()
+                } else {
+                    ExpressiveMotion.jellySpatial()
+                },
             )
+        }
+        launch {
+            pillSquash.snapTo((0.06f * distance).coerceAtMost(0.14f))
+            pillSquash.animateTo(
+                targetValue = 0f,
+                animationSpec = ExpressiveMotion.jellySpatial(),
+            )
+        }
+    }
 
-            Row(
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = ExpressiveShapes.navBar,
+            color = warmTonalSurface(MaterialTheme.colorScheme.surfaceContainerHigh, amount = 0.22f),
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+        ) {
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
-                items.forEachIndexed { index, item ->
-                    val isSelected = index == selectedIndex
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        animationSpec = ExpressiveMotion.fastEffects(),
-                        label = "navigationContent"
-                    )
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(ExpressiveShapes.pill)
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.Tab,
-                                onClick = { onSelected(index) }
+                val itemCount = items.size.toFloat()
+
+                // Active jelly pill drawn directly inside drawBehind so spring frames never
+                // trigger recomposition or relayout of the navigation destinations.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp)
+                        .drawBehind {
+                            val slotWidth = size.width / itemCount
+                            val leftPx = (startEdge.value * slotWidth).coerceIn(0f, size.width)
+                            val rightPx = (endEdge.value * slotWidth).coerceIn(leftPx, size.width)
+                            val rawWidth = (rightPx - leftPx).coerceAtLeast(slotWidth * 0.5f)
+                            val squash = pillSquash.value
+                            val heightScale = (1f - squash).coerceIn(0.84f, 1.08f)
+                            val drawnHeight = size.height * heightScale
+                            val topPx = (size.height - drawnHeight) / 2f
+                            drawRoundRect(
+                                color = pillColor,
+                                topLeft = Offset(leftPx, topPx),
+                                size = Size(rawWidth, drawnHeight),
+                                cornerRadius = CornerRadius(drawnHeight / 2f, drawnHeight / 2f),
                             )
-                    ) {
-                        AppIcon(
-                            icon = if (isSelected) item.selectedIcon else item.icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = contentColor
+                        }
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp),
+                ) {
+                    items.forEachIndexed { index, item ->
+                        val isSelected = index == safeIndex
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val pressed by interactionSource.collectIsPressedAsState()
+
+                        val pressScaleX = animateFloatAsState(
+                            targetValue = if (pressed && !reduceMotion) 1.07f else 1f,
+                            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.jellySpatial(),
+                            label = "navItemPressScaleX",
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = item.label,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
-                            color = contentColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        val pressScaleY = animateFloatAsState(
+                            targetValue = if (pressed && !reduceMotion) 0.90f else 1f,
+                            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.jellySpatial(),
+                            label = "navItemPressScaleY",
                         )
+                        val iconBounce = remember { Animatable(if (isSelected) 1f else 0.94f) }
+                        val iconLiftPx = remember { Animatable(0f) }
+
+                        LaunchedEffect(isSelected, reduceMotion) {
+                            if (reduceMotion) {
+                                iconBounce.snapTo(1f)
+                                iconLiftPx.snapTo(0f)
+                                return@LaunchedEffect
+                            }
+                            if (isSelected) {
+                                launch {
+                                    iconBounce.snapTo(0.82f)
+                                    iconBounce.animateTo(
+                                        targetValue = 1.06f,
+                                        animationSpec = ExpressiveMotion.jellySpatial(),
+                                    )
+                                }
+                                launch {
+                                    iconLiftPx.snapTo(5f)
+                                    iconLiftPx.animateTo(
+                                        targetValue = -1.5f,
+                                        animationSpec = ExpressiveMotion.jellySpatial(),
+                                    )
+                                }
+                            } else {
+                                launch {
+                                    iconBounce.animateTo(
+                                        targetValue = 0.94f,
+                                        animationSpec = ExpressiveMotion.fastSpatial(),
+                                    )
+                                }
+                                launch {
+                                    iconLiftPx.animateTo(
+                                        targetValue = 0f,
+                                        animationSpec = ExpressiveMotion.fastSpatial(),
+                                    )
+                                }
+                            }
+                        }
+
+                        val contentColor by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.defaultEffects(),
+                            label = "navigationContent"
+                        )
+                        val labelScale = animateFloatAsState(
+                            targetValue = if (isSelected && !reduceMotion) 1.04f else 1f,
+                            animationSpec = if (reduceMotion) snap() else ExpressiveMotion.bouncySpatial(),
+                            label = "navLabelScale",
+                        )
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .graphicsLayer {
+                                    scaleX = pressScaleX.value
+                                    scaleY = pressScaleY.value
+                                }
+                                .clip(ExpressiveShapes.pill)
+                                .selectable(
+                                    selected = isSelected,
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    role = Role.Tab,
+                                    onClick = { onSelected(index) }
+                                )
+                        ) {
+                            AppIcon(
+                                icon = if (isSelected) item.selectedIcon else item.icon,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .graphicsLayer {
+                                        val s = iconBounce.value
+                                        scaleX = s
+                                        scaleY = s
+                                        translationY = iconLiftPx.value
+                                    },
+                                tint = contentColor
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                                color = contentColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.graphicsLayer {
+                                    val ls = labelScale.value
+                                    scaleX = ls
+                                    scaleY = ls
+                                }
+                            )
+                        }
                     }
                 }
             }
