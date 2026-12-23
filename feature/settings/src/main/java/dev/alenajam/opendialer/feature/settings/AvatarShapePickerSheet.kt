@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,17 +19,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeGridPicker
+import dev.alenajam.opendialer.core.common.ui.AvatarShapeLivePreview
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeStore
 import dev.alenajam.opendialer.core.common.ui.rememberContactAvatarShape
 import kotlinx.coroutines.launch
 
 /**
- * Bottom-sheet picker that lets the user choose the contact avatar clip shape.
- * The visual grid is shared with onboarding, and the choice is persisted with DataStore
- * immediately so every avatar on screen updates through the avatar shape composition local.
+ * Bottom-sheet picker that lets the user choose the contact avatar clip shape with a pinned live
+ * top preview above the scrollable 3-column grid.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,19 +45,21 @@ fun AvatarShapePickerSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 8.dp),
         ) {
             Text(
                 text = stringResource(R.string.contact_avatar_shape_picker_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.contact_avatar_shape_description),
                 style = MaterialTheme.typography.bodyMedium,
@@ -63,18 +67,21 @@ fun AvatarShapePickerSheet(
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            AvatarShapeLivePreview(selectedShape = selectedShape)
+            Spacer(modifier = Modifier.height(16.dp))
             AvatarShapeGridPicker(
                 selectedShape = selectedShape,
+                showLivePreview = false,
                 onShapeSelected = { shape ->
                     scope.launch { AvatarShapeStore.setShape(context, shape) }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp)
+                    .heightIn(max = 360.dp)
                     .verticalScroll(rememberScrollState()),
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }

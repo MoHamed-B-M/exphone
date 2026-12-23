@@ -35,6 +35,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -730,7 +732,8 @@ private fun CallingCardContactPickerSheet(
     var hasPermission by remember {
         mutableStateOf(PermissionUtils.hasSearchPermission(context))
     }
-    var query by remember { mutableStateOf("") }
+    val queryState = rememberTextFieldState()
+    val query = queryState.text.toString()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -810,13 +813,12 @@ private fun CallingCardContactPickerSheet(
 
                 else -> {
                     TextField(
-                        value = query,
-                        onValueChange = { query = it },
+                        state = queryState,
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text(stringResource(R.string.calling_card_contact_search_placeholder))
                         },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         shape = RoundedCornerShape(50),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

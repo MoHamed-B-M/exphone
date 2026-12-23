@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.SwapCalls
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material.icons.rounded.Check
@@ -199,6 +200,7 @@ data class AppIcons(
     val camera: IconSource = IconSource.Vector(Icons.Outlined.PhotoCamera),
     val gallery: IconSource = IconSource.Vector(Icons.Outlined.PhotoLibrary),
     val relaunch: IconSource = IconSource.Vector(Icons.Outlined.Refresh),
+    val systemUpdate: IconSource = IconSource.Vector(Icons.Outlined.SystemUpdate),
     val chevronRight: IconSource = IconSource.Vector(Icons.AutoMirrored.Outlined.KeyboardArrowRight)
 )
 

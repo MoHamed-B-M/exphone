@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import android.app.Activity
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,7 +42,8 @@ import dev.alenajam.opendialer.core.common.ui.CallingCardKey
 import dev.alenajam.opendialer.core.common.ui.LocalCallingCardState
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColors
-import dev.alenajam.opendialer.core.common.ui.resolveCallBackgroundUri
+import dev.alenajam.opendialer.core.common.ui.rememberContactGradientPalette
+import dev.alenajam.opendialer.core.common.ui.resolveCustomCallBackgroundUri
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,46 +103,52 @@ internal fun InCallScreen(
         // Null while the feature is disabled/undeveloped or when this caller has no saved card,
         // which is the signal to keep the normal call UI untouched.
         val callingCard = callingCardState.cardForCall(callingCardKey)
-        val customOrContactBackgroundUri = remember(
-            appearanceState.customBackgroundImagePath,
-            appearanceState.useContactImageBlur,
-            uiState.callerImageUri,
-        ) {
-            resolveCallBackgroundUri(
-                customBackgroundImagePath = appearanceState.customBackgroundImagePath,
-                callerImageUri = uiState.callerImageUri,
-                useContactImageBlur = appearanceState.useContactImageBlur,
-            )
+        val callerPhotoUri = remember(uiState.callerImageUri) {
+            uiState.callerImageUri
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { Uri.parse(it) }.getOrNull() }
         }
-        // True only when a real image or active calling-card backdrop is actually rendered behind
-        // the call UI. False on the default theme surface.
+        val useContactGradient = (appearanceState.showContactPhoto || appearanceState.useContactImageBlur) &&
+            callerPhotoUri != null
+        val contactPalette = rememberContactGradientPalette(
+            if (useContactGradient) callerPhotoUri else null
+        )
+        val customBackgroundUri = remember(appearanceState.customBackgroundImagePath) {
+            resolveCustomCallBackgroundUri(appearanceState.customBackgroundImagePath)
+        }
+        val fallbackImageUri = if (contactPalette == null) customBackgroundUri else null
         val hasRenderedImageBackground = remember(
             callingCard,
             uiState.callerImageUri,
-            customOrContactBackgroundUri,
+            contactPalette,
+            fallbackImageUri,
         ) {
-            customOrContactBackgroundUri != null ||
+            contactPalette != null ||
+                fallbackImageUri != null ||
                 hasRenderableCallBackground(callingCard, uiState.callerImageUri)
         }
         val hasActiveImageBackground = hasRenderedImageBackground || callingCard != null
         val useLightForeground = hasActiveImageBackground
-        val lightStatusBarIcons = if (hasActiveImageBackground) {
+        val lightSystemBarIcons = if (hasActiveImageBackground) {
             false
         } else {
             MaterialTheme.colorScheme.background.luminance() > 0.5f
         }
         val view = LocalView.current
         if (!view.isInEditMode) {
-            DisposableEffect(view, lightStatusBarIcons) {
+            DisposableEffect(view, lightSystemBarIcons) {
                 val window = (view.context as? Activity)?.window
                 val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-                val previous = controller?.isAppearanceLightStatusBars
+                val previousStatus = controller?.isAppearanceLightStatusBars
+                val previousNav = controller?.isAppearanceLightNavigationBars
                 if (controller != null) {
-                    controller.isAppearanceLightStatusBars = lightStatusBarIcons
+                    controller.isAppearanceLightStatusBars = lightSystemBarIcons
+                    controller.isAppearanceLightNavigationBars = lightSystemBarIcons
                 }
                 onDispose {
-                    if (controller != null && previous != null) {
-                        controller.isAppearanceLightStatusBars = previous
+                    if (controller != null) {
+                        if (previousStatus != null) controller.isAppearanceLightStatusBars = previousStatus
+                        if (previousNav != null) controller.isAppearanceLightNavigationBars = previousNav
                     }
                 }
             }
@@ -182,9 +190,10 @@ internal fun InCallScreen(
                 )
             } else {
                 CallBackgroundLayer(
-                    imageUri = customOrContactBackgroundUri,
+                    imageUri = fallbackImageUri,
                     blurDp = appearanceState.sanitizedBlurDp.dp,
                     dimAlpha = appearanceState.sanitizedDimAlpha,
+                    contactPalette = contactPalette,
                     defaultAccent = backgroundAccent,
                     modifier = Modifier.fillMaxSize(),
                 )

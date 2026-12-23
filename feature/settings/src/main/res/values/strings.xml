@@ -67,9 +67,9 @@
     <string name="call_background_pick_image" comment="Action button that opens the photo picker to select a call background image.">Choose</string>
     <string name="call_background_remove_image" comment="Action button that removes the custom call background image.">Remove</string>
     <string name="call_show_contact_photo" comment="Settings toggle controlling whether the caller photo is displayed inside the avatar shape.">Show contact photo</string>
-    <string name="call_show_contact_photo_description" comment="Settings summary for showing the caller photo inside the avatar shape.">Display the caller photo inside your selected avatar shape</string>
-    <string name="call_use_contact_image_blur" comment="Settings toggle for using the caller contact photo as the blurred call screen backdrop.">Use contact image blur</string>
-    <string name="call_use_contact_image_blur_description" comment="Settings summary for using the caller contact photo as a blurred full-screen background.">Render the caller photo behind the call UI when available</string>
+    <string name="call_show_contact_photo_description" comment="Settings summary for showing the caller photo and its blurred color gradient.">Display the caller photo and blend its colors into a blurred backdrop</string>
+    <string name="call_use_contact_image_blur" comment="Settings toggle for using the caller contact photo colors as a blurred gradient backdrop.">Use contact image blur</string>
+    <string name="call_use_contact_image_blur_description" comment="Settings summary for always using a blurred contact-color gradient behind calls.">Extract dominant colors from the caller photo for a soft blurred gradient</string>
     <string name="call_background_blur" comment="Slider label for adjusting call screen background blur radius.">Background blur</string>
     <string name="call_background_blur_value" comment="Formatted blur radius value. %1$d is the blur radius in dp.">%1$d dp</string>
     <string name="call_background_blur_fallback_hint" comment="Hint explaining that older Android versions use a soft scrim instead of hardware blur.">Soft scrim fallback is active on this Android version</string>

@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
@@ -131,19 +133,17 @@ private fun EditQuickResponseDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
-    var response by remember(initialResponse) { mutableStateOf(initialResponse) }
-    val trimmedResponse = response.trim()
+    val responseState = remember(initialResponse) { TextFieldState(initialResponse) }
+    val trimmedResponse = responseState.text.toString().trim()
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_quick_response)) },
         text = {
             OutlinedTextField(
-                value = response,
-                onValueChange = { response = it },
+                state = responseState,
                 label = { Text(stringResource(R.string.quick_response)) },
-                singleLine = false,
-                minLines = 3,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                 modifier = Modifier.fillMaxWidth()
             )
         },

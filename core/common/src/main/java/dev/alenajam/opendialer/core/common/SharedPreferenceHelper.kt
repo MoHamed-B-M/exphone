@@ -101,7 +101,7 @@ object SharedPreferenceHelper {
     }
 
     fun isDynamicColorEnabled(context: Context): Boolean =
-        getSharedPreferences(context).getBoolean(KEY_SETTING_DYNAMIC_COLOR, false)
+        getSharedPreferences(context).getBoolean(KEY_SETTING_DYNAMIC_COLOR, true)
 
     fun setDynamicColorEnabled(context: Context, enabled: Boolean) {
         getSharedPreferences(context)

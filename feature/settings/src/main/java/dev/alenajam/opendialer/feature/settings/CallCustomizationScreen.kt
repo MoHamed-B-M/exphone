@@ -1,10 +1,8 @@
 package dev.alenajam.opendialer.feature.settings
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,13 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,13 +45,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import dev.alenajam.opendialer.core.common.CallingCardImageStore
 import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.InCallAppearanceState
 import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.CallBackgroundLayer
+import dev.alenajam.opendialer.core.common.ui.ContactGradientPalette
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
@@ -67,8 +60,9 @@ import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
+import dev.alenajam.opendialer.core.common.ui.rememberContactGradientPalette
+import dev.alenajam.opendialer.core.common.ui.resolveCustomCallBackgroundUri
 import dev.alenajam.opendialer.core.common.ui.supportsRenderEffectBlur
-import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -231,20 +225,33 @@ fun CallCustomizationScreen(
  */
 @Composable
 private fun CallCustomizationPreview(state: InCallAppearanceState) {
-    val context = LocalContext.current
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
     val sampleName = stringResource(R.string.call_preview_name)
     val sampleNumber = stringResource(R.string.call_preview_number)
 
     val customImageUri = remember(state.customBackgroundImagePath) {
-        state.customBackgroundImagePath
-            ?.takeIf { it.isNotBlank() }
-            ?.let(::File)
-            ?.takeIf { it.exists() }
-            ?.let(Uri::fromFile)
+        resolveCustomCallBackgroundUri(state.customBackgroundImagePath)
     }
-    val hasActiveImageBackground = customImageUri != null || state.useContactImageBlur
+    val wantsPaletteGradient = state.useContactImageBlur || (customImageUri == null && state.showContactPhoto)
+    val extractedPalette = rememberContactGradientPalette(
+        if (state.useContactImageBlur) customImageUri else null
+    )
+    val representativePalette = remember(colors.primary, colors.tertiary, colors.secondary, colors.primaryContainer) {
+        ContactGradientPalette(
+            top = colors.primary,
+            middle = colors.tertiary,
+            bottom = colors.secondary,
+            glow = colors.primaryContainer,
+        )
+    }
+    val activePalette = if (wantsPaletteGradient) {
+        extractedPalette ?: representativePalette
+    } else {
+        null
+    }
+    val activeImageUri = if (activePalette == null) customImageUri else null
+    val hasActiveImageBackground = activePalette != null || activeImageUri != null
     val foregroundColor = if (hasActiveImageBackground) Color.White else colors.onSurface
     val secondaryColor = if (hasActiveImageBackground) {
         Color.White.copy(alpha = 0.85f)
@@ -257,14 +264,6 @@ private fun CallCustomizationPreview(state: InCallAppearanceState) {
         colors.surfaceContainerHigh
     }
     val buttonSize = state.buttonSize
-    val blurDp = state.sanitizedBlurDp
-    val dimAlpha = state.sanitizedDimAlpha
-    val effectiveScrimAlpha = if (supportsRenderEffectBlur) {
-        dimAlpha
-    } else {
-        (dimAlpha + (blurDp / InCallAppearanceState.MAX_BACKGROUND_BLUR_DP) * 0.28f)
-            .coerceAtMost(0.88f)
-    }
 
     Surface(
         modifier = Modifier
@@ -281,79 +280,13 @@ private fun CallCustomizationPreview(state: InCallAppearanceState) {
                 .fillMaxSize()
                 .clip(RoundedCornerShape(28.dp)),
         ) {
-            if (hasActiveImageBackground) {
-                val blurModifier = if (supportsRenderEffectBlur && blurDp > 0f) {
-                    Modifier.blur(
-                        radius = blurDp.dp,
-                        edgeTreatment = BlurredEdgeTreatment.Rectangle,
-                    )
-                } else {
-                    Modifier
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(blurModifier),
-                ) {
-                    if (customImageUri != null) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(context)
-                                .data(customImageUri)
-                                .crossfade(true)
-                                .build(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        // Representative blurred contact artwork when "Use contact image blur"
-                        // is previewed without a picked custom photo.
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            colors.primary,
-                                            colors.tertiary,
-                                            colors.secondary,
-                                        )
-                                    )
-                                ),
-                        )
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            drawCircle(
-                                color = Color.White.copy(alpha = 0.30f),
-                                radius = size.minDimension * 0.44f,
-                                center = Offset(size.width * 0.22f, size.height * 0.24f),
-                            )
-                            drawCircle(
-                                color = Color.Black.copy(alpha = 0.22f),
-                                radius = size.minDimension * 0.50f,
-                                center = Offset(size.width * 0.85f, size.height * 0.78f),
-                            )
-                        }
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = effectiveScrimAlpha)),
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    colors.surfaceContainer,
-                                    colors.surfaceContainerLow,
-                                )
-                            )
-                        ),
-                )
-            }
+            CallBackgroundLayer(
+                imageUri = activeImageUri,
+                blurDp = state.sanitizedBlurDp.dp,
+                dimAlpha = state.sanitizedDimAlpha,
+                contactPalette = activePalette,
+                defaultAccent = colors.primary,
+            )
 
             Column(
                 modifier = Modifier

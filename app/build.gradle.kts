@@ -6,14 +6,14 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.baselineprofile)
 }
 
-// Firebase is used for production telemetry, but local debug builds should not
-// require credentials that are intentionally excluded from source control.
+// Firebase and Crashlytics mapping upload are used for production telemetry when credentials
+// are supplied, while local builds should not require git-ignored google-services.json.
 if (file("google-services.json").isFile) {
     apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 val appVersionName = providers.gradleProperty("appVersionName").orNull

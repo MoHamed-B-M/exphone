@@ -32,6 +32,7 @@
     <string name="onboarding_permission_contacts" comment="Onboarding permission label for contacts.">Contacts</string>
     <string name="onboarding_permission_call_log" comment="Onboarding permission label for call log.">Call log</string>
     <string name="onboarding_permission_phone" comment="Onboarding permission label for phone/call state.">Phone</string>
+    <string name="onboarding_permission_notifications" comment="Onboarding permission label for incoming call notifications.">Notifications</string>
     <string name="onboarding_permission_granted" comment="Onboarding permission status chip: granted.">Granted</string>
     <string name="onboarding_permission_needed" comment="Onboarding permission status chip: not yet granted.">Needed</string>
     <string name="onboarding_permission_denied" comment="Onboarding permission status chip: denied.">Denied</string>
@@ -41,11 +42,19 @@
     <string name="onboarding_set_default_dialer" comment="Onboarding button to set the default dialer.">Set as default</string>
     <string name="onboarding_call_screening_title" comment="Onboarding call screening page title.">Call screening</string>
     <string name="onboarding_call_screening_body" comment="Onboarding call screening page explanation.">Screen unknown callers against your local blocked and spam lists. You can change this later in Settings.</string>
-    <string name="onboarding_enable_call_screening" comment="Onboarding toggle to enable call screening.">Enable call screening</string>
+    <string name="onboarding_enable_call_screening" comment="Onboarding toggle to block unknown callers.">Block unknown callers</string>
+    <string name="onboarding_enable_call_screening_hint" comment="Short hint under the onboarding call screening switch.">Silence calls from numbers not in your contacts</string>
     <string name="onboarding_avatar_shape_title" comment="Onboarding avatar shape page title.">Avatar shape</string>
     <string name="onboarding_avatar_shape_body" comment="Onboarding avatar shape page explanation.">Pick the shape contact avatars are clipped to across the dialer.</string>
     <string name="onboarding_ready_title" comment="Onboarding ready page title.">All set</string>
     <string name="onboarding_ready_body" comment="Onboarding ready page explanation.">Tap Get started to open the dialer. You can revisit this flow anytime from Settings.</string>
+    <string name="onboarding_step_label" comment="Progress label showing current onboarding step. %1$d is current step, %2$d is total steps.">Step %1$d of %2$d</string>
+    <string name="onboarding_eyebrow_welcome" comment="Small accent label above the onboarding welcome headline.">Material 3 Expressive</string>
+    <string name="onboarding_eyebrow_permissions" comment="Small accent label above the onboarding permissions headline.">Privacy first</string>
+    <string name="onboarding_eyebrow_default_dialer" comment="Small accent label above the onboarding default dialer headline.">Ready to call</string>
+    <string name="onboarding_eyebrow_call_screening" comment="Small accent label above the onboarding call screening headline.">Stay protected</string>
+    <string name="onboarding_eyebrow_avatar_shape" comment="Small accent label above the onboarding avatar shape headline.">Make it yours</string>
+    <string name="onboarding_eyebrow_ready" comment="Small accent label above the onboarding ready headline.">Ready to go</string>
     <string name="onboarding_skip" comment="Onboarding skip action.">Skip</string>
     <string name="onboarding_back" comment="Onboarding back action.">Back</string>
     <string name="onboarding_next" comment="Onboarding next action.">Next</string>

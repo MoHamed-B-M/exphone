@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.core.common
 
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
@@ -72,6 +73,7 @@ enum class InCallButtonSize(
 }
 
 /** Snapshot of the in-call appearance settings, observed by both settings and call screens. */
+@Immutable
 data class InCallAppearanceState(
     val buttonSize: InCallButtonSize = InCallButtonSize.MEDIUM,
     val backgroundBlurDp: Float = DEFAULT_BACKGROUND_BLUR_DP,

@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -227,38 +229,60 @@ internal fun ContactFastScroller(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val layoutInfo = listState.layoutInfo
-    val visibleItemCount = layoutInfo.visibleItemsInfo.size
-    val totalItemCount = layoutInfo.totalItemsCount
-    if (totalItemCount <= 12 || totalItemCount <= visibleItemCount * 2) return
+    val totalItemCount by remember(listState) {
+        derivedStateOf { listState.layoutInfo.totalItemsCount }
+    }
+    val visibleItemCount by remember(listState) {
+        derivedStateOf { listState.layoutInfo.visibleItemsInfo.size }
+    }
+    val shouldShow by remember {
+        derivedStateOf { totalItemCount > 12 && totalItemCount > visibleItemCount * 2 }
+    }
+    if (!shouldShow) return
 
-    val position = (listState.firstVisibleItemIndex.toFloat() /
-        (totalItemCount - visibleItemCount).coerceAtLeast(1)).coerceIn(0f, 1f)
+    val position by remember(listState) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val scrollable = (info.totalItemsCount - info.visibleItemsInfo.size).coerceAtLeast(1)
+            (listState.firstVisibleItemIndex.toFloat() / scrollable).coerceIn(0f, 1f)
+        }
+    }
     val scope = rememberCoroutineScope()
     BoxWithConstraints(
         modifier = modifier
             .width(40.dp)
             .fillMaxHeight()
             .semantics { this.contentDescription = contentDescription }
-            .pointerInput(Unit) {
+            .pointerInput(listState) {
                 detectDragGestures(
                     onDragStart = { offset ->
-                        scope.launch { listState.requestScrollToItem((offset.y / size.height * (totalItemCount - visibleItemCount).coerceAtLeast(0)).roundToInt()) }
+                        val info = listState.layoutInfo
+                        val scrollable = (info.totalItemsCount - info.visibleItemsInfo.size).coerceAtLeast(0)
+                        val target = (offset.y / size.height.coerceAtLeast(1) * scrollable).roundToInt()
+                        scope.launch { listState.requestScrollToItem(target) }
                     },
                     onDrag = { change, _ ->
-                        scope.launch { listState.requestScrollToItem((change.position.y / size.height * (totalItemCount - visibleItemCount).coerceAtLeast(0)).roundToInt()) }
+                        val info = listState.layoutInfo
+                        val scrollable = (info.totalItemsCount - info.visibleItemsInfo.size).coerceAtLeast(0)
+                        val target = (change.position.y / size.height.coerceAtLeast(1) * scrollable).roundToInt()
+                        scope.launch { listState.requestScrollToItem(target) }
                     },
                 )
             },
     ) {
-        val thumbHeight = (maxHeight * (visibleItemCount.toFloat() / totalItemCount)).coerceIn(48.dp, maxHeight)
+        val maxScrollHeight = maxHeight
+        val thumbHeight = remember(maxScrollHeight, visibleItemCount, totalItemCount) {
+            (maxScrollHeight * (visibleItemCount.toFloat() / totalItemCount.coerceAtLeast(1)))
+                .coerceIn(48.dp, maxScrollHeight)
+        }
+        val availableTrack = (maxScrollHeight - thumbHeight).coerceAtLeast(0.dp)
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(vertical = 8.dp)
                 .width(6.dp)
                 .height(thumbHeight)
-                .offset(y = (maxHeight - thumbHeight).coerceAtLeast(0.dp) * position)
+                .offset { IntOffset(x = 0, y = (availableTrack.toPx() * position).roundToInt()) }
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
         )

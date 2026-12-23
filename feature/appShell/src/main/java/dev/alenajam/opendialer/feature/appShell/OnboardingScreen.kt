@@ -1,10 +1,28 @@
 package dev.alenajam.opendialer.feature.appShell
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +31,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,18 +58,31 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.SharedPreferencesCallScreeningPreferences
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeGridPicker
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeStore
+import dev.alenajam.opendialer.core.common.ui.ContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
-import dev.alenajam.opendialer.core.common.ui.ExpressiveOutlinedButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
+import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
+import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.expressivePressScale
 import dev.alenajam.opendialer.core.common.ui.rememberContactAvatarShape
 import kotlinx.coroutines.launch
 
@@ -54,17 +92,8 @@ private const val PAGE_DEFAULT_DIALER = 2
 private const val PAGE_CALL_SCREENING = 3
 private const val PAGE_AVATAR_SHAPE = 4
 private const val PAGE_READY = 5
+private const val PAGE_COUNT = 6
 
-private val PAGE_TITLES = intArrayOf(
-    R.string.onboarding_welcome_title,
-    R.string.onboarding_permissions_title,
-    R.string.onboarding_default_dialer_title,
-    R.string.onboarding_call_screening_title,
-    R.string.onboarding_avatar_shape_title,
-    R.string.onboarding_ready_title,
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
     onComplete: () -> Unit,
@@ -74,440 +103,957 @@ fun OnboardingScreen(
     onEnableFullScreenIntent: () -> Unit,
 ) {
     val context = LocalContext.current
-    val appName = stringResource(R.string.app_name)
-    val icons = LocalAppIcons.current
-    val screening = SharedPreferencesCallScreeningPreferences(context)
+    val scope = rememberCoroutineScope()
+    val colors = MaterialTheme.colorScheme
+    val reduceMotion = LocalReduceMotion.current
+    val screening = remember(context) { SharedPreferencesCallScreeningPreferences(context) }
 
-    var page by remember { mutableStateOf(PAGE_WELCOME) }
-    var permissionGranted by remember { mutableStateOf(false) }
+    val pagerState = rememberPagerState(initialPage = PAGE_WELCOME, pageCount = { PAGE_COUNT })
+
+    var contactsGranted by remember { mutableStateOf(PermissionUtils.hasContactsPermission(context)) }
+    var callLogGranted by remember { mutableStateOf(PermissionUtils.hasRecentsPermission(context)) }
+    var phoneGranted by remember { mutableStateOf(PermissionUtils.hasMakeCallPermission(context)) }
+    var notificationsGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
+    var permissionsRequested by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        val allGranted = results.values.all { it == true }
-        if (allGranted) {
-            permissionGranted = true
-        }
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        permissionsRequested = true
+        contactsGranted = PermissionUtils.hasContactsPermission(context)
+        callLogGranted = PermissionUtils.hasRecentsPermission(context)
+        phoneGranted = PermissionUtils.hasMakeCallPermission(context)
+        notificationsGranted = hasNotificationPermission(context)
     }
 
     LaunchedEffect(Unit) {
-        permissionGranted = PermissionUtils.hasContactsPermission(context) &&
-            PermissionUtils.hasRecentsPermission(context) &&
-            PermissionUtils.hasMakeCallPermission(context)
+        contactsGranted = PermissionUtils.hasContactsPermission(context)
+        callLogGranted = PermissionUtils.hasRecentsPermission(context)
+        phoneGranted = PermissionUtils.hasMakeCallPermission(context)
+        notificationsGranted = hasNotificationPermission(context)
     }
 
-    val canGrant = !permissionGranted
+    val needsNotificationsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val allPermissionsGranted = contactsGranted && callLogGranted && phoneGranted &&
+        (!needsNotificationsPermission || notificationsGranted)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(PAGE_TITLES[page])) },
-                colors = androidx.compose.material3.TopAppBarDefaults.mediumTopAppBarColors(
-                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
-                ),
-                actions = {
-                    if (page != PAGE_READY) {
-                        ExpressiveOutlinedButton(
-                            onClick = { onComplete() },
-                            modifier = Modifier.padding(end = 8.dp),
-                        ) {
-                            Text(text = stringResource(R.string.onboarding_skip))
-                        }
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
+    val goToPage: (Int) -> Unit = { target ->
+        scope.launch {
+            val coerced = target.coerceIn(0, PAGE_COUNT - 1)
+            if (reduceMotion) {
+                pagerState.scrollToPage(coerced)
+            } else {
+                pagerState.animateScrollToPage(
+                    page = coerced,
+                    animationSpec = ExpressiveMotion.slowSpatial(),
+                )
+            }
+        }
+    }
+
+    BackHandler(enabled = pagerState.currentPage > PAGE_WELCOME) {
+        goToPage(pagerState.currentPage - 1)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.surface)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.primaryContainer.copy(alpha = 0.24f),
+                        Color.Transparent,
+                        colors.tertiaryContainer.copy(alpha = 0.18f),
+                    )
+                )
+            ),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .statusBarsPadding()
+                .navigationBarsPadding(),
         ) {
-            Box(
+            // Top bar with subtle step indicator and non-blocking Skip action
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.surfaceContainerHigh.copy(alpha = 0.8f),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.onboarding_step_label,
+                            pagerState.currentPage + 1,
+                            PAGE_COUNT,
+                        ),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = pagerState.currentPage != PAGE_READY,
+                    enter = fadeIn(if (reduceMotion) snap() else ExpressiveMotion.fastEffects()),
+                    exit = fadeOut(if (reduceMotion) snap() else ExpressiveMotion.fastEffects()),
+                ) {
+                    ExpressiveTextButton(onClick = onComplete) {
+                        Text(
+                            text = stringResource(R.string.onboarding_skip),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
+                }
+            }
+
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                AnimatedContent(
-                    targetState = page,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { targetPage ->
-                    when (targetPage) {
-                        PAGE_WELCOME -> WelcomePage(appName = appName)
-                        PAGE_PERMISSIONS -> PermissionsPage(
-                            granted = permissionGranted,
-                            canGrant = canGrant,
-                            onGrant = {
-                                permissionLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.READ_CONTACTS,
-                                        Manifest.permission.WRITE_CONTACTS,
-                                        Manifest.permission.READ_CALL_LOG,
-                                        Manifest.permission.WRITE_CALL_LOG,
-                                        Manifest.permission.CALL_PHONE,
-                                        Manifest.permission.READ_PHONE_STATE
-                                    )
-                                )
-                            },
-                        )
-
-                        PAGE_DEFAULT_DIALER -> DefaultDialerPage(
-                            isDefault = isDefaultPhoneApp,
-                            hasFullScreen = hasFullScreenIntentAccess,
-                            onSetAsDefault = onSetAsDefault,
-                            onEnableFullScreen = onEnableFullScreenIntent,
-                        )
-
-                        PAGE_CALL_SCREENING -> CallScreeningPage(
-                            enabled = screening.isBlockUnknownCallersEnabled(),
-                            onEnabledChange = { screening.setBlockUnknownCallersEnabled(it) },
-                        )
-
-                        PAGE_AVATAR_SHAPE -> AvatarShapePage()
-                        PAGE_READY -> ReadyPage(appName = appName)
-                    }
+                userScrollEnabled = true,
+            ) { currentPage ->
+                val isCurrent = pagerState.currentPage == currentPage
+                when (currentPage) {
+                    PAGE_WELCOME -> WelcomeStep(isVisible = isCurrent)
+                    PAGE_PERMISSIONS -> PermissionsStep(
+                        isVisible = isCurrent,
+                        contactsGranted = contactsGranted,
+                        callLogGranted = callLogGranted,
+                        phoneGranted = phoneGranted,
+                        notificationsGranted = notificationsGranted,
+                        showNotifications = needsNotificationsPermission,
+                        wasRequested = permissionsRequested,
+                        allGranted = allPermissionsGranted,
+                        onGrantClick = {
+                            val requested = buildList {
+                                add(Manifest.permission.READ_CONTACTS)
+                                add(Manifest.permission.READ_CALL_LOG)
+                                add(Manifest.permission.WRITE_CALL_LOG)
+                                add(Manifest.permission.CALL_PHONE)
+                                add(Manifest.permission.READ_PHONE_STATE)
+                                add(Manifest.permission.ANSWER_PHONE_CALLS)
+                                if (needsNotificationsPermission) {
+                                    add(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                            }.toTypedArray()
+                            permissionLauncher.launch(requested)
+                        },
+                    )
+                    PAGE_DEFAULT_DIALER -> DefaultDialerStep(
+                        isVisible = isCurrent,
+                        isDefaultPhoneApp = isDefaultPhoneApp,
+                        hasFullScreenIntentAccess = hasFullScreenIntentAccess,
+                        onSetAsDefault = onSetAsDefault,
+                        onEnableFullScreenIntent = onEnableFullScreenIntent,
+                    )
+                    PAGE_CALL_SCREENING -> CallScreeningStep(
+                        isVisible = isCurrent,
+                        initialBlockUnknown = remember(screening) { screening.isBlockUnknownCallersEnabled() },
+                        onToggleBlockUnknown = { enabled ->
+                            screening.setBlockUnknownCallersEnabled(enabled)
+                        },
+                    )
+                    PAGE_AVATAR_SHAPE -> AvatarShapeStep(
+                        isVisible = isCurrent,
+                    )
+                    PAGE_READY -> ReadyStep(isVisible = isCurrent)
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+            // Bottom pill indicator + expressive navigation controls
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                (0..PAGE_READY).forEach { index ->
-                    PageDot(selected = index == page)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                if (page > PAGE_WELCOME) {
-                    ExpressiveOutlinedButton(
-                        onClick = { page = page - 1 },
-                    ) {
-                        Text(text = stringResource(R.string.onboarding_back))
-                    }
-                } else {
-                    Spacer(modifier = Modifier.width(80.dp))
-                }
-
-                if (page == PAGE_READY) {
-                    ExpressiveButton(
-                        onClick = { onComplete() },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(text = stringResource(R.string.onboarding_get_started))
-                    }
-                } else {
-                    ExpressiveButton(
-                        onClick = { page = page + 1 },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(text = stringResource(R.string.onboarding_next))
-                    }
-                }
-            }
-        }
-
-        BackHandler { onComplete() }
-    }
-}
-
-@Composable
-private fun WelcomePage(appName: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.onboarding_welcome_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.onboarding_welcome_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun PermissionsPage(
-    granted: Boolean,
-    canGrant: Boolean,
-    onGrant: () -> Unit,
-) {
-    val context = LocalContext.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.onboarding_permissions_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.onboarding_permissions_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        PermissionChip(
-            label = stringResource(R.string.onboarding_permission_contacts),
-            granted = PermissionUtils.hasContactsPermission(context),
-        )
-        PermissionChip(
-            label = stringResource(R.string.onboarding_permission_call_log),
-            granted = PermissionUtils.hasRecentsPermission(context),
-        )
-        PermissionChip(
-            label = stringResource(R.string.onboarding_permission_phone),
-            granted = PermissionUtils.hasMakeCallPermission(context),
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        ExpressiveButton(
-            onClick = onGrant,
-            enabled = canGrant,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = stringResource(
-                    if (granted) R.string.onboarding_permission_granted else R.string.onboarding_grant_permissions
+                ExpandingPillIndicator(
+                    pageCount = PAGE_COUNT,
+                    currentPage = pagerState.currentPage,
                 )
-            )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (pagerState.currentPage > PAGE_WELCOME) {
+                        val backInteraction = remember { MutableInteractionSource() }
+                        Surface(
+                            onClick = { goToPage(pagerState.currentPage - 1) },
+                            interactionSource = backInteraction,
+                            shape = RoundedCornerShape(50),
+                            color = colors.surfaceContainerHigh,
+                            contentColor = colors.onSurface,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
+                            modifier = Modifier
+                                .height(56.dp)
+                                .weight(0.42f)
+                                .expressivePressScale(backInteraction, pressedScale = 0.94f),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = stringResource(R.string.onboarding_back),
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+
+                    val isLastPage = pagerState.currentPage == PAGE_READY
+                    ExpressiveButton(
+                        onClick = {
+                            if (isLastPage) {
+                                onComplete()
+                            } else {
+                                goToPage(pagerState.currentPage + 1)
+                            }
+                        },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
+                        ),
+                        modifier = Modifier
+                            .height(56.dp)
+                            .weight(if (pagerState.currentPage > PAGE_WELCOME) 0.58f else 1f),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (isLastPage) R.string.onboarding_get_started else R.string.onboarding_next
+                            ),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun DefaultDialerPage(
-    isDefault: Boolean,
-    hasFullScreen: Boolean,
-    onSetAsDefault: () -> Unit,
-    onEnableFullScreen: () -> Unit,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.onboarding_default_dialer_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.onboarding_default_dialer_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        PermissionChip(
-            label = stringResource(R.string.setup_default_phone_title, LocalContext.current.getString(R.string.app_name)),
-            granted = isDefault,
-        )
-        PermissionChip(
-            label = stringResource(R.string.setup_full_screen_title),
-            granted = hasFullScreen,
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        if (!isDefault) {
-            ExpressiveButton(
-                onClick = onSetAsDefault,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(text = stringResource(R.string.onboarding_set_default_dialer))
-            }
-        }
-        if (!hasFullScreen) {
-            Spacer(modifier = Modifier.height(12.dp))
-            ExpressiveOutlinedButton(
-                onClick = onEnableFullScreen,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(text = stringResource(R.string.setup_full_screen_action))
-            }
-        }
-    }
-}
+private fun WelcomeStep(isVisible: Boolean) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+    val appName = stringResource(R.string.app_name)
 
-@Composable
-private fun CallScreeningPage(
-    enabled: Boolean,
-    onEnabledChange: (Boolean) -> Unit,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.onboarding_call_screening_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.onboarding_call_screening_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            MorphingShapeAccent(
+                shape = ContactAvatarShape.SCALLOPED.toShape(),
+                containerColor = colors.primaryContainer,
+                icon = icons.phoneFilled,
+                iconTint = colors.onPrimaryContainer,
+                sizeDp = 112,
+                rotateSlowly = true,
             )
+        }
+        Spacer(Modifier.height(28.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_welcome))
+        }
+        Spacer(Modifier.height(10.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
             Text(
-                text = stringResource(R.string.onboarding_enable_call_screening),
-                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                text = stringResource(R.string.onboarding_title, appName),
+                style = MaterialTheme.typography.displayLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1.5).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 150) {
+            Text(
+                text = stringResource(R.string.onboarding_welcome_body),
+                style = MaterialTheme.typography.titleMedium.copy(lineHeight = 26.sp),
+                color = colors.onSurfaceVariant,
             )
         }
     }
 }
 
 @Composable
-private fun AvatarShapePage() {
+private fun PermissionsStep(
+    isVisible: Boolean,
+    contactsGranted: Boolean,
+    callLogGranted: Boolean,
+    phoneGranted: Boolean,
+    notificationsGranted: Boolean,
+    showNotifications: Boolean,
+    wasRequested: Boolean,
+    allGranted: Boolean,
+    onGrantClick: () -> Unit,
+) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            MorphingShapeAccent(
+                shape = ContactAvatarShape.CLOVER.toShape(),
+                containerColor = colors.secondaryContainer,
+                icon = icons.callScreening,
+                iconTint = colors.onSecondaryContainer,
+                sizeDp = 84,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_permissions))
+        }
+        Spacer(Modifier.height(8.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
+            Text(
+                text = stringResource(R.string.onboarding_permissions_title),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 140) {
+            Text(
+                text = stringResource(R.string.onboarding_permissions_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 180) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = colors.surfaceContainerLow,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column {
+                    PermissionRow(
+                        icon = icons.contacts,
+                        label = stringResource(R.string.onboarding_permission_contacts),
+                        granted = contactsGranted,
+                        wasRequested = wasRequested,
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        thickness = 0.5.dp,
+                        color = colors.outlineVariant.copy(alpha = 0.45f),
+                    )
+                    PermissionRow(
+                        icon = icons.recents,
+                        label = stringResource(R.string.onboarding_permission_call_log),
+                        granted = callLogGranted,
+                        wasRequested = wasRequested,
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        thickness = 0.5.dp,
+                        color = colors.outlineVariant.copy(alpha = 0.45f),
+                    )
+                    PermissionRow(
+                        icon = icons.phone,
+                        label = stringResource(R.string.onboarding_permission_phone),
+                        granted = phoneGranted,
+                        wasRequested = wasRequested,
+                    )
+                    if (showNotifications) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            thickness = 0.5.dp,
+                            color = colors.outlineVariant.copy(alpha = 0.45f),
+                        )
+                        PermissionRow(
+                            icon = icons.info,
+                            label = stringResource(R.string.onboarding_permission_notifications),
+                            granted = notificationsGranted,
+                            wasRequested = wasRequested,
+                        )
+                    }
+                }
+            }
+        }
+        if (!allGranted) {
+            Spacer(Modifier.height(16.dp))
+            StaggeredEntrance(visible = isVisible, delayMillis = 220) {
+                ExpressiveButton(
+                    onClick = onGrantClick,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_grant_permissions),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DefaultDialerStep(
+    isVisible: Boolean,
+    isDefaultPhoneApp: Boolean,
+    hasFullScreenIntentAccess: Boolean,
+    onSetAsDefault: () -> Unit,
+    onEnableFullScreenIntent: () -> Unit,
+) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+    val appName = stringResource(R.string.app_name)
+
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            MorphingShapeAccent(
+                shape = ContactAvatarShape.GEM.toShape(),
+                containerColor = colors.tertiaryContainer,
+                icon = icons.phoneFilled,
+                iconTint = colors.onTertiaryContainer,
+                sizeDp = 84,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_default_dialer))
+        }
+        Spacer(Modifier.height(8.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
+            Text(
+                text = stringResource(R.string.onboarding_default_dialer_title),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 140) {
+            Text(
+                text = stringResource(R.string.onboarding_default_dialer_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 180) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionStatusCard(
+                    title = stringResource(R.string.setup_default_phone_title, appName),
+                    description = stringResource(R.string.setup_default_phone_description, appName),
+                    actionLabel = stringResource(R.string.onboarding_set_default_dialer),
+                    completed = isDefaultPhoneApp,
+                    onClick = onSetAsDefault,
+                )
+                ActionStatusCard(
+                    title = stringResource(R.string.setup_full_screen_title),
+                    description = stringResource(R.string.setup_full_screen_description),
+                    actionLabel = stringResource(R.string.setup_full_screen_action),
+                    completed = hasFullScreenIntentAccess,
+                    onClick = onEnableFullScreenIntent,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallScreeningStep(
+    isVisible: Boolean,
+    initialBlockUnknown: Boolean,
+    onToggleBlockUnknown: (Boolean) -> Unit,
+) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+    var blockUnknown by remember { mutableStateOf(initialBlockUnknown) }
+    val interactionSource = remember { MutableInteractionSource() }
+
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            MorphingShapeAccent(
+                shape = ContactAvatarShape.VERY_SUNNY.toShape(),
+                containerColor = colors.primaryContainer,
+                icon = icons.blockedNumbers,
+                iconTint = colors.onPrimaryContainer,
+                sizeDp = 84,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_call_screening))
+        }
+        Spacer(Modifier.height(8.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
+            Text(
+                text = stringResource(R.string.onboarding_call_screening_title),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 140) {
+            Text(
+                text = stringResource(R.string.onboarding_call_screening_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 180) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = colors.surfaceContainerLow,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .expressivePressScale(interactionSource, pressedScale = 0.985f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .toggleable(
+                        value = blockUnknown,
+                        role = Role.Switch,
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onValueChange = { enabled ->
+                            blockUnknown = enabled
+                            onToggleBlockUnknown(enabled)
+                        },
+                    ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.onboarding_enable_call_screening),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.onSurface,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.onboarding_enable_call_screening_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = blockUnknown, onCheckedChange = null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AvatarShapeStep(isVisible: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val currentShape = rememberContactAvatarShape(context)
+    val colors = MaterialTheme.colorScheme
+    val selectedShape = rememberContactAvatarShape(context)
 
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_avatar_shape))
+        }
+        Spacer(Modifier.height(8.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            Text(
+                text = stringResource(R.string.onboarding_avatar_shape_title),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
+            Text(
+                text = stringResource(R.string.onboarding_avatar_shape_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 140) {
+            AvatarShapeGridPicker(
+                selectedShape = selectedShape,
+                showLivePreview = true,
+                onShapeSelected = { shape ->
+                    scope.launch { AvatarShapeStore.setShape(context, shape) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReadyStep(isVisible: Boolean) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+
+    StepScrollContainer {
+        StaggeredEntrance(visible = isVisible, delayMillis = 0) {
+            MorphingShapeAccent(
+                shape = ContactAvatarShape.SUNNY.toShape(),
+                containerColor = colors.primaryContainer,
+                icon = icons.check,
+                iconTint = colors.onPrimaryContainer,
+                sizeDp = 112,
+                rotateSlowly = true,
+            )
+        }
+        Spacer(Modifier.height(28.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 60) {
+            EyebrowLabel(text = stringResource(R.string.onboarding_eyebrow_ready))
+        }
+        Spacer(Modifier.height(10.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 100) {
+            Text(
+                text = stringResource(R.string.onboarding_ready_title),
+                style = MaterialTheme.typography.displayLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1.5).sp,
+                ),
+                color = colors.onSurface,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        StaggeredEntrance(visible = isVisible, delayMillis = 150) {
+            Text(
+                text = stringResource(R.string.onboarding_ready_body),
+                style = MaterialTheme.typography.titleMedium.copy(lineHeight = 26.sp),
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepScrollContainer(
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.Start,
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_avatar_shape_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.onboarding_avatar_shape_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        AvatarShapeGridPicker(
-            selectedShape = currentShape,
-            onShapeSelected = { shape ->
-                scope.launch { AvatarShapeStore.setShape(context, shape) }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        content()
+        Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun ReadyPage(appName: String) {
-    val icons = LocalAppIcons.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AppIcon(
-            icon = icons.check,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.onboarding_ready_title),
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.onboarding_ready_body),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+private fun EyebrowLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.1.sp,
+        ),
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
-private fun PermissionChip(label: String, granted: Boolean) {
-    val icons = LocalAppIcons.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+private fun MorphingShapeAccent(
+    shape: Shape,
+    containerColor: Color,
+    icon: IconSource,
+    iconTint: Color,
+    sizeDp: Int,
+    rotateSlowly: Boolean = false,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val infiniteTransition = rememberInfiniteTransition(label = "onboardingAccent")
+    val rotation by if (!reduceMotion && rotateSlowly) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 22000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "accentRotation",
+        )
+    } else {
+        remember { mutableStateOf(0f) }
+    }
+    val breath by if (!reduceMotion) {
+        infiniteTransition.animateFloat(
+            initialValue = 0.97f,
+            targetValue = 1.03f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2600),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "accentBreath",
+        )
+    } else {
+        remember { mutableStateOf(1f) }
+    }
+
+    Box(
+        modifier = Modifier.size(sizeDp.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier.size(10.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    rotationZ = rotation
+                    scaleX = breath
+                    scaleY = breath
+                }
+                .clip(shape)
+                .background(containerColor),
+        )
+        AppIcon(
+            icon = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size((sizeDp * 0.42f).dp),
+        )
+    }
+}
+
+@Composable
+private fun StaggeredEntrance(
+    visible: Boolean,
+    delayMillis: Int,
+    content: @Composable () -> Unit,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    if (reduceMotion) {
+        content()
+        return
+    }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(
+            animationSpec = tween(durationMillis = 360, delayMillis = delayMillis)
+        ) + slideInVertically(
+            animationSpec = tween(durationMillis = 420, delayMillis = delayMillis),
+            initialOffsetY = { it / 4 },
+        ),
+        exit = fadeOut(snap()),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun ExpandingPillIndicator(
+    pageCount: Int,
+    currentPage: Int,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { index ->
+            val selected = index == currentPage
+            val width by animateDpAsState(
+                targetValue = if (selected) 28.dp else 8.dp,
+                animationSpec = if (reduceMotion) snap() else ExpressiveMotion.jellySpatial(),
+                label = "pillIndicatorWidth",
+            )
+            val color by animateColorAsState(
+                targetValue = if (selected) colors.primary else colors.outlineVariant,
+                animationSpec = if (reduceMotion) snap() else ExpressiveMotion.fastEffects(),
+                label = "pillIndicatorColor",
+            )
+            Box(
+                modifier = Modifier
+                    .height(8.dp)
+                    .width(width)
+                    .clip(CircleShape)
+                    .background(color),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionRow(
+    icon: IconSource,
+    label: String,
+    granted: Boolean,
+    wasRequested: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val statusText = when {
+        granted -> stringResource(R.string.onboarding_permission_granted)
+        wasRequested -> stringResource(R.string.onboarding_permission_denied)
+        else -> stringResource(R.string.onboarding_permission_needed)
+    }
+    val statusContainer = when {
+        granted -> colors.primaryContainer
+        wasRequested -> colors.errorContainer
+        else -> colors.surfaceContainerHighest
+    }
+    val statusContent = when {
+        granted -> colors.onPrimaryContainer
+        wasRequested -> colors.onErrorContainer
+        else -> colors.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (granted) colors.primaryContainer else colors.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
-            if (granted) {
-                AppIcon(
-                    icon = icons.check,
-                    contentDescription = null,
-                    modifier = Modifier.size(6.dp),
-                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+            AppIcon(
+                icon = icon,
+                contentDescription = null,
+                tint = if (granted) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
         }
         Text(
             text = label,
-            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onSurface,
+            modifier = Modifier.weight(1f),
         )
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(
-                if (granted) R.string.onboarding_permission_granted else R.string.onboarding_permission_needed
-            ),
-            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-            color = if (granted) {
-                androidx.compose.material3.MaterialTheme.colorScheme.primary
-            } else {
-                androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = statusContainer,
+            contentColor = statusContent,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+        ) {
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
     }
 }
 
 @Composable
-private fun PageDot(selected: Boolean) {
-    Row(
-        modifier = Modifier.padding(horizontal = 4.dp).size(if (selected) 24.dp else 8.dp, 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun ActionStatusCard(
+    title: String,
+    description: String,
+    actionLabel: String,
+    completed: Boolean,
+    onClick: () -> Unit,
+) {
+    val icons = LocalAppIcons.current
+    val colors = MaterialTheme.colorScheme
+    val containerColor = if (completed) colors.primaryContainer else colors.surfaceContainerLow
+    val contentColor = if (completed) colors.onPrimaryContainer else colors.onSurface
+    val bodyColor = if (completed) colors.onPrimaryContainer.copy(alpha = 0.85f) else colors.onSurfaceVariant
+
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = containerColor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        androidx.compose.material3.Surface(
-            modifier = Modifier.fillMaxSize(),
-            shape = if (selected) RoundedCornerShape(12.dp) else RoundedCornerShape(4.dp),
-            color = if (selected) {
-                androidx.compose.material3.MaterialTheme.colorScheme.primary
-            } else {
-                androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.32f)
-            },
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = contentColor,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = bodyColor,
+                    )
+                }
+                if (completed) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(colors.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(
+                            icon = icons.check,
+                            contentDescription = stringResource(R.string.setup_step_complete),
+                            tint = colors.onPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+            if (!completed) {
+                ExpressiveButton(
+                    onClick = onClick,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Text(
+                        text = actionLabel,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+            }
         }
     }
 }
+
+private fun hasNotificationPermission(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+    } else {
+        true
+    }

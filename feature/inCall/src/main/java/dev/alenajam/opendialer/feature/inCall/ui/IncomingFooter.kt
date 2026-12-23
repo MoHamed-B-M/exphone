@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -92,7 +94,7 @@ fun IncomingCallControls(
     val quickResponses = remember { SharedPreferenceHelper.getQuickResponses(context) }
     var showQuickResponses by remember { mutableStateOf(false) }
     var showCustomMessage by remember { mutableStateOf(false) }
-    var customMessage by remember { mutableStateOf("") }
+    val customMessageState = rememberTextFieldState()
     val answerDescription = stringResource(R.string.action_answer)
     val declineDescription = stringResource(R.string.action_decline)
     val slideHint = stringResource(R.string.slide_to_answer_hint)
@@ -191,16 +193,18 @@ fun IncomingCallControls(
     }
 
     if (showCustomMessage) {
+        val messageText = customMessageState.text.toString()
         AlertDialog(
             onDismissRequest = { showCustomMessage = false },
             title = { Text(stringResource(R.string.reply_with_message)) },
-            text = { TextField(value = customMessage, onValueChange = { customMessage = it }) },
+            text = { TextField(state = customMessageState) },
             confirmButton = {
                 ExpressiveTextButton(
-                    enabled = customMessage.isNotBlank(),
+                    enabled = messageText.isNotBlank(),
                     onClick = {
                         showCustomMessage = false
-                        onMessage(customMessage)
+                        customMessageState.clearText()
+                        onMessage(messageText)
                     }
                 ) { Text(stringResource(R.string.action_send)) }
             },
