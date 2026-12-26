@@ -8,13 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,11 +18,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.copy
+import dev.alenajam.opendialer.core.common.ui.AppCard
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     onNavigateBack: () -> Unit
@@ -37,10 +34,8 @@ fun AboutScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.screen_about_title))
-                },
+            AppTopAppBar(
+                title = stringResource(R.string.screen_about_title),
                 navigationIcon = {
                     ExpressiveIconButton(
                         onClick = onNavigateBack
@@ -198,13 +193,10 @@ private fun AboutInfoCard(
     roundTop: Boolean,
     roundBottom: Boolean
 ) {
-    Card(
+    AppCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         shape = groupedCardShape(roundTop, roundBottom),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         AboutCardContent(title = title, description = description)
     }
@@ -220,14 +212,11 @@ private fun AboutLinkCard(
 ) {
     val uriHandler = LocalUriHandler.current
 
-    Card(
+    AppCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         onClick = { uriHandler.openUri(uri) },
         shape = groupedCardShape(roundTop, roundBottom),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         AboutCardContent(title = title, description = description)
     }

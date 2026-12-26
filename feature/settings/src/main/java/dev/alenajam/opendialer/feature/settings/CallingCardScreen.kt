@@ -35,19 +35,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,6 +68,8 @@ import dev.alenajam.opendialer.core.common.CallingCardImageStore
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.phone.PhoneNumbers
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppSwitch
+import dev.alenajam.opendialer.core.common.ui.AppTextField
 import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
 import dev.alenajam.opendialer.core.common.ui.CallingCardBackdrop
 import dev.alenajam.opendialer.core.common.ui.CallingCardConfig
@@ -343,7 +339,7 @@ private fun CallingCardEnableRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onEnabledChange)
+            AppSwitch(checked = enabled, onCheckedChange = onEnabledChange)
         }
     }
 }
@@ -732,8 +728,7 @@ private fun CallingCardContactPickerSheet(
     var hasPermission by remember {
         mutableStateOf(PermissionUtils.hasSearchPermission(context))
     }
-    val queryState = rememberTextFieldState()
-    val query = queryState.text.toString()
+    var query by remember { mutableStateOf("") }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -812,21 +807,12 @@ private fun CallingCardContactPickerSheet(
                 }
 
                 else -> {
-                    TextField(
-                        state = queryState,
+                    AppTextField(
+                        value = query,
+                        onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(stringResource(R.string.calling_card_contact_search_placeholder))
-                        },
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        shape = RoundedCornerShape(50),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                        ),
+                        placeholder = stringResource(R.string.calling_card_contact_search_placeholder),
+                        singleLine = true,
                     )
                     Spacer(Modifier.height(12.dp))
                     if (filtered.isEmpty()) {

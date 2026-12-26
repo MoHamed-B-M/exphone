@@ -21,18 +21,13 @@ import androidx.compose.material.icons.outlined.Message
 import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.BottomAppBarDefaults
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,7 +53,9 @@ import dev.alenajam.opendialer.core.common.functional.EventObserver
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
+import dev.alenajam.opendialer.core.common.ui.AppAlertDialog
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
@@ -211,9 +208,9 @@ private fun TopBar(
     if (showBlockConfirmation && call != null) {
         val caller = call.contactInfo.name?.takeIf { it.isNotBlank() }
             ?: call.contactInfo.number.orEmpty()
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showBlockConfirmation = false },
-            title = { Text(stringResource(R.string.block_confirmation_title, caller)) },
+            title = stringResource(R.string.block_confirmation_title, caller),
             text = { Text(stringResource(R.string.block_confirmation_message)) },
             confirmButton = {
                 ExpressiveTextButton(
@@ -233,7 +230,9 @@ private fun TopBar(
         )
     }
 
-    TopAppBar(
+    val miuixTitle = call?.contactInfo?.name?.takeIf { it.isNotBlank() && !call.isVoicemailNumber }
+        ?: call?.contactInfo?.formattedNumber.orEmpty()
+    AppTopAppBar(
         title = {
             if (call != null) {
                 Row(
@@ -271,6 +270,7 @@ private fun TopBar(
                 }
             }
         },
+        miuixTitle = miuixTitle,
         navigationIcon = {
             ExpressiveIconButton(
                 onClick = onNavigateBack

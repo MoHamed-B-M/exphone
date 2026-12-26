@@ -17,19 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -39,17 +30,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +62,7 @@ fun SettingsScreen(
     }
     var showCallScreening by remember { mutableStateOf(false) }
     var showAvatarShapePicker by remember { mutableStateOf(false) }
-    val searchState = rememberTextFieldState()
+    var searchQuery by remember { mutableStateOf("") }
     // Hidden development entry point: the editor stays out of Settings until the title is
     // tapped five times, and the route still requires a valid test key.
     var titleTapCount by remember { mutableIntStateOf(0) }
@@ -258,7 +249,7 @@ fun SettingsScreen(
         }
     }
 
-    val query by remember(searchState) { derivedStateOf { searchState.text.toString().trim() } }
+    val query by remember { derivedStateOf { searchQuery.trim() } }
     val visibleCategories by remember(categories) {
         derivedStateOf {
             categories.mapNotNull { category ->
@@ -289,24 +280,18 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.screen_settings_title),
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        modifier = Modifier.pointerInput(onOpenCallingCard) {
-                            detectTapGestures {
-                                titleTapCount += 1
-                                if (titleTapCount >= CALLING_CARD_UNLOCK_TAPS) {
-                                    titleTapCount = 0
-                                    onOpenCallingCard()
-                                }
-                            }
-                        },
-                    )
+            AppTopAppBar(
+                title = stringResource(R.string.screen_settings_title),
+                modifier = Modifier.pointerInput(onOpenCallingCard) {
+                    detectTapGestures {
+                        titleTapCount += 1
+                        if (titleTapCount >= CALLING_CARD_UNLOCK_TAPS) {
+                            titleTapCount = 0
+                            onOpenCallingCard()
+                        }
+                    }
                 },
+                large = true,
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(
@@ -315,12 +300,6 @@ fun SettingsScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -336,7 +315,10 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "search_bar", contentType = "search") {
-                SettingsSearchBar(state = searchState)
+                SettingsSearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                )
             }
 
             items(
@@ -422,41 +404,28 @@ private fun List<SettingsToggleItem>.matchingToggleQuery(query: String): List<Se
 }
 
 @Composable
-private fun SettingsSearchBar(state: TextFieldState) {
+private fun SettingsSearchBar(query: String, onQueryChange: (String) -> Unit) {
     val icons = LocalAppIcons.current
-    val hasQuery by remember(state) { derivedStateOf { state.text.isNotEmpty() } }
-    TextField(
-        state = state,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.settings_search_placeholder)) },
-        leadingIcon = {
-            AppIcon(
-                icon = icons.search,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-            )
-        },
-        trailingIcon = if (hasQuery) {
+    ExpressiveSearchBar(
+        query = query,
+        onQueryChange = onQueryChange,
+        placeholder = stringResource(R.string.settings_search_placeholder),
+        leadingIcon = icons.search,
+        trailingContent = if (query.isNotEmpty()) {
             {
-                IconButton(onClick = { state.clearText() }) {
+                ExpressiveIconButton(
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier.size(40.dp),
+                ) {
                     AppIcon(
                         icon = icons.close,
                         contentDescription = stringResource(R.string.settings_search_clear),
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
         } else {
             null
         },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        shape = RoundedCornerShape(50),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-        ),
     )
 }

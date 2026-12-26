@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,9 +28,9 @@ fun CallAccountPicker(
     alwaysUse: Boolean = false,
     onAlwaysUseChanged: ((Boolean) -> Unit)? = null,
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.choose_sim_card)) },
+        title = stringResource(R.string.choose_sim_card),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 accounts.forEach { account ->
@@ -84,7 +82,7 @@ fun CallAccountPicker(
                             .clickable { onAlwaysUseChanged(!alwaysUse) }
                             .padding(horizontal = 4.dp, vertical = 4.dp),
                     ) {
-                        Checkbox(
+                        AppCheckbox(
                             checked = alwaysUse,
                             onCheckedChange = onAlwaysUseChanged,
                         )

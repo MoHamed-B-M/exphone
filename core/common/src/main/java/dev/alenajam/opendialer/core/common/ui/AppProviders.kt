@@ -33,6 +33,7 @@ fun AppProviders(
                     darkTheme = appearance.darkTheme,
                     dynamicColor = appearance.dynamicColor,
                     seedColor = appearance.seedColor,
+                    appearanceStyle = appearance.style,
                 ) {
                     content()
                 }
@@ -50,6 +51,7 @@ data class AppAppearance(
     val darkTheme: Boolean = false,
     val dynamicColor: Boolean = false,
     val seedColor: Color? = null,
+    val style: AppearanceStyle = AppearanceStyle.MATERIAL_3_EXPRESSIVE,
 )
 
 /**
@@ -67,6 +69,7 @@ fun rememberAppAppearance(): AppAppearance {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (
                 key == SharedPreferenceHelper.KEY_SETTING_THEME ||
+                key == SharedPreferenceHelper.KEY_SETTING_APPEARANCE_STYLE ||
                 key == SharedPreferenceHelper.KEY_SETTING_DYNAMIC_COLOR ||
                 key == SharedPreferenceHelper.KEY_SETTING_SEED_COLOR
             ) {
@@ -88,6 +91,7 @@ fun rememberAppAppearance(): AppAppearance {
             dynamicColor = supportsDynamicColor &&
                 SharedPreferenceHelper.isDynamicColorEnabled(context),
             seedColor = SharedPreferenceHelper.getSeedColor(context)?.let(::Color),
+            style = SharedPreferenceHelper.getAppearanceStyle(context),
         )
     }
 }

@@ -20,14 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +46,9 @@ import dev.alenajam.opendialer.core.common.InCallAppearancePreferences
 import dev.alenajam.opendialer.core.common.InCallAppearanceState
 import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppSlider
+import dev.alenajam.opendialer.core.common.ui.AppSwitch
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.CallBackgroundLayer
 import dev.alenajam.opendialer.core.common.ui.ContactGradientPalette
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
@@ -72,7 +71,6 @@ import kotlinx.coroutines.launch
  * The calling card (per-contact artwork, font, and caller-name color) keeps its own Settings
  * destination so the two surfaces stay focused.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallCustomizationScreen(
     onNavigateBack: () -> Unit,
@@ -105,8 +103,8 @@ fun CallCustomizationScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.call_customization)) },
+            AppTopAppBar(
+                title = stringResource(R.string.call_customization),
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(
@@ -456,7 +454,7 @@ private fun ToggleSettingRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = null)
+        AppSwitch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -486,7 +484,7 @@ private fun SliderSettingRow(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        Slider(
+        AppSlider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,

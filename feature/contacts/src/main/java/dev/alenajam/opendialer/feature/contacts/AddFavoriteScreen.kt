@@ -16,17 +16,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
+import dev.alenajam.opendialer.core.common.ui.ExpressiveSearchBar
+import dev.alenajam.opendialer.core.common.ui.isMiuixStyle
 import dev.alenajam.opendialer.core.common.ui.ContactAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
 import dev.alenajam.opendialer.core.common.PermissionUtils
@@ -127,6 +126,34 @@ fun ContactPickerScreen(
     Scaffold(
         topBar = {
             if (isSearching) {
+                if (isMiuixStyle()) {
+                    ExpressiveSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = stringResource(R.string.search_contacts),
+                        leadingIcon = LocalAppIcons.current.search,
+                        trailingContent = {
+                            ExpressiveIconButton(
+                                onClick = {
+                                    if (searchQuery.isNotEmpty()) {
+                                        searchQuery = ""
+                                    } else {
+                                        isSearching = false
+                                    }
+                                },
+                            ) {
+                                AppIcon(
+                                    LocalAppIcons.current.close,
+                                    contentDescription = stringResource(R.string.close_search),
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                } else {
                 SearchBar(
                     inputField = {
                         SearchBarDefaults.InputField(
@@ -167,9 +194,10 @@ fun ContactPickerScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {}
+                }
             } else {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.choose_contact)) },
+                AppTopAppBar(
+                    title = stringResource(R.string.choose_contact),
                     navigationIcon = {
                         ExpressiveIconButton(onClick = onNavigateBack) {
                             AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = stringResource(R.string.navigate_back))

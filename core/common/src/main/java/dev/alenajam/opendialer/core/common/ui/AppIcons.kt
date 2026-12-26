@@ -104,6 +104,9 @@ fun IconSource.rememberPainter(): Painter = when (this) {
     is IconSource.Resource -> painterResource(resId)
 }
 
+/** Miuix navigation items require an [ImageVector]; resource icons return null. */
+fun IconSource.asImageVectorOrNull(): ImageVector? = (this as? IconSource.Vector)?.imageVector
+
 @Composable
 fun AppIcon(
     icon: IconSource,
@@ -112,12 +115,21 @@ fun AppIcon(
     tint: Color = LocalContentColor.current
 ) {
     if (icon.tintable) {
-        androidx.compose.material3.Icon(
-            painter = icon.rememberPainter(),
-            contentDescription = contentDescription,
-            modifier = modifier,
-            tint = tint
-        )
+        if (isMiuixStyle()) {
+            top.yukonga.miuix.kmp.basic.Icon(
+                painter = icon.rememberPainter(),
+                contentDescription = contentDescription,
+                modifier = modifier,
+                tint = tint
+            )
+        } else {
+            androidx.compose.material3.Icon(
+                painter = icon.rememberPainter(),
+                contentDescription = contentDescription,
+                modifier = modifier,
+                tint = tint
+            )
+        }
     } else {
         Image(
             painter = icon.rememberPainter(),

@@ -22,9 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -47,6 +45,7 @@ import dev.alenajam.opendialer.core.common.ui.AppIcons
 import dev.alenajam.opendialer.core.common.ui.AppProviders
 import dev.alenajam.opendialer.core.common.ui.AppTheme
 import dev.alenajam.opendialer.core.common.ui.AppThemeExtension
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
@@ -330,8 +329,8 @@ fun DialerApp(
                 composable<VoicemailRoute> {
                     Scaffold(
                         topBar = {
-                            TopAppBar(
-                                title = { Text(stringResource(R.string.voicemail)) },
+                            AppTopAppBar(
+                                title = stringResource(R.string.voicemail),
                                 navigationIcon = {
                                     ExpressiveIconButton(onClick = { navController.popBackStack() }) {
                                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)

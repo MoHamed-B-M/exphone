@@ -79,6 +79,19 @@ fun ExpressiveSearchBar(
     leadingContentDescription: String? = null,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
+    if (isMiuixStyle()) {
+        MiuixSearchBar(
+            query = query,
+            onQueryChange = onQueryChange,
+            placeholder = placeholder,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            onLeadingClick = onLeadingClick,
+            leadingContentDescription = leadingContentDescription,
+            trailingContent = trailingContent,
+        )
+        return
+    }
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -157,6 +170,16 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     leadingIcon: IconSource? = null,
 ) {
+    if (isMiuixStyle()) {
+        MiuixFilterChip(
+            selected = selected,
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+        )
+        return
+    }
     val containerColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.primaryContainer
@@ -235,6 +258,15 @@ fun ExpressiveNavigationBar(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (isMiuixStyle()) {
+        MiuixNavigationBar(
+            items = items,
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            modifier = modifier,
+        )
+        return
+    }
     if (items.isEmpty()) return
     val reduceMotion = LocalReduceMotion.current
     val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
@@ -475,6 +507,15 @@ fun ExpressiveSectionHeader(
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    if (isMiuixStyle()) {
+        MiuixSectionHeader(
+            title = title,
+            modifier = modifier,
+            actionLabel = actionLabel,
+            onActionClick = onActionClick,
+        )
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth()
@@ -515,6 +556,20 @@ fun ExpressiveButton(
     shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        MiuixButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            colors = colors,
+            contentPadding = contentPadding,
+            defaultRadius = defaultRadius,
+            pressedRadius = pressedRadius,
+            shape = shape,
+            content = content,
+        )
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
@@ -538,6 +593,18 @@ fun ExpressiveTextButton(
     shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        MiuixTextButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            contentPadding = contentPadding,
+            colors = colors,
+            shape = shape,
+            content = content,
+        )
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     TextButton(
         onClick = onClick,
@@ -562,6 +629,19 @@ fun ExpressiveOutlinedButton(
     shape: androidx.compose.ui.graphics.Shape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        MiuixOutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            contentPadding = contentPadding,
+            colors = colors,
+            border = border,
+            shape = shape,
+            content = content,
+        )
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
@@ -584,6 +664,16 @@ fun ExpressiveIconButton(
     colors: androidx.compose.material3.IconButtonColors = IconButtonDefaults.iconButtonColors(),
     content: @Composable () -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        MiuixIconButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            colors = colors,
+            content = content,
+        )
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
@@ -604,6 +694,17 @@ fun ExpressiveFloatingActionButton(
     elevation: androidx.compose.material3.FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
     content: @Composable () -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        MiuixFloatingActionButton(
+            onClick = onClick,
+            modifier = modifier,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            elevation = elevation,
+            content = content,
+        )
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     FloatingActionButton(
         onClick = onClick,
@@ -631,6 +732,17 @@ fun ExpressiveCallAction(
     contentColor: androidx.compose.ui.graphics.Color =
         MaterialTheme.colorScheme.onPrimaryContainer
 ) {
+    if (isMiuixStyle()) {
+        MiuixCallAction(
+            icon = icon,
+            contentDescription = contentDescription,
+            onClick = onClick,
+            modifier = modifier,
+            containerColor = containerColor,
+            contentColor = contentColor,
+        )
+        return
+    }
     Surface(
         onClick = onClick,
         modifier = modifier

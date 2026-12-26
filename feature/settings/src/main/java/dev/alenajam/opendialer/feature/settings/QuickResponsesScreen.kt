@@ -6,22 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,12 +22,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.copy
+import dev.alenajam.opendialer.core.common.ui.AppAlertDialog
+import dev.alenajam.opendialer.core.common.ui.AppCard
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTextField
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickResponsesScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
@@ -48,8 +39,8 @@ fun QuickResponsesScreen(onNavigateBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.customize_quick_responses)) },
+            AppTopAppBar(
+                title = stringResource(R.string.customize_quick_responses),
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
@@ -101,14 +92,13 @@ private fun QuickResponseRow(
     onClick: () -> Unit,
     shape: RoundedCornerShape
 ) {
-    Card(
+    AppCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 1.dp),
         onClick = onClick,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         androidx.compose.foundation.layout.Row(
             modifier = Modifier.padding(16.dp),
@@ -133,17 +123,17 @@ private fun EditQuickResponseDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
-    val responseState = remember(initialResponse) { TextFieldState(initialResponse) }
-    val trimmedResponse = responseState.text.toString().trim()
+    var response by remember(initialResponse) { mutableStateOf(initialResponse) }
+    val trimmedResponse = response.trim()
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.edit_quick_response)) },
+        title = stringResource(R.string.edit_quick_response),
         text = {
-            OutlinedTextField(
-                state = responseState,
-                label = { Text(stringResource(R.string.quick_response)) },
-                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+            AppTextField(
+                value = response,
+                onValueChange = { response = it },
+                label = stringResource(R.string.quick_response),
                 modifier = Modifier.fillMaxWidth()
             )
         },

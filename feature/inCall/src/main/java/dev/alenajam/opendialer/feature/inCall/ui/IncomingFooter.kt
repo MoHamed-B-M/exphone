@@ -24,16 +24,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,7 +60,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.InCallButtonSize
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
+import dev.alenajam.opendialer.core.common.ui.AppAlertDialog
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppTextField
 import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
 import dev.alenajam.opendialer.core.common.ui.CallDeclineRed
 import dev.alenajam.opendialer.core.common.ui.CallHangupRed
@@ -94,7 +92,7 @@ fun IncomingCallControls(
     val quickResponses = remember { SharedPreferenceHelper.getQuickResponses(context) }
     var showQuickResponses by remember { mutableStateOf(false) }
     var showCustomMessage by remember { mutableStateOf(false) }
-    val customMessageState = rememberTextFieldState()
+    var customMessage by remember { mutableStateOf("") }
     val answerDescription = stringResource(R.string.action_answer)
     val declineDescription = stringResource(R.string.action_decline)
     val slideHint = stringResource(R.string.slide_to_answer_hint)
@@ -193,17 +191,22 @@ fun IncomingCallControls(
     }
 
     if (showCustomMessage) {
-        val messageText = customMessageState.text.toString()
-        AlertDialog(
+        val messageText = customMessage
+        AppAlertDialog(
             onDismissRequest = { showCustomMessage = false },
-            title = { Text(stringResource(R.string.reply_with_message)) },
-            text = { TextField(state = customMessageState) },
+            title = stringResource(R.string.reply_with_message),
+            text = {
+                AppTextField(
+                    value = customMessage,
+                    onValueChange = { customMessage = it },
+                )
+            },
             confirmButton = {
                 ExpressiveTextButton(
                     enabled = messageText.isNotBlank(),
                     onClick = {
                         showCustomMessage = false
-                        customMessageState.clearText()
+                        customMessage = ""
                         onMessage(messageText)
                     }
                 ) { Text(stringResource(R.string.action_send)) }

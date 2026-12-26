@@ -24,6 +24,9 @@
     <string name="theme" comment="Settings item title for choosing the app color theme.">Theme</string>
     <string name="display_options" comment="Settings section title for appearance preferences.">Display options</string>
     <string name="display_options_description" comment="Settings section summary for appearance preferences.">Choose how %1$s appears</string>
+    <string name="appearance_style" comment="Settings section title for choosing the UI component style.">Appearance style</string>
+    <string name="appearance_material_3_expressive" comment="Radio option for Material 3 Expressive UI style.">Material 3 Expressive</string>
+    <string name="appearance_miuix" comment="Radio option for Miuix UI style.">Miuix</string>
     <string name="dialer" comment="Settings section title for phone-related preferences.">Dialer</string>
     <string name="update_checks" comment="Settings section title for update-check preferences.">Updates</string>
     <string name="check_for_updates" comment="Settings toggle label for enabling automatic update checks.">Check for updates</string>
