@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -83,6 +82,7 @@ import dev.alenajam.opendialer.core.common.formatRelativeTime
 import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.telecom.findForCall
+import dev.alenajam.opendialer.core.common.ui.AppAlertDialog
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.CallAnswerGreen
@@ -1091,9 +1091,9 @@ private fun CallRow(
     }
 
     if (showBlockConfirmation) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showBlockConfirmation = false },
-            title = { Text(stringResource(R.string.block_confirmation_title, call.contactInfo.number.orEmpty())) },
+            title = stringResource(R.string.block_confirmation_title, call.contactInfo.number.orEmpty()),
             text = { Text(stringResource(R.string.block_confirmation_message)) },
             confirmButton = {
                 ExpressiveTextButton(onClick = {
@@ -1107,9 +1107,9 @@ private fun CallRow(
         )
     }
     if (showDeleteConfirmation) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text(stringResource(R.string.delete_call_title)) },
+            title = stringResource(R.string.delete_call_title),
             text = { Text(stringResource(R.string.delete_call_message)) },
             confirmButton = {
                 ExpressiveTextButton(onClick = { showDeleteConfirmation = false; deleteCall() }) { Text(stringResource(R.string.delete)) }

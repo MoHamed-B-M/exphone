@@ -310,6 +310,7 @@ fun AppTheme(
     // stays the default identity until the user picks something else.
     dynamicColor: Boolean = false,
     seedColor: Color? = null,
+    appearanceStyle: AppearanceStyle = AppearanceStyle.MATERIAL_3_EXPRESSIVE,
     content: @Composable() () -> Unit
 ) {
     val context = LocalContext.current
@@ -363,31 +364,39 @@ fun AppTheme(
 
     CompositionLocalProvider(
         LocalCustomColorsScheme provides customColorScheme,
-        LocalReduceMotion provides reduceMotion
+        LocalReduceMotion provides reduceMotion,
+        LocalAppearanceStyle provides appearanceStyle
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = extension.typography ?: expressiveTypography,
             shapes = expressiveShapes
         ) {
-            if (backgroundPainter != null) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Image(
-                        painter = backgroundPainter,
-                        contentDescription = null,
+            val themedContent: @Composable () -> Unit = {
+                if (backgroundPainter != null) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = backgroundPainter,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillBounds
+                        )
+                        content()
+                    }
+                } else {
+                    // Keep the window opaque so predictive-back and nav transitions never
+                    // reveal the launcher behind a half-faded screen.
+                    Surface(
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.FillBounds
+                        color = colorScheme.surface,
+                        content = content
                     )
-                    content()
                 }
+            }
+            if (appearanceStyle == AppearanceStyle.MIUIX) {
+                MiuixAppTheme(colorScheme = colorScheme, darkTheme = darkTheme, content = themedContent)
             } else {
-                // Keep the window opaque so predictive-back and nav transitions never
-                // reveal the launcher behind a half-faded screen.
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = colorScheme.surface,
-                    content = content
-                )
+                themedContent()
             }
         }
     }

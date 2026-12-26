@@ -25,14 +25,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,16 +51,27 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper.ThemeMode
+import dev.alenajam.opendialer.core.common.ui.AppearanceStyle
+import dev.alenajam.opendialer.core.common.ui.AppCard
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppSwitch
+import dev.alenajam.opendialer.core.common.ui.AppTopAppBar
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
+import dev.alenajam.opendialer.core.common.ui.isMiuixStyle
 import dev.alenajam.opendialer.core.common.ui.seedColorScheme
 import dev.alenajam.opendialer.core.common.ui.supportsDynamicColor
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val themeModes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
+private val appearanceStyles = listOf(
+    AppearanceStyle.MATERIAL_3_EXPRESSIVE to R.string.appearance_material_3_expressive,
+    AppearanceStyle.MIUIX to R.string.appearance_miuix,
+)
 
 /**
  * Seed presets offered by the app color picker. `null` keeps the built-in expressive indigo
@@ -82,10 +88,12 @@ private val seedPresets: List<Color?> = listOf(
     Color(0xFF5F6368),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
+    var selectedStyle by remember {
+        mutableStateOf(SharedPreferenceHelper.getAppearanceStyle(context))
+    }
     var selectedTheme by remember { mutableStateOf(SharedPreferenceHelper.getThemeMode(context)) }
     var dynamicColor by remember {
         mutableStateOf(
@@ -96,8 +104,8 @@ fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.display_options)) },
+            AppTopAppBar(
+                title = stringResource(R.string.display_options),
                 navigationIcon = {
                     ExpressiveIconButton(onClick = onNavigateBack) {
                         AppIcon(LocalAppIcons.current.arrowLeft, contentDescription = null)
@@ -113,6 +121,15 @@ fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
+            SectionLabel(stringResource(R.string.appearance_style))
+            AppearanceStyleSelector(
+                selectedStyle = selectedStyle,
+                onStyleSelected = { style ->
+                    selectedStyle = style
+                    SharedPreferenceHelper.setAppearanceStyle(context, style)
+                }
+            )
+
             SectionLabel(stringResource(R.string.theme))
             ThemeModeSelector(
                 selectedTheme = selectedTheme,
@@ -158,11 +175,56 @@ fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
-    )
+    if (isMiuixStyle()) {
+        top.yukonga.miuix.kmp.basic.Text(
+            text = text,
+            style = MiuixTheme.textStyles.title2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+        )
+    } else {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+        )
+    }
+}
+
+@Composable
+private fun AppearanceStyleSelector(
+    selectedStyle: AppearanceStyle,
+    onStyleSelected: (AppearanceStyle) -> Unit,
+) {
+    if (isMiuixStyle()) {
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            appearanceStyles.forEach { (style, labelRes) ->
+                RadioButtonPreference(
+                    title = stringResource(labelRes),
+                    selected = selectedStyle == style,
+                    onClick = { onStyleSelected(style) },
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            appearanceStyles.forEach { (style, labelRes) ->
+                SegmentedThemeButton(
+                    label = stringResource(labelRes),
+                    selected = selectedStyle == style,
+                    isFirst = style == appearanceStyles.first().first,
+                    isLast = style == appearanceStyles.last().first,
+                    onClick = { onStyleSelected(style) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -170,6 +232,18 @@ private fun ThemeModeSelector(
     selectedTheme: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
+    if (isMiuixStyle()) {
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            themeModes.forEach { themeMode ->
+                RadioButtonPreference(
+                    title = themeMode.label(),
+                    selected = selectedTheme == themeMode,
+                    onClick = { onThemeSelected(themeMode) },
+                )
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -274,12 +348,7 @@ private fun DynamicColorRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    AppCard(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(
@@ -303,7 +372,7 @@ private fun DynamicColorRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = checked, onCheckedChange = null)
+            AppSwitch(checked = checked, onCheckedChange = null)
         }
     }
 }

@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -30,10 +28,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.alenajam.opendialer.core.common.ui.AppCard
+import dev.alenajam.opendialer.core.common.ui.AppHorizontalDivider
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppSwitch
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
+import dev.alenajam.opendialer.core.common.ui.isMiuixStyle
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** Semantic tonal palette role for a settings row's leading icon badge. */
 @Immutable
@@ -89,6 +94,32 @@ fun SettingsCategoryCard(
     val totalRows = category.items.size + category.toggles.size
     if (totalRows == 0) return
 
+    if (isMiuixStyle()) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            MiuixCategoryHeader(title = category.title)
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                category.items.forEach { item ->
+                    ArrowPreference(
+                        title = item.title,
+                        summary = item.description,
+                        startAction = { SettingsIconBadge(item.icon, item.badgeTone) },
+                        onClick = item.onClick,
+                    )
+                }
+                category.toggles.forEach { toggle ->
+                    SwitchPreference(
+                        title = toggle.title,
+                        summary = toggle.description,
+                        checked = toggle.checked,
+                        onCheckedChange = toggle.onCheckedChange,
+                        startAction = { SettingsIconBadge(toggle.icon, toggle.badgeTone) },
+                    )
+                }
+            }
+        }
+        return
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsCategoryHeader(title = category.title)
         Surface(
@@ -130,8 +161,24 @@ internal fun SettingsCategoryHeader(title: String) {
 }
 
 @Composable
+private fun MiuixCategoryHeader(title: String) {
+    top.yukonga.miuix.kmp.basic.Text(
+        text = title,
+        style = MiuixTheme.textStyles.title2,
+        color = MiuixTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+    )
+}
+
+@Composable
+private fun SettingsIconBadge(icon: IconSource, tone: SettingsBadgeTone) {
+    val (containerColor, contentColor) = tone.badgeColors()
+    SettingsIconBadge(icon = icon, containerColor = containerColor, contentColor = contentColor)
+}
+
+@Composable
 private fun SettingsRowDivider() {
-    HorizontalDivider(
+    AppHorizontalDivider(
         modifier = Modifier.padding(start = 76.dp, end = 20.dp),
         thickness = 0.5.dp,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
@@ -232,7 +279,7 @@ private fun SettingsToggleRow(item: SettingsToggleItem) {
                 )
             }
         }
-        Switch(
+        AppSwitch(
             checked = item.checked,
             onCheckedChange = null,
         )

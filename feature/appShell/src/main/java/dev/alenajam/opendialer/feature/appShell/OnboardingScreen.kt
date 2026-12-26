@@ -44,10 +44,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +71,8 @@ import androidx.core.content.ContextCompat
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.telecom.SharedPreferencesCallScreeningPreferences
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.AppHorizontalDivider
+import dev.alenajam.opendialer.core.common.ui.AppSwitch
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeGridPicker
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeStore
 import dev.alenajam.opendialer.core.common.ui.ContactAvatarShape
@@ -452,7 +452,7 @@ private fun PermissionsStep(
                         granted = contactsGranted,
                         wasRequested = wasRequested,
                     )
-                    HorizontalDivider(
+                    AppHorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
                         thickness = 0.5.dp,
                         color = colors.outlineVariant.copy(alpha = 0.45f),
@@ -463,7 +463,7 @@ private fun PermissionsStep(
                         granted = callLogGranted,
                         wasRequested = wasRequested,
                     )
-                    HorizontalDivider(
+                    AppHorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
                         thickness = 0.5.dp,
                         color = colors.outlineVariant.copy(alpha = 0.45f),
@@ -475,7 +475,7 @@ private fun PermissionsStep(
                         wasRequested = wasRequested,
                     )
                     if (showNotifications) {
-                        HorizontalDivider(
+                        AppHorizontalDivider(
                             modifier = Modifier.padding(horizontal = 20.dp),
                             thickness = 0.5.dp,
                             color = colors.outlineVariant.copy(alpha = 0.45f),
@@ -663,7 +663,7 @@ private fun CallScreeningStep(
                             color = colors.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = blockUnknown, onCheckedChange = null)
+                    AppSwitch(checked = blockUnknown, onCheckedChange = null)
                 }
             }
         }

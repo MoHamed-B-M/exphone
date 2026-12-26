@@ -7,10 +7,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import dev.alenajam.opendialer.core.common.ui.AppearanceStyle
 
 object SharedPreferenceHelper {
     const val SP_QUICK_RESPONSES = "SP_QUICK_RESPONSES"
     const val KEY_SETTING_THEME = "theme"
+    const val KEY_SETTING_APPEARANCE_STYLE = "appearance_style"
     const val KEY_SETTING_DYNAMIC_COLOR = "dynamic_color"
     const val KEY_SETTING_SEED_COLOR = "seed_color"
     const val KEY_SETTING_DEFAULT = "default"
@@ -98,6 +100,21 @@ object SharedPreferenceHelper {
             .putString(KEY_SETTING_THEME, themeMode.nightMode.toString())
             .apply()
         CommonUtils.setTheme(themeMode.nightMode)
+    }
+
+    /** Defaults to Material 3 Expressive; users can switch to the Miuix component style. */
+    fun getAppearanceStyle(context: Context): AppearanceStyle {
+        val stored = getSharedPreferences(context)
+            .getString(KEY_SETTING_APPEARANCE_STYLE, AppearanceStyle.MATERIAL_3_EXPRESSIVE.name)
+        return runCatching { AppearanceStyle.valueOf(stored ?: "") }
+            .getOrDefault(AppearanceStyle.MATERIAL_3_EXPRESSIVE)
+    }
+
+    fun setAppearanceStyle(context: Context, style: AppearanceStyle) {
+        getSharedPreferences(context)
+            .edit()
+            .putString(KEY_SETTING_APPEARANCE_STYLE, style.name)
+            .apply()
     }
 
     fun isDynamicColorEnabled(context: Context): Boolean =
