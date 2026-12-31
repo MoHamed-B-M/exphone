@@ -63,23 +63,30 @@ object ExpressiveMotionSpec {
     const val SLIDE_DURATION_MS = 280
 }
 
-/** Scales a base duration by the user's animation scale (0 disables animation). */
-@Composable
-private fun animDuration(baseMillis: Int): Int {
-    val scale = LocalAnimationScale.current
-    if (LocalReduceMotion.current || scale <= 0f) return 0
-    return (baseMillis * scale).coerceIn(1f, 4000f).roundToInt()
+private fun scaledDuration(baseMillis: Int, animationScale: Float, reduceMotion: Boolean): Int {
+    if (reduceMotion || animationScale <= 0f) return 0
+    return (baseMillis * animationScale).coerceIn(1f, 4000f).roundToInt()
 }
 
-@Composable
-private fun isMotionEnabled(): Boolean =
-    !LocalReduceMotion.current &&
-        LocalAnimationScale.current > 0f &&
-        LocalTransitionStyle.current != SharedPreferenceHelper.TransitionStyle.NONE
+/**
+ * Snapshot of motion preferences resolved in composable scope so transition builders can be
+ * called from non-composable NavHost / AnimatedContent transition lambdas.
+ */
+data class MotionTransitionConfig(
+    val reduceMotion: Boolean,
+    val animationScale: Float,
+    val transitionStyle: SharedPreferenceHelper.TransitionStyle,
+) {
+    val isMotionEnabled: Boolean
+        get() = !reduceMotion &&
+            animationScale > 0f &&
+            transitionStyle != SharedPreferenceHelper.TransitionStyle.NONE
 
-@Composable
-private fun useSlideStyle(): Boolean =
-    LocalTransitionStyle.current == SharedPreferenceHelper.TransitionStyle.SLIDE
+    val useSlideStyle: Boolean
+        get() = transitionStyle == SharedPreferenceHelper.TransitionStyle.SLIDE
+
+    fun duration(baseMillis: Int): Int = scaledDuration(baseMillis, animationScale, reduceMotion)
+}
 
 /** Normalized origin of the last settings row tap, used as the zoom pivot for the next screen. */
 object SettingsTransitionOrigin {
@@ -113,13 +120,15 @@ fun Modifier.recordSettingsTapOrigin(): Modifier = composed {
 }
 
 /** Zoom-and-fade entrance for a settings screen, expanding from the tapped row. */
-@Composable
-fun settingsEnterTransition(origin: TransformOrigin = SettingsTransitionOrigin.lastOrigin): EnterTransition {
-    if (!isMotionEnabled()) return EnterTransition.None
-    val duration = animDuration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS)
-    if (useSlideStyle()) {
+fun settingsEnterTransition(
+    config: MotionTransitionConfig,
+    origin: TransformOrigin = SettingsTransitionOrigin.lastOrigin,
+): EnterTransition {
+    if (!config.isMotionEnabled) return EnterTransition.None
+    val duration = config.duration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS)
+    if (config.useSlideStyle) {
         return slideInHorizontally(
-            animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
+            animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
             initialOffsetX = { width -> (width * 0.35f).toInt() },
         ) + fadeIn(animationSpec = tween(duration))
     }
@@ -139,15 +148,14 @@ fun settingsEnterTransition(origin: TransformOrigin = SettingsTransitionOrigin.l
 }
 
 /** Gentle scale-down exit so the settings screen recedes instead of floating away. */
-@Composable
-fun settingsExitTransition(): ExitTransition {
-    if (!isMotionEnabled()) return ExitTransition.None
-    val duration = animDuration(ExpressiveMotionSpec.SETTINGS_EXIT_DURATION_MS)
-    if (useSlideStyle()) {
+fun settingsExitTransition(config: MotionTransitionConfig): ExitTransition {
+    if (!config.isMotionEnabled) return ExitTransition.None
+    val duration = config.duration(ExpressiveMotionSpec.SETTINGS_EXIT_DURATION_MS)
+    if (config.useSlideStyle) {
         return slideOutHorizontally(
-            animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
+            animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
             targetOffsetX = { width -> -(width * 0.35f).toInt() },
-        ) + fadeOut(animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
+        ) + fadeOut(animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
     }
     return scaleOut(
         animationSpec = tween(
@@ -164,15 +172,14 @@ fun settingsExitTransition(): ExitTransition {
 }
 
 /** Restores the previous settings screen with a soft cross-fade. */
-@Composable
-fun settingsPopEnterTransition(): EnterTransition {
-    if (!isMotionEnabled()) return EnterTransition.None
-    val duration = animDuration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS)
-    if (useSlideStyle()) {
+fun settingsPopEnterTransition(config: MotionTransitionConfig): EnterTransition {
+    if (!config.isMotionEnabled) return EnterTransition.None
+    val duration = config.duration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS)
+    if (config.useSlideStyle) {
         return slideInHorizontally(
-            animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
+            animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
             initialOffsetX = { width -> -(width * 0.35f).toInt() },
-        ) + fadeIn(animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
+        ) + fadeIn(animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
     }
     return scaleIn(
         animationSpec = tween(
@@ -190,15 +197,17 @@ fun settingsPopEnterTransition(): EnterTransition {
 }
 
 /** Collapses a popped settings screen back toward the origin it expanded from. */
-@Composable
-fun settingsPopExitTransition(origin: TransformOrigin = SettingsTransitionOrigin.lastOrigin): ExitTransition {
-    if (!isMotionEnabled()) return ExitTransition.None
-    val duration = animDuration(ExpressiveMotionSpec.SETTINGS_EXIT_DURATION_MS)
-    if (useSlideStyle()) {
+fun settingsPopExitTransition(
+    config: MotionTransitionConfig,
+    origin: TransformOrigin = SettingsTransitionOrigin.lastOrigin,
+): ExitTransition {
+    if (!config.isMotionEnabled) return ExitTransition.None
+    val duration = config.duration(ExpressiveMotionSpec.SETTINGS_EXIT_DURATION_MS)
+    if (config.useSlideStyle) {
         return slideOutHorizontally(
-            animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
+            animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)),
             targetOffsetX = { width -> (width * 0.35f).toInt() },
-        ) + fadeOut(animationSpec = tween(animDuration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
+        ) + fadeOut(animationSpec = tween(config.duration(ExpressiveMotionSpec.SLIDE_DURATION_MS)))
     }
     return scaleOut(
         animationSpec = tween(
@@ -209,71 +218,70 @@ fun settingsPopExitTransition(origin: TransformOrigin = SettingsTransitionOrigin
         transformOrigin = origin,
     ) + fadeOut(
         animationSpec = tween(
-            durationMillis = animDuration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS),
+            durationMillis = config.duration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS),
             easing = ExpressiveMotionSpec.SettingsExitEase,
         ),
     )
 }
 
 /** Directional slide + fade when switching between home tabs. */
-@Composable
-fun tabContentTransform(fromIndex: Int, toIndex: Int): ContentTransform {
-    if (!isMotionEnabled()) return ContentTransform(EnterTransition.None, ExitTransition.None)
+fun tabContentTransform(
+    config: MotionTransitionConfig,
+    fromIndex: Int,
+    toIndex: Int,
+): ContentTransform {
+    if (!config.isMotionEnabled) return ContentTransform(EnterTransition.None, ExitTransition.None)
     val forward = toIndex >= fromIndex
-    val duration = animDuration(ExpressiveMotionSpec.TAB_DURATION_MS)
+    val duration = config.duration(ExpressiveMotionSpec.TAB_DURATION_MS)
     val enterEasing = ExpressiveMotionSpec.TabEase
     return (
         slideInHorizontally(
             animationSpec = tween(duration, easing = enterEasing),
             initialOffsetX = { width -> if (forward) (width * 0.25f).toInt() else -(width * 0.25f).toInt() },
-        ) + fadeIn(animationSpec = tween(animDuration(400), easing = enterEasing))
+        ) + fadeIn(animationSpec = tween(config.duration(400), easing = enterEasing))
         ) togetherWith (
         slideOutHorizontally(
             animationSpec = tween(duration, easing = enterEasing),
             targetOffsetX = { width -> if (forward) -(width * 0.25f).toInt() else (width * 0.25f).toInt() },
-        ) + fadeOut(animationSpec = tween(animDuration(350), easing = enterEasing))
+        ) + fadeOut(animationSpec = tween(config.duration(350), easing = enterEasing))
         )
 }
 
 /** Slide + fade for pushing a destination other than a settings screen. */
-@Composable
-fun pushEnterTransition(): EnterTransition {
-    if (!isMotionEnabled()) return EnterTransition.None
+fun pushEnterTransition(config: MotionTransitionConfig): EnterTransition {
+    if (!config.isMotionEnabled) return EnterTransition.None
     val easing = ExpressiveMotionSpec.PushEase
     return slideInHorizontally(
-        animationSpec = tween(animDuration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
+        animationSpec = tween(config.duration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
         initialOffsetX = { width -> (width * 0.35f).toInt() },
-    ) + fadeIn(animationSpec = tween(animDuration(500), easing = easing))
+    ) + fadeIn(animationSpec = tween(config.duration(500), easing = easing))
 }
 
-@Composable
-fun pushExitTransition(): ExitTransition {
-    if (!isMotionEnabled()) return ExitTransition.None
+fun pushExitTransition(config: MotionTransitionConfig): ExitTransition {
+    if (!config.isMotionEnabled) return ExitTransition.None
     val easing = ExpressiveMotionSpec.PushEase
     return slideOutHorizontally(
-        animationSpec = tween(animDuration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
+        animationSpec = tween(config.duration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
         targetOffsetX = { width -> -(width * 0.12f).toInt() },
-    ) + fadeOut(animationSpec = tween(animDuration(400), easing = easing))
+    ) + fadeOut(animationSpec = tween(config.duration(400), easing = easing))
 }
 
-@Composable
-fun pushPopEnterTransition(): EnterTransition {
-    if (!isMotionEnabled()) return EnterTransition.None
+fun pushPopEnterTransition(config: MotionTransitionConfig): EnterTransition {
+    if (!config.isMotionEnabled) return EnterTransition.None
     val easing = ExpressiveMotionSpec.PushEase
     return slideInHorizontally(
-        animationSpec = tween(animDuration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
+        animationSpec = tween(config.duration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
         initialOffsetX = { width -> -(width * 0.12f).toInt() },
-    ) + fadeIn(animationSpec = tween(animDuration(450), easing = easing))
+    ) + fadeIn(animationSpec = tween(config.duration(450), easing = easing))
 }
 
-@Composable
-fun pushPopExitTransition(): ExitTransition {
-    if (!isMotionEnabled()) return ExitTransition.None
+fun pushPopExitTransition(config: MotionTransitionConfig): ExitTransition {
+    if (!config.isMotionEnabled) return ExitTransition.None
     val easing = ExpressiveMotionSpec.PushEase
     return slideOutHorizontally(
-        animationSpec = tween(animDuration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
+        animationSpec = tween(config.duration(ExpressiveMotionSpec.PUSH_DURATION_MS), easing = easing),
         targetOffsetX = { width -> (width * 0.35f).toInt() },
-    ) + fadeOut(animationSpec = tween(animDuration(450), easing = easing))
+    ) + fadeOut(animationSpec = tween(config.duration(450), easing = easing))
 }
 
 /**
@@ -285,7 +293,7 @@ fun Modifier.settingsMotionBlur(): Modifier = composed {
     val reduceMotion = LocalReduceMotion.current
     val animationScale = LocalAnimationScale.current
     val blur = remember { Animatable(10f) }
-    val enterDuration = animDuration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS)
+    val enterDuration = scaledDuration(ExpressiveMotionSpec.SETTINGS_ENTER_DURATION_MS, animationScale, reduceMotion)
     LaunchedEffect(reduceMotion, animationScale) {
         if (reduceMotion || animationScale <= 0f || !supportsRenderEffectBlur) {
             blur.snapTo(0f)
@@ -317,7 +325,7 @@ fun Modifier.animateSettingsEntrance(delayMillis: Int = 0): Modifier = composed 
     val reduceMotion = LocalReduceMotion.current
     val animationScale = LocalAnimationScale.current
     val progress = remember { Animatable(0f) }
-    val revealDuration = animDuration(ExpressiveMotionSpec.ITEM_REVEAL_DURATION_MS)
+    val revealDuration = scaledDuration(ExpressiveMotionSpec.ITEM_REVEAL_DURATION_MS, animationScale, reduceMotion)
     LaunchedEffect(reduceMotion, animationScale, delayMillis) {
         if (reduceMotion || animationScale <= 0f) {
             progress.snapTo(1f)

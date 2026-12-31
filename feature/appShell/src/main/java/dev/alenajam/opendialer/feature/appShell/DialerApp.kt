@@ -45,6 +45,10 @@ import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.LocalAnimationScale
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.LocalTransitionStyle
+import dev.alenajam.opendialer.core.common.ui.MotionTransitionConfig
 import dev.alenajam.opendialer.core.common.ui.pushEnterTransition
 import dev.alenajam.opendialer.core.common.ui.pushExitTransition
 import dev.alenajam.opendialer.core.common.ui.pushPopEnterTransition
@@ -255,35 +259,40 @@ fun DialerApp(
             HandleDialIntent(
                 onOpenContactsSearch = { navController.navigate(ContactsSearchRoute(it)) }
             )
+            val motionConfig = MotionTransitionConfig(
+                reduceMotion = LocalReduceMotion.current,
+                animationScale = LocalAnimationScale.current,
+                transitionStyle = LocalTransitionStyle.current,
+            )
             NavHost(
                 navController = navController,
                 startDestination = HomeRoute,
                 enterTransition = {
                     if (isSettingsRoute(targetState.destination.route)) {
-                        settingsEnterTransition()
+                        settingsEnterTransition(motionConfig)
                     } else {
-                        pushEnterTransition()
+                        pushEnterTransition(motionConfig)
                     }
                 },
                 exitTransition = {
                     if (isSettingsRoute(targetState.destination.route)) {
-                        settingsExitTransition()
+                        settingsExitTransition(motionConfig)
                     } else {
-                        pushExitTransition()
+                        pushExitTransition(motionConfig)
                     }
                 },
                 popEnterTransition = {
                     if (isSettingsRoute(targetState.destination.route)) {
-                        settingsPopEnterTransition()
+                        settingsPopEnterTransition(motionConfig)
                     } else {
-                        pushPopEnterTransition()
+                        pushPopEnterTransition(motionConfig)
                     }
                 },
                 popExitTransition = {
                     if (isSettingsRoute(initialState.destination.route)) {
-                        settingsPopExitTransition()
+                        settingsPopExitTransition(motionConfig)
                     } else {
-                        pushPopExitTransition()
+                        pushPopExitTransition(motionConfig)
                     }
                 },
             ) {

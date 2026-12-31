@@ -41,6 +41,10 @@ import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.LocalAnimationScale
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
+import dev.alenajam.opendialer.core.common.ui.LocalTransitionStyle
+import dev.alenajam.opendialer.core.common.ui.MotionTransitionConfig
 import dev.alenajam.opendialer.core.common.ui.tabContentTransform
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
@@ -214,10 +218,16 @@ internal fun HomeScreen(
                             onOpenContact = onOpenContact,
                         )
                     } else {
+                        val motionConfig = MotionTransitionConfig(
+                            reduceMotion = LocalReduceMotion.current,
+                            animationScale = LocalAnimationScale.current,
+                            transitionStyle = LocalTransitionStyle.current,
+                        )
                         AnimatedContent(
                             targetState = currentTab,
                             transitionSpec = {
                                 tabContentTransform(
+                                    config = motionConfig,
                                     fromIndex = initialState.ordinal,
                                     toIndex = targetState.ordinal,
                                 )
