@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.util.lerp as lerpFloat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -221,10 +222,10 @@ internal fun InCallScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        val scale = lerp(0.97f, 1f, answerProgress)
+                        val scale = lerpFloat(0.97f, 1f, answerProgress)
                         scaleX = scale
                         scaleY = scale
-                        alpha = lerp(0.88f, 1f, answerProgress)
+                        alpha = lerpFloat(0.88f, 1f, answerProgress)
                     }
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
