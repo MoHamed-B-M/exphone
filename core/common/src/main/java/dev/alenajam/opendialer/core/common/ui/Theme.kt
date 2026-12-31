@@ -19,7 +19,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -28,6 +30,8 @@ import androidx.compose.ui.unit.sp
 import dev.alenajam.opendialer.core.common.DarkCustomColors
 import dev.alenajam.opendialer.core.common.LightCustomColors
 import dev.alenajam.opendialer.core.common.LocalCustomColorsScheme
+import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
+import dev.alenajam.opendialer.core.common.SharedPreferenceHelper.ThemeMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,13 +39,80 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 
-private val expressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp)
-)
+/** Current app roundness in dp, driven by the Ever-Dialer corner-radius preference (0..36). */
+val LocalCardCornerRadius = staticCompositionLocalOf { 28.dp }
+
+/** Global animation duration multiplier; `0f` disables motion (Ever-Dialer animation scale). */
+val LocalAnimationScale = staticCompositionLocalOf { 1f }
+
+/** Navigation transition vocabulary (Ever-Dialer transition styles). */
+val LocalTransitionStyle = staticCompositionLocalOf { SharedPreferenceHelper.TransitionStyle.EXPRESSIVE }
+
+private fun expressiveShapes(cornerRadiusDp: Int): Shapes {
+    val scale = (cornerRadiusDp.coerceIn(0, 36) / 28f)
+    fun radius(base: Float) = RoundedCornerShape((base * scale).dp)
+    return Shapes(
+        extraSmall = radius(8f),
+        small = radius(12f),
+        medium = radius(20f),
+        large = radius(28f),
+        extraLarge = radius(36f)
+    )
+}
+
+/**
+ * Boosts the saturation of chromatic roles while keeping their lightness and contrast, matching
+ * Ever-Dialer's saturated colors option.
+ */
+private fun saturateScheme(scheme: androidx.compose.material3.ColorScheme, level: Float): androidx.compose.material3.ColorScheme {
+    val scale = level.coerceIn(1f, 2f)
+    if (scale <= 1f) return scheme
+    fun boost(color: Color): Color {
+        val hsl = FloatArray(3)
+        androidx.core.graphics.ColorUtils.colorToHSL(color.toArgb(), hsl)
+        hsl[1] = (hsl[1] * scale).coerceIn(0f, 1f)
+        return Color(androidx.core.graphics.ColorUtils.HSLToColor(hsl))
+    }
+    return scheme.copy(
+        primary = boost(scheme.primary),
+        onPrimary = boost(scheme.onPrimary),
+        primaryContainer = boost(scheme.primaryContainer),
+        onPrimaryContainer = boost(scheme.onPrimaryContainer),
+        secondary = boost(scheme.secondary),
+        onSecondary = boost(scheme.onSecondary),
+        secondaryContainer = boost(scheme.secondaryContainer),
+        onSecondaryContainer = boost(scheme.onSecondaryContainer),
+        tertiary = boost(scheme.tertiary),
+        onTertiary = boost(scheme.onTertiary),
+        tertiaryContainer = boost(scheme.tertiaryContainer),
+        onTertiaryContainer = boost(scheme.onTertiaryContainer),
+        inversePrimary = boost(scheme.inversePrimary),
+        surfaceTint = boost(scheme.surfaceTint),
+    )
+}
+
+/** Pure white / pure black surface overrides for Ever-Dialer's white, black, and auto_bw modes. */
+private fun monochromeSurfaces(
+    scheme: androidx.compose.material3.ColorScheme,
+    pureBlack: Boolean
+): androidx.compose.material3.ColorScheme {
+    val surfaceColor = if (pureBlack) Color.Black else Color.White
+    val onSurfaceColor = if (pureBlack) Color.White else Color(0xFF1C1B1F)
+    val variantSurface = if (pureBlack) Color(0xFF121212) else Color(0xFFF5F5F7)
+    return scheme.copy(
+        background = surfaceColor,
+        onBackground = onSurfaceColor,
+        surface = surfaceColor,
+        onSurface = onSurfaceColor,
+        surfaceVariant = variantSurface,
+        surfaceContainerLowest = surfaceColor,
+        surfaceContainerLow = if (pureBlack) Color(0xFF0A0A0A) else Color(0xFFFAFAFC),
+        surfaceContainer = variantSurface,
+        surfaceContainerHigh = if (pureBlack) Color(0xFF161616) else Color(0xFFF0F0F3),
+        surfaceContainerHighest = if (pureBlack) Color(0xFF1E1E1E) else Color(0xFFEBEBEF),
+        outline = if (pureBlack) Color(0xFF5F5F66) else Color(0xFFC4C4C8),
+    )
+}
 
 private val expressiveTypography = Typography().let { base ->
     base.copy(
@@ -310,36 +381,52 @@ fun AppTheme(
     // stays the default identity until the user picks something else.
     dynamicColor: Boolean = false,
     seedColor: Color? = null,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    cornerRadiusDp: Int = 28,
+    saturatedColors: Boolean = false,
+    saturationLevel: Float = 1.4f,
+    animationScale: Float = 1f,
+    transitionStyle: SharedPreferenceHelper.TransitionStyle = SharedPreferenceHelper.TransitionStyle.EXPRESSIVE,
     content: @Composable() () -> Unit
 ) {
     val context = LocalContext.current
+    val effectiveDark = themeMode.isDark(darkTheme)
     val reduceMotion = remember(context) {
         Settings.Global.getFloat(
             context.contentResolver,
             Settings.Global.ANIMATOR_DURATION_SCALE,
             1f
         ) == 0f
-    }
-    val dynamicScheme = remember(context, dynamicColor, darkTheme) {
+    } || animationScale <= 0f
+    val dynamicScheme = remember(context, dynamicColor, effectiveDark) {
         if (dynamicColor && supportsDynamicColor) {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            if (effectiveDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else {
             null
         }
     }
-    val seededScheme = remember(seedColor, darkTheme) {
-        seedColor?.let { seedColorScheme(it, darkTheme) }
+    val seededScheme = remember(seedColor, effectiveDark) {
+        seedColor?.let { seedColorScheme(it, effectiveDark) }
     }
-    val targetColorScheme = when {
+    val baseColorScheme = when {
         dynamicScheme != null -> dynamicScheme
         seededScheme != null -> seededScheme
-        darkTheme -> darkScheme
+        effectiveDark -> darkScheme
         else -> lightScheme
+    }
+    val targetColorScheme = remember(baseColorScheme, themeMode, saturatedColors, saturationLevel) {
+        val themed = when (themeMode) {
+            ThemeMode.WHITE -> monochromeSurfaces(baseColorScheme, pureBlack = false)
+            ThemeMode.BLACK -> monochromeSurfaces(baseColorScheme, pureBlack = true)
+            ThemeMode.AUTO_BW -> monochromeSurfaces(baseColorScheme, pureBlack = effectiveDark)
+            else -> baseColorScheme
+        }
+        if (saturatedColors) saturateScheme(themed, saturationLevel) else themed
     }
     val colorScheme = rememberAnimatedColorScheme(targetColorScheme, animate = !reduceMotion)
 
     val customColorScheme =
-        if (darkTheme) DarkCustomColors
+        if (effectiveDark) DarkCustomColors
         else LightCustomColors
 
     val extension = LocalAppThemeExtension.current
@@ -356,19 +443,22 @@ fun AppTheme(
                 window.isNavigationBarContrastEnforced = false
             }
             val controller = WindowCompat.getInsetsController(window, view)
-            controller.isAppearanceLightStatusBars = !darkTheme
-            controller.isAppearanceLightNavigationBars = !darkTheme
+            controller.isAppearanceLightStatusBars = !effectiveDark
+            controller.isAppearanceLightNavigationBars = !effectiveDark
         }
     }
 
     CompositionLocalProvider(
         LocalCustomColorsScheme provides customColorScheme,
-        LocalReduceMotion provides reduceMotion
+        LocalReduceMotion provides reduceMotion,
+        LocalCardCornerRadius provides cornerRadiusDp.dp,
+        LocalAnimationScale provides if (reduceMotion) 0f else animationScale,
+        LocalTransitionStyle provides transitionStyle
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = extension.typography ?: expressiveTypography,
-            shapes = expressiveShapes
+            shapes = expressiveShapes(cornerRadiusDp)
         ) {
             if (backgroundPainter != null) {
                 Box(modifier = Modifier.fillMaxSize()) {

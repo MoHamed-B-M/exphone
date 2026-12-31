@@ -2,6 +2,9 @@ package dev.alenajam.opendialer.feature.inCall.ui
 
 import android.app.Activity
 import android.net.Uri
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +58,21 @@ internal fun InCallScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val durationMillis by viewModel.activeCallDuration.collectAsStateWithLifecycle(0L)
     val appearanceState by InCallAppearancePreferences.state.collectAsStateWithLifecycle()
+
+    // Ever-Dialer's answer transition: incoming content settles from 0.97 scale / 0.88 alpha
+    // once the ringing call connects, giving a tactile "answered" moment.
+    var wasRinging by remember { mutableStateOf(false) }
+    var callAnswered by remember { mutableStateOf(false) }
+    LaunchedEffect(uiState.status) {
+        if (uiState.status == CallStatus.RINGING) wasRinging = true
+        if (wasRinging && uiState.status == CallStatus.ACTIVE) callAnswered = true
+    }
+    val answerProgress by animateFloatAsState(
+        targetValue = if (wasRinging && !callAnswered) 0f else 1f,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "call_answer_transition",
+    )
+
     val context = LocalContext.current
     val contactAccent = Color(
         contactAvatarColors(
@@ -199,7 +218,14 @@ internal fun InCallScreen(
                 )
             }
             BoxWithConstraints(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val scale = lerp(0.97f, 1f, answerProgress)
+                        scaleX = scale
+                        scaleY = scale
+                        alpha = lerp(0.88f, 1f, answerProgress)
+                    }
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     InCallDetails(

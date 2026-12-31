@@ -84,6 +84,7 @@ import dev.alenajam.opendialer.core.common.ui.CallingCardTextColor
 import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
 import dev.alenajam.opendialer.core.common.ui.LocalCallingCardState
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import kotlinx.coroutines.launch
@@ -159,6 +160,7 @@ private fun CallingCardEditor(onNavigateBack: () -> Unit) {
     }
 
     Scaffold(
+        modifier = Modifier.settingsMotionBlur(),
         topBar = {
             CallingCardTopBar(
                 showStylePanel = showStylePanel,

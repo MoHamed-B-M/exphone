@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
+import dev.alenajam.opendialer.core.common.ui.animateListEntry
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -361,7 +362,9 @@ fun CallsScreen(
 
                 callsByDate.forEach { (date, callsForDate) ->
                     item(key = "header-$date", contentType = "date-header") {
-                        CallDateHeader(date, today)
+                        Box(modifier = Modifier.fillMaxWidth().then(animateListEntry())) {
+                            CallDateHeader(date, today)
+                        }
                     }
                     itemsIndexed(
                         items = callsForDate,
@@ -384,38 +387,40 @@ fun CallsScreen(
                             ?.findForCall(call.phoneAccountComponentName, call.phoneAccountId)
                         val number = call.contactInfo.number
 
-                        CallRow(call = call,
-                            isOpen = isOpen,
-                            isBlocked = isNumberBlocked,
-                            isSpam = isNumberSpam,
-                            today = today,
-                            roundTop = index == 0,
-                            roundBottom = index == callsForDate.lastIndex,
-                            icons = icons,
-                            simAccount = simAccount,
-                            onClick = { openRowId = if (isOpen) null else call.id },
-                            makeCall = { number?.let { placeCall(it) } },
-                            sendMessage = { number?.let(viewModel::sendMessage) },
-                            addContact = { number?.let(viewModel::addToContact) },
-                            openContact = {
-                                val contactId = viewModel.findContactId(call)
-                                if (contactId != null) {
-                                    onOpenContact(contactId)
-                                } else {
-                                    viewModel.openContact(call)
-                                }
-                            },
-                            openHistory = { onOpenHistory(call.childCalls.map { it.id }) },
-                            copyNumber = { number?.let(viewModel::copyNumber) },
-                            editNumberBeforeCall = { number?.let(onEditNumberBeforeCall) },
-                            blockNumber = { number?.let(viewModel::blockNumber) },
-                            unblockNumber = { number?.let(viewModel::unblockNumber) },
-                            refreshBlockStatus = { onResult -> viewModel.getBlockStatus(call, onResult) },
-                            onBlockStatusChanged = { viewModel.refreshScreeningState() },
-                            markSpam = { number?.let(viewModel::markSpam) },
-                            unmarkSpam = { number?.let(viewModel::unmarkSpam) },
-                            deleteCall = { viewModel.deleteCall(call) }
-                        )
+                        Box(modifier = Modifier.fillMaxWidth().then(animateListEntry())) {
+                            CallRow(call = call,
+                                isOpen = isOpen,
+                                isBlocked = isNumberBlocked,
+                                isSpam = isNumberSpam,
+                                today = today,
+                                roundTop = index == 0,
+                                roundBottom = index == callsForDate.lastIndex,
+                                icons = icons,
+                                simAccount = simAccount,
+                                onClick = { openRowId = if (isOpen) null else call.id },
+                                makeCall = { number?.let { placeCall(it) } },
+                                sendMessage = { number?.let(viewModel::sendMessage) },
+                                addContact = { number?.let(viewModel::addToContact) },
+                                openContact = {
+                                    val contactId = viewModel.findContactId(call)
+                                    if (contactId != null) {
+                                        onOpenContact(contactId)
+                                    } else {
+                                        viewModel.openContact(call)
+                                    }
+                                },
+                                openHistory = { onOpenHistory(call.childCalls.map { it.id }) },
+                                copyNumber = { number?.let(viewModel::copyNumber) },
+                                editNumberBeforeCall = { number?.let(onEditNumberBeforeCall) },
+                                blockNumber = { number?.let(viewModel::blockNumber) },
+                                unblockNumber = { number?.let(viewModel::unblockNumber) },
+                                refreshBlockStatus = { onResult -> viewModel.getBlockStatus(call, onResult) },
+                                onBlockStatusChanged = { viewModel.refreshScreeningState() },
+                                markSpam = { number?.let(viewModel::markSpam) },
+                                unmarkSpam = { number?.let(viewModel::unmarkSpam) },
+                                deleteCall = { viewModel.deleteCall(call) }
+                            )
+                        }
                     }
                 }
 

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -51,6 +51,10 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.animateListEntry
+import dev.alenajam.opendialer.core.common.ui.animateSettingsEntrance
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
+import dev.alenajam.opendialer.core.common.ui.settingsScrollHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -285,7 +289,9 @@ fun SettingsScreen(
     val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .settingsMotionBlur(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -326,7 +332,7 @@ fun SettingsScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().settingsScrollHaptics(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -336,15 +342,25 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "search_bar", contentType = "search") {
-                SettingsSearchBar(state = searchState)
+                SettingsSearchBar(
+                    state = searchState,
+                    modifier = Modifier
+                        .then(animateListEntry())
+                        .animateSettingsEntrance(0),
+                )
             }
 
-            items(
+            itemsIndexed(
                 items = visibleCategories,
-                key = { it.key },
-                contentType = { "category" },
-            ) { category ->
-                SettingsCategoryCard(category = category)
+                key = { _, category -> category.key },
+                contentType = { _, _ -> "category" },
+            ) { index, category ->
+                SettingsCategoryCard(
+                    category = category,
+                    modifier = Modifier
+                        .then(animateListEntry())
+                        .animateSettingsEntrance((index + 1) * 40),
+                )
             }
 
             if (visibleExtensionItems.isNotEmpty()) {
@@ -355,6 +371,9 @@ fun SettingsScreen(
                             title = appName,
                             items = visibleExtensionItems,
                         ),
+                        modifier = Modifier
+                            .then(animateListEntry())
+                            .animateSettingsEntrance((visibleCategories.size + 1) * 40),
                     )
                 }
             }
@@ -422,12 +441,12 @@ private fun List<SettingsToggleItem>.matchingToggleQuery(query: String): List<Se
 }
 
 @Composable
-private fun SettingsSearchBar(state: TextFieldState) {
+private fun SettingsSearchBar(state: TextFieldState, modifier: Modifier = Modifier) {
     val icons = LocalAppIcons.current
     val hasQuery by remember(state) { derivedStateOf { state.text.isNotEmpty() } }
     TextField(
         state = state,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         placeholder = { Text(stringResource(R.string.settings_search_placeholder)) },
         leadingIcon = {
             AppIcon(

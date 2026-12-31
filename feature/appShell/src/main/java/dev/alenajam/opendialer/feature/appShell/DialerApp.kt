@@ -8,12 +8,6 @@ import android.provider.Settings
 import android.telecom.PhoneAccount
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -50,9 +44,15 @@ import dev.alenajam.opendialer.core.common.ui.AppThemeExtension
 import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
-import dev.alenajam.opendialer.core.common.ui.ExpressiveMotion
-import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.pushEnterTransition
+import dev.alenajam.opendialer.core.common.ui.pushExitTransition
+import dev.alenajam.opendialer.core.common.ui.pushPopEnterTransition
+import dev.alenajam.opendialer.core.common.ui.pushPopExitTransition
+import dev.alenajam.opendialer.core.common.ui.settingsEnterTransition
+import dev.alenajam.opendialer.core.common.ui.settingsExitTransition
+import dev.alenajam.opendialer.core.common.ui.settingsPopEnterTransition
+import dev.alenajam.opendialer.core.common.ui.settingsPopExitTransition
 import dev.alenajam.opendialer.feature.callDetail.CallDetailRoute
 import dev.alenajam.opendialer.feature.callDetail.CallDetailScreen
 import dev.alenajam.opendialer.feature.contacts.AddFavoriteScreen
@@ -255,44 +255,37 @@ fun DialerApp(
             HandleDialIntent(
                 onOpenContactsSearch = { navController.navigate(ContactsSearchRoute(it)) }
             )
-            val reduceMotion = LocalReduceMotion.current
-            // A short cross-fade with a barely-there scale keeps pushed screens from
-            // lingering as a floating card when they leave the back stack.
-            val enterTransition = if (reduceMotion) {
-                EnterTransition.None
-            } else {
-                fadeIn(animationSpec = ExpressiveMotion.defaultEffects()) +
-                    scaleIn(
-                        animationSpec = ExpressiveMotion.slowSpatial(),
-                        initialScale = 0.97f,
-                    )
-            }
-            val exitTransition = if (reduceMotion) {
-                ExitTransition.None
-            } else {
-                fadeOut(animationSpec = ExpressiveMotion.defaultEffects())
-            }
-            val popEnterTransition = if (reduceMotion) {
-                EnterTransition.None
-            } else {
-                fadeIn(animationSpec = ExpressiveMotion.defaultEffects())
-            }
-            val popExitTransition = if (reduceMotion) {
-                ExitTransition.None
-            } else {
-                fadeOut(animationSpec = ExpressiveMotion.defaultEffects()) +
-                    scaleOut(
-                        animationSpec = ExpressiveMotion.slowSpatial(),
-                        targetScale = 0.97f,
-                    )
-            }
             NavHost(
                 navController = navController,
                 startDestination = HomeRoute,
-                enterTransition = { enterTransition },
-                exitTransition = { exitTransition },
-                popEnterTransition = { popEnterTransition },
-                popExitTransition = { popExitTransition },
+                enterTransition = {
+                    if (isSettingsRoute(targetState.destination.route)) {
+                        settingsEnterTransition()
+                    } else {
+                        pushEnterTransition()
+                    }
+                },
+                exitTransition = {
+                    if (isSettingsRoute(targetState.destination.route)) {
+                        settingsExitTransition()
+                    } else {
+                        pushExitTransition()
+                    }
+                },
+                popEnterTransition = {
+                    if (isSettingsRoute(targetState.destination.route)) {
+                        settingsPopEnterTransition()
+                    } else {
+                        pushPopEnterTransition()
+                    }
+                },
+                popExitTransition = {
+                    if (isSettingsRoute(initialState.destination.route)) {
+                        settingsPopExitTransition()
+                    } else {
+                        pushPopExitTransition()
+                    }
+                },
             ) {
                 composable<HomeRoute> {
                     val callbacks = HomeScreenCallbacks(
@@ -493,3 +486,18 @@ private fun HandleDialIntent(onOpenContactsSearch: (prefilledNumber: String) -> 
         onDispose { activity?.removeOnNewIntentListener(listener) }
     }
 }
+
+private val SETTINGS_ROUTE_SUFFIXES = listOf(
+    "SettingsRoute",
+    "AboutRoute",
+    "QuickResponsesRoute",
+    "DisplayOptionsRoute",
+    "CallCustomizationRoute",
+    "CallingCardRoute",
+    "SettingsSubpageRoute",
+    "SettingsSubpageDestinationRoute",
+)
+
+private fun isSettingsRoute(route: String?): Boolean =
+    SETTINGS_ROUTE_SUFFIXES.any { suffix -> route?.endsWith(suffix) == true }
+

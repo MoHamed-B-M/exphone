@@ -11,6 +11,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -73,8 +78,10 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveCallAction
 import dev.alenajam.opendialer.core.common.ui.ExpressiveShapes
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
+import dev.alenajam.opendialer.core.common.ui.LocalAnimationScale
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
+import dev.alenajam.opendialer.core.common.ui.LocalReduceMotion
 import dev.alenajam.opendialer.core.common.ui.rememberAppIsDarkTheme
 import dev.alenajam.opendialer.core.common.PermissionUtils
 import dev.alenajam.opendialer.core.common.getActivity
@@ -717,6 +724,38 @@ private fun Footer(
     val tonePlayer = remember(context) { DialpadTonePlayer(context) }
     val darkTheme = rememberAppIsDarkTheme()
     val colors = MaterialTheme.colorScheme
+    val animationScale = LocalAnimationScale.current
+    val motionEnabled = !LocalReduceMotion.current && animationScale > 0f
+
+    // Ever-Dialer style responsive dialed-number display: spring shrink for long numbers
+    // and a brief scale/fade pop each time the digit count changes.
+    val numberScale by animateFloatAsState(
+        targetValue = when {
+            query.length > 12 -> 0.82f
+            query.length > 8 -> 0.91f
+            else -> 1f
+        },
+        animationSpec = if (motionEnabled) spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium * animationScale,
+        ) else spring(),
+        label = "dialedNumberScale"
+    )
+    val digitPop = remember { Animatable(1f) }
+    LaunchedEffect(query.length, motionEnabled, animationScale) {
+        if (motionEnabled && query.isNotEmpty()) {
+            digitPop.snapTo(1.07f)
+            digitPop.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium * animationScale,
+                )
+            )
+        } else {
+            digitPop.snapTo(1f)
+        }
+    }
 
     DisposableEffect(tonePlayer) {
         onDispose(tonePlayer::release)
@@ -796,7 +835,14 @@ private fun Footer(
                 }
 
                 BasicTextField(
-                    modifier = Modifier.weight(1f).height(64.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(64.dp)
+                        .graphicsLayer {
+                            val scale = numberScale * digitPop.value
+                            scaleX = scale
+                            scaleY = scale
+                        },
                     value = TextFieldValue(text = query, selection = selection),
                     onValueChange = { onQueryChange(it.text, it.selection) },
                     singleLine = true,
@@ -865,7 +911,6 @@ private fun Footer(
                 onDigitRelease = tonePlayer::stop,
                 onZeroLongClick = { handleButtonClick('+') },
                 keyContainerColor = keyColor,
-                pressedKeyColor = colors.secondaryContainer,
                 keyContentColor = colors.onSurface,
                 keySubtitleColor = keySubtitleColor,
             )

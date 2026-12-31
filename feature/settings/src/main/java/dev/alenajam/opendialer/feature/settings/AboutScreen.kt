@@ -25,6 +25,7 @@ import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +37,7 @@ fun AboutScreen(
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
 
     Scaffold(
+        modifier = Modifier.settingsMotionBlur(),
         topBar = {
             TopAppBar(
                 title = {

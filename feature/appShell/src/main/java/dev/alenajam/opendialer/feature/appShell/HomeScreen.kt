@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.appShell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -40,6 +41,7 @@ import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
+import dev.alenajam.opendialer.core.common.ui.tabContentTransform
 import dev.alenajam.opendialer.feature.calls.CallsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactsScreen
 import dev.alenajam.opendialer.feature.contacts.ContactRowTrailingContent
@@ -212,28 +214,40 @@ internal fun HomeScreen(
                             onOpenContact = onOpenContact,
                         )
                     } else {
-                        when (currentTab) {
-                            HomeTab.HOME -> CallsScreen(
-                                onOpenHistory = onOpenHistory,
-                                onOpenContacts = { currentTab = HomeTab.CONTACTS },
-                                onOpenContact = onOpenContact,
-                                onAddFavorite = onAddFavorite,
-                                onEditNumberBeforeCall = onOpenDialpad,
-                            )
-                            HomeTab.KEYPAD -> ContactsSearchScreen(
-                                onOpenHistory = onOpenHistory,
-                                embedded = true,
-                                onOpenContact = onOpenContact,
-                                onHideDialpad = { currentTab = HomeTab.HOME },
-                            )
-                            HomeTab.CONTACTS -> ContactsScreen(
-                                onOpenHistory = onOpenHistory,
-                                contactRowTrailingContent = configuration.contactRowTrailingContent,
-                                onOpenSettingsSubpage = onOpenSettingsSubpage,
-                                onOpenContact = onOpenContact,
-                            )
-                            HomeTab.VOICEMAIL -> VoicemailScreen()
-                            HomeTab.CUSTOM -> configuration.customNavigationItem?.content(onOpenSettingsSubpage)
+                        AnimatedContent(
+                            targetState = currentTab,
+                            transitionSpec = {
+                                tabContentTransform(
+                                    fromIndex = initialState.ordinal,
+                                    toIndex = targetState.ordinal,
+                                )
+                            },
+                            label = "home_tab_transition",
+                            modifier = Modifier.fillMaxSize(),
+                        ) { tab ->
+                            when (tab) {
+                                HomeTab.HOME -> CallsScreen(
+                                    onOpenHistory = onOpenHistory,
+                                    onOpenContacts = { currentTab = HomeTab.CONTACTS },
+                                    onOpenContact = onOpenContact,
+                                    onAddFavorite = onAddFavorite,
+                                    onEditNumberBeforeCall = onOpenDialpad,
+                                )
+                                HomeTab.KEYPAD -> ContactsSearchScreen(
+                                    onOpenHistory = onOpenHistory,
+                                    embedded = true,
+                                    onOpenContact = onOpenContact,
+                                    onHideDialpad = { currentTab = HomeTab.HOME },
+                                )
+                                HomeTab.CONTACTS -> ContactsScreen(
+                                    onOpenHistory = onOpenHistory,
+                                    contactRowTrailingContent = configuration.contactRowTrailingContent,
+                                    onOpenSettingsSubpage = onOpenSettingsSubpage,
+                                    onOpenContact = onOpenContact,
+                                )
+                                HomeTab.VOICEMAIL -> VoicemailScreen()
+                                HomeTab.CUSTOM -> configuration.customNavigationItem?.content(onOpenSettingsSubpage)
+                            }
                         }
                     }
                 }

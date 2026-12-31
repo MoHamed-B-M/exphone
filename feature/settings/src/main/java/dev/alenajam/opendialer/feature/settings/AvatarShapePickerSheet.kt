@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeGridPicker
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeLivePreview
 import dev.alenajam.opendialer.core.common.ui.AvatarShapeStore
+import dev.alenajam.opendialer.core.common.ui.animateSettingsEntrance
 import dev.alenajam.opendialer.core.common.ui.rememberContactAvatarShape
 import kotlinx.coroutines.launch
 
@@ -68,7 +69,10 @@ fun AvatarShapePickerSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(16.dp))
-            AvatarShapeLivePreview(selectedShape = selectedShape)
+            AvatarShapeLivePreview(
+                selectedShape = selectedShape,
+                modifier = Modifier.animateSettingsEntrance(delayMillis = 0),
+            )
             Spacer(modifier = Modifier.height(16.dp))
             AvatarShapeGridPicker(
                 selectedShape = selectedShape,
@@ -79,7 +83,8 @@ fun AvatarShapePickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 360.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .animateSettingsEntrance(delayMillis = 50),
             )
             Spacer(modifier = Modifier.height(12.dp))
         }

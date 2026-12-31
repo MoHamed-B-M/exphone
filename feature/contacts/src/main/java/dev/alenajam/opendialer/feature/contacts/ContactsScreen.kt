@@ -62,6 +62,7 @@ import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.LocalFloatingNavBarBottomPadding
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveButton
+import dev.alenajam.opendialer.core.common.ui.animateListEntry
 import dev.alenajam.opendialer.data.contacts.DialerContactSummary
 
 data class ContactRowTrailingContent(
@@ -190,24 +191,26 @@ fun ContactsScreen(
                     }
                 },
             ) { item ->
-                when (item) {
-                    is ContactsListEntry.Header -> ContactSectionHeader(item.label, item.isFavorites)
-                    is ContactsListEntry.Contact -> {
-                        ContactRow(
-                            contact = item.contact,
-                            roundTop = item.isFirstInSection,
-                            roundBottom = item.isLastInSection,
-                            onOpenContact = {
-                                if (onOpenContact != null) {
-                                    onOpenContact(item.contact.id)
-                                } else {
-                                    viewModel.openContact(item.contact.id)
-                                }
-                            },
-                            trailingContent = contactRowTrailingContent?.let { trailingContent ->
-                                { trailingContent.content(item.contact, onOpenSettingsSubpage) }
-                            },
-                        )
+                Box(modifier = Modifier.fillMaxWidth().then(animateListEntry())) {
+                    when (item) {
+                        is ContactsListEntry.Header -> ContactSectionHeader(item.label, item.isFavorites)
+                        is ContactsListEntry.Contact -> {
+                            ContactRow(
+                                contact = item.contact,
+                                roundTop = item.isFirstInSection,
+                                roundBottom = item.isLastInSection,
+                                onOpenContact = {
+                                    if (onOpenContact != null) {
+                                        onOpenContact(item.contact.id)
+                                    } else {
+                                        viewModel.openContact(item.contact.id)
+                                    }
+                                },
+                                trailingContent = contactRowTrailingContent?.let { trailingContent ->
+                                    { trailingContent.content(item.contact, onOpenSettingsSubpage) }
+                                },
+                            )
+                        }
                     }
                 }
             }

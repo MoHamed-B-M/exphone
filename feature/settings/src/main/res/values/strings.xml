@@ -14,6 +14,9 @@
     <string name="dark" comment="Theme option that always uses the dark color scheme.">Dark</string>
     <string name="set_battery_saver" comment="Theme option that follows the device or battery-saver setting.">Use system setting</string>
     <string name="theme_system" comment="Compact theme selector segment that follows the device light or dark setting.">System</string>
+    <string name="theme_white" comment="Compact theme selector segment for pure white monochrome surfaces.">White</string>
+    <string name="theme_black" comment="Compact theme selector segment for pure black monochrome surfaces.">Black</string>
+    <string name="theme_auto_bw" comment="Compact theme selector segment that switches between white and black monochrome surfaces based on system night mode.">Auto B/W</string>
     <string name="dynamic_color" comment="Settings toggle that opts into wallpaper-derived Material You colors.">Dynamic color</string>
     <string name="dynamic_color_description" comment="Settings toggle summary for wallpaper-derived colors.">Match the colors in your wallpaper</string>
     <string name="display_colors" comment="Settings section title for dynamic color and app palette controls.">Colors</string>
@@ -169,4 +172,48 @@
     <string name="icon_designer" translatable="false"></string>
     <string name="url_icon_designer" translatable="false"></string>
     <string name="icon_credit_format" comment="Icon credit. %1$s is the icon designer.">Icons by %1$s</string>
+    <string name="dialpad_settings_title" comment="Section label for dialpad settings on Display Options.">Dialpad</string>
+    <string name="dialpad_preview_hint" comment="Hint above the interactive dialpad preview keys in settings.">Tap the keys to try your sound and animation</string>
+    <string name="dialpad_sound_title" comment="Title of the dialpad sound toggle in settings.">Dialpad sounds</string>
+    <string name="dialpad_sound_description" comment="Description of the dialpad sound toggle in settings.">Play a tone when pressing dialpad keys</string>
+    <string name="dialpad_tone_style_title" comment="Title of the dialpad key tone style picker.">Key tone style</string>
+    <string name="dialpad_tone_style_description" comment="Description of the dialpad key tone style picker.">Choose the sound each dialpad key makes</string>
+    <string name="dialpad_tone_style_standard" comment="Name of the standard dialpad tone style.">Standard Beeps</string>
+    <string name="dialpad_tone_style_standard_description" comment="Description of the standard dialpad tone style.">Classic DTMF dial tones, the default</string>
+    <string name="dialpad_tone_style_piano" comment="Name of the piano dialpad tone style.">Piano Notes</string>
+    <string name="dialpad_tone_style_piano_description" comment="Description of the piano dialpad tone style.">Every key plays a musical note, like an instrument</string>
+    <string name="dialpad_tone_style_water_drop" comment="Name of the water drop dialpad tone style.">Water Drops</string>
+    <string name="dialpad_tone_style_water_drop_description" comment="Description of the water drop dialpad tone style.">Soft, relaxing droplet sounds</string>
+    <string name="dialpad_tone_style_mechanical" comment="Name of the mechanical keyboard dialpad tone style.">Mechanical Keyboard</string>
+    <string name="dialpad_tone_style_mechanical_description" comment="Description of the mechanical keyboard dialpad tone style.">Clicky, satisfying key switches</string>
+    <string name="dialpad_tone_style_scifi" comment="Name of the sci-fi dialpad tone style.">Sci-Fi / Retro Gaming</string>
+    <string name="dialpad_tone_style_scifi_description" comment="Description of the sci-fi dialpad tone style.">Futuristic 8-bit blips and zaps</string>
+    <string name="dialpad_haptics_title" comment="Title of the dialpad vibration toggle in settings.">Dialpad vibration</string>
+    <string name="dialpad_haptics_description" comment="Description of the dialpad vibration toggle in settings.">Vibrate when pressing dialpad keys</string>
+    <string name="shape_and_size_title" comment="Section label for roundness and scaling controls in Display Options.">Shape &amp; size</string>
+    <string name="appearance_reset" comment="Button that restores an appearance slider to its default value.">Reset</string>
+    <string name="corner_radius_title" comment="Title of the corner roundness slider.">Corner roundness</string>
+    <string name="corner_radius_description" comment="Description of the corner roundness slider.">Adjust the roundness of cards, buttons, and surfaces</string>
+    <string name="display_scale_title" comment="Title of the display scaling slider.">Display scaling</string>
+    <string name="display_scale_description" comment="Description of the display scaling slider.">Resize layout and interface elements across the app</string>
+    <string name="font_size_scale_title" comment="Title of the font size multiplier slider.">Font size</string>
+    <string name="font_size_scale_description" comment="Description of the font size multiplier slider.">Scale text size on top of your system font setting</string>
+    <string name="saturated_colors_title" comment="Title of the saturated colors toggle.">Saturated colors</string>
+    <string name="saturated_colors_description" comment="Description of the saturated colors toggle.">Boost color intensity for a more vivid palette</string>
+    <string name="saturation_level_title" comment="Title of the saturation level slider.">Saturation level</string>
+    <string name="saturation_level_description" comment="Description of the saturation level slider.">Increase color intensity above the standard palette</string>
+    <string name="motion_settings_title" comment="Section label for animation and motion haptics settings.">Motion &amp; haptics</string>
+    <string name="transition_style_title" comment="Title of the transition animation style picker.">Animation style</string>
+    <string name="transition_style_description" comment="Description of the transition animation style picker.">Choose how screens and tabs animate when navigating</string>
+    <string name="transition_style_expressive" comment="Name of the expressive zoom transition style.">Expressive zoom</string>
+    <string name="transition_style_expressive_description" comment="Description of the expressive zoom transition style.">Screens bloom from where you tap with springy motion</string>
+    <string name="transition_style_slide" comment="Name of the directional slide transition style.">Slide</string>
+    <string name="transition_style_slide_description" comment="Description of the directional slide transition style.">Screens slide horizontally in the direction of travel</string>
+    <string name="transition_style_none" comment="Name of the no-animation transition style.">None</string>
+    <string name="transition_style_none_description" comment="Description of the no-animation transition style.">Switch screens and tabs without animation</string>
+    <string name="animation_scale_title" comment="Title of the animation duration multiplier slider.">Animation duration</string>
+    <string name="animation_scale_description" comment="Description of the animation duration multiplier slider.">Scale animation length, or turn motion off entirely</string>
+    <string name="animation_scale_off" comment="Value label when animation duration multiplier is zero (motion disabled).">Off</string>
+    <string name="scroll_haptics_title" comment="Title of the scroll haptics toggle.">Scroll haptics</string>
+    <string name="scroll_haptics_description" comment="Description of the scroll haptics toggle.">Feel subtle vibration ticks while scrolling lists</string>
 </resources>

@@ -57,6 +57,8 @@ import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.animateSettingsEntrance
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
 import dev.alenajam.opendialer.core.common.ui.LocalContactAvatarShape
 import dev.alenajam.opendialer.core.common.ui.ScallopedAvatar
 import dev.alenajam.opendialer.core.common.ui.contactAvatarColorKey
@@ -104,6 +106,7 @@ fun CallCustomizationScreen(
     }
 
     Scaffold(
+        modifier = Modifier.settingsMotionBlur(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.call_customization)) },
@@ -126,9 +129,15 @@ fun CallCustomizationScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            CallCustomizationPreview(state = appearance)
+            CallCustomizationPreview(
+                state = appearance,
+                modifier = Modifier.animateSettingsEntrance(delayMillis = 0),
+            )
 
-            SectionCard(title = stringResource(R.string.call_customization_section_background)) {
+            SectionCard(
+                title = stringResource(R.string.call_customization_section_background),
+                modifier = Modifier.animateSettingsEntrance(delayMillis = 40),
+            ) {
                 BackgroundImageRow(
                     hasCustomImage = !appearance.customBackgroundImagePath.isNullOrBlank(),
                     onPickImage = {
@@ -203,7 +212,10 @@ fun CallCustomizationScreen(
                 )
             }
 
-            SectionCard(title = stringResource(R.string.call_customization_section_controls)) {
+            SectionCard(
+                title = stringResource(R.string.call_customization_section_controls),
+                modifier = Modifier.animateSettingsEntrance(delayMillis = 80),
+            ) {
                 SettingHeader(
                     title = stringResource(R.string.in_call_button_size),
                     description = stringResource(R.string.in_call_button_size_description),
@@ -224,7 +236,10 @@ fun CallCustomizationScreen(
  * photo toggle, and adaptive foreground contrast in real time.
  */
 @Composable
-private fun CallCustomizationPreview(state: InCallAppearanceState) {
+private fun CallCustomizationPreview(
+    state: InCallAppearanceState,
+    modifier: Modifier = Modifier,
+) {
     val icons = LocalAppIcons.current
     val colors = MaterialTheme.colorScheme
     val sampleName = stringResource(R.string.call_preview_name)
@@ -266,7 +281,7 @@ private fun CallCustomizationPreview(state: InCallAppearanceState) {
     val buttonSize = state.buttonSize
 
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(332.dp)
             .clip(RoundedCornerShape(28.dp)),
@@ -583,10 +598,11 @@ private fun PreviewEndCallButton(
 @Composable
 private fun SectionCard(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 0.dp,

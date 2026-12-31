@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 
 @Composable
@@ -33,8 +35,27 @@ fun AppProviders(
                     darkTheme = appearance.darkTheme,
                     dynamicColor = appearance.dynamicColor,
                     seedColor = appearance.seedColor,
+                    themeMode = appearance.themeMode,
+                    cornerRadiusDp = appearance.cornerRadiusDp,
+                    saturatedColors = appearance.saturatedColors,
+                    saturationLevel = appearance.saturationLevel,
+                    animationScale = appearance.animationScale,
+                    transitionStyle = appearance.transitionStyle,
                 ) {
-                    content()
+                    val baseDensity = LocalDensity.current
+                    val scaledDensity = remember(
+                        baseDensity,
+                        appearance.displayScale,
+                        appearance.fontSizeScale,
+                    ) {
+                        Density(
+                            density = baseDensity.density * appearance.displayScale,
+                            fontScale = baseDensity.fontScale * appearance.fontSizeScale,
+                        )
+                    }
+                    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                        content()
+                    }
                 }
             }
         }
@@ -50,6 +71,28 @@ data class AppAppearance(
     val darkTheme: Boolean = false,
     val dynamicColor: Boolean = false,
     val seedColor: Color? = null,
+    val themeMode: SharedPreferenceHelper.ThemeMode = SharedPreferenceHelper.ThemeMode.SYSTEM,
+    val cornerRadiusDp: Int = 28,
+    val saturatedColors: Boolean = false,
+    val saturationLevel: Float = 1.4f,
+    val animationScale: Float = 1f,
+    val transitionStyle: SharedPreferenceHelper.TransitionStyle =
+        SharedPreferenceHelper.TransitionStyle.EXPRESSIVE,
+    val displayScale: Float = 1f,
+    val fontSizeScale: Float = 1f,
+)
+
+private val APPEARANCE_KEYS = setOf(
+    SharedPreferenceHelper.KEY_SETTING_THEME,
+    SharedPreferenceHelper.KEY_SETTING_DYNAMIC_COLOR,
+    SharedPreferenceHelper.KEY_SETTING_SEED_COLOR,
+    SharedPreferenceHelper.KEY_SETTING_CORNER_RADIUS,
+    SharedPreferenceHelper.KEY_SETTING_SATURATED_COLORS,
+    SharedPreferenceHelper.KEY_SETTING_SATURATION_LEVEL,
+    SharedPreferenceHelper.KEY_SETTING_ANIMATION_SCALE,
+    SharedPreferenceHelper.KEY_SETTING_TRANSITION_STYLE,
+    SharedPreferenceHelper.KEY_SETTING_DISPLAY_SCALE,
+    SharedPreferenceHelper.KEY_SETTING_FONT_SIZE_SCALE,
 )
 
 /**
@@ -65,11 +108,7 @@ fun rememberAppAppearance(): AppAppearance {
 
     DisposableEffect(preferences) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (
-                key == SharedPreferenceHelper.KEY_SETTING_THEME ||
-                key == SharedPreferenceHelper.KEY_SETTING_DYNAMIC_COLOR ||
-                key == SharedPreferenceHelper.KEY_SETTING_SEED_COLOR
-            ) {
+            if (key in APPEARANCE_KEYS) {
                 revision++
             }
         }
@@ -80,14 +119,18 @@ fun rememberAppAppearance(): AppAppearance {
     return remember(revision, systemIsDark) {
         val themeMode = SharedPreferenceHelper.getThemeMode(context)
         AppAppearance(
-            darkTheme = when (themeMode) {
-                SharedPreferenceHelper.ThemeMode.LIGHT -> false
-                SharedPreferenceHelper.ThemeMode.DARK -> true
-                SharedPreferenceHelper.ThemeMode.SYSTEM -> systemIsDark
-            },
+            darkTheme = themeMode.isDark(systemIsDark),
             dynamicColor = supportsDynamicColor &&
                 SharedPreferenceHelper.isDynamicColorEnabled(context),
             seedColor = SharedPreferenceHelper.getSeedColor(context)?.let(::Color),
+            themeMode = themeMode,
+            cornerRadiusDp = SharedPreferenceHelper.getCornerRadiusDp(context),
+            saturatedColors = SharedPreferenceHelper.isSaturatedColorsEnabled(context),
+            saturationLevel = SharedPreferenceHelper.getSaturationLevel(context),
+            animationScale = SharedPreferenceHelper.getAnimationScale(context),
+            transitionStyle = SharedPreferenceHelper.getTransitionStyle(context),
+            displayScale = SharedPreferenceHelper.getDisplayScale(context),
+            fontSizeScale = SharedPreferenceHelper.getFontSizeScale(context),
         )
     }
 }

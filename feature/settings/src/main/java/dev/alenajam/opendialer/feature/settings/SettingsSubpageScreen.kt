@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
+import dev.alenajam.opendialer.core.common.ui.settingsScrollHaptics
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
 val LocalSettingsSubpageNavigator = staticCompositionLocalOf<SettingsSubpageNavigator?> { null }
@@ -51,7 +53,7 @@ fun SettingsSubpageScreen(
         LocalSettingsRootNavigator provides onNavigateToSubpage,
         LocalSettingsBackInterceptor provides backInterceptor,
     ) {
-        Scaffold(topBar = {
+        Scaffold(modifier = Modifier.settingsMotionBlur(), topBar = {
             if (page.showTopBar) {
                 TopAppBar(title = {
                     page.topBarTitle?.invoke() ?: run {
@@ -85,7 +87,7 @@ fun SettingsSubpageScreen(
                 )
                 .fillMaxSize()
                 .let { modifier ->
-                    if (page.isScrollable) modifier.verticalScroll(rememberScrollState()) else modifier
+                    if (page.isScrollable) modifier.verticalScroll(rememberScrollState()).settingsScrollHaptics() else modifier
                 }
             Column(modifier = contentModifier) {
                 page.content(this@Column, payload)

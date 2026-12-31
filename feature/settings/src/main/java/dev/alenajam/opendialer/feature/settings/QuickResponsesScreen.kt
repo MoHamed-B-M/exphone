@@ -36,6 +36,7 @@ import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.copy
 import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
+import dev.alenajam.opendialer.core.common.ui.settingsMotionBlur
 import dev.alenajam.opendialer.core.common.ui.ExpressiveTextButton
 import dev.alenajam.opendialer.core.common.ui.ExpressiveIconButton
 
@@ -47,6 +48,7 @@ fun QuickResponsesScreen(onNavigateBack: () -> Unit) {
     var editingIndex by remember { mutableStateOf<Int?>(null) }
 
     Scaffold(
+        modifier = Modifier.settingsMotionBlur(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.customize_quick_responses)) },

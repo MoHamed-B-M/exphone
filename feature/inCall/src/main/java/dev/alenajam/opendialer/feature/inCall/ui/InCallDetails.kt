@@ -80,6 +80,7 @@ fun InCallDetails(
                     status == CallStatus.ACTIVE ||
                     status == CallStatus.DIALING ||
                     status == CallStatus.CONNECTING,
+                rotateShape = true,
                 modifier = Modifier,
             )
         }

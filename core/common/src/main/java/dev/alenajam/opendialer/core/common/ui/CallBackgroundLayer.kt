@@ -2,19 +2,30 @@ package dev.alenajam.opendialer.core.common.ui
 
 import android.net.Uri
 import android.os.Build
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -104,6 +115,9 @@ fun CallBackgroundLayer(
     } else {
         Modifier
     }
+    val (driftX, driftY) = rememberCallBackgroundDrift(
+        enabled = imageUri != null && !LocalReduceMotion.current
+    )
 
     Box(modifier = modifier.fillMaxSize()) {
         when {
@@ -175,12 +189,33 @@ fun CallBackgroundLayer(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
+                        .graphicsLayer {
+                            translationX = driftX
+                            translationY = driftY
+                            scaleX = 1.12f
+                            scaleY = 1.12f
+                        }
                         .then(blurModifier),
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = effectiveScrimAlpha)),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(340.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = 0.60f),
+                                    Color.Black.copy(alpha = 0.30f),
+                                    Color.Transparent,
+                                )
+                            )
+                        ),
                 )
             }
 
@@ -202,4 +237,30 @@ fun CallBackgroundLayer(
             }
         }
     }
+}
+
+/** Slow opposing horizontal/vertical drift of the call background, matching Ever-Dialer's motion. */
+@Composable
+private fun rememberCallBackgroundDrift(enabled: Boolean): Pair<Float, Float> {
+    if (!enabled) return 0f to 0f
+    val transition = rememberInfiniteTransition(label = "call_background_drift")
+    val x by transition.animateFloat(
+        initialValue = -35f,
+        targetValue = 35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 20000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "drift_x",
+    )
+    val y by transition.animateFloat(
+        initialValue = -25f,
+        targetValue = 25f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 25000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "drift_y",
+    )
+    return x to y
 }

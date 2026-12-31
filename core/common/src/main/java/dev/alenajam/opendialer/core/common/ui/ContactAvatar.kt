@@ -1,5 +1,10 @@
 package dev.alenajam.opendialer.core.common.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,11 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -128,8 +135,13 @@ fun ScallopedAvatar(
     avatarIcon: IconSource? = null,
     isActive: Boolean = true,
     shape: Shape = LocalContactAvatarShape.current.toShape(),
+    rotateShape: Boolean = false,
 ) {
     val scale = rememberBreathingScale(active = isActive, max = 1.035f)
+    val currentShape = LocalContactAvatarShape.current
+    val shouldRotate = rotateShape && isActive && !LocalReduceMotion.current &&
+        currentShape != ContactAvatarShape.CIRCLE && currentShape != ContactAvatarShape.SQUARE
+    val rotation = rememberAvatarRotationAngle(enabled = shouldRotate)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -138,21 +150,52 @@ fun ScallopedAvatar(
                 val breathing = scale.value
                 scaleX = breathing
                 scaleY = breathing
+                rotationZ = rotation
             }
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
     ) {
-        ContactAvatar(
-            name = name,
-            photoUri = photoUri,
-            colorKey = colorKey,
-            contentDescription = contentDescription,
-            fallbackIcon = fallbackIcon,
-            avatarIcon = avatarIcon,
-            initialTextStyle = initialTextStyle,
-            shape = shape,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            fallbackText = "#",
-            modifier = Modifier.size(size)
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    if (shouldRotate) {
+                        rotationZ = -rotation
+                        scaleX = 1.18f
+                        scaleY = 1.18f
+                    }
+                }
+        ) {
+            ContactAvatar(
+                name = name,
+                photoUri = photoUri,
+                colorKey = colorKey,
+                contentDescription = contentDescription,
+                fallbackIcon = fallbackIcon,
+                avatarIcon = avatarIcon,
+                initialTextStyle = initialTextStyle,
+                shape = RectangleShape,
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                fallbackText = "#",
+                modifier = Modifier.size(size)
+            )
+        }
     }
+}
+
+/** Rotates an expressive avatar mask over 14s while counter-rotating its content to stay upright. */
+@Composable
+private fun rememberAvatarRotationAngle(enabled: Boolean): Float {
+    if (!enabled) return 0f
+    val transition = rememberInfiniteTransition(label = "avatar_shape_rotation")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 14000, easing = LinearEasing)
+        ),
+        label = "avatar_rotation_angle"
+    ).value
 }

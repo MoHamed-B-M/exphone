@@ -106,7 +106,7 @@ internal fun CallButton(
             ),
             modifier = Modifier
                 .size(buttonSize.circularButtonSize)
-                .expressivePressScale(interactionSource, pressedScale = 0.94f)
+                .expressivePressScale(interactionSource, pressedScale = 0.88f)
                 .semantics { this.stateDescription = stateDescription },
         ) {
             AppIcon(

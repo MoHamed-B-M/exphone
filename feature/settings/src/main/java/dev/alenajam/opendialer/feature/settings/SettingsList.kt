@@ -34,6 +34,7 @@ import dev.alenajam.opendialer.core.common.ui.AppIcon
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.core.common.ui.expressivePressScale
+import dev.alenajam.opendialer.core.common.ui.recordSettingsTapOrigin
 
 /** Semantic tonal palette role for a settings row's leading icon badge. */
 @Immutable
@@ -148,6 +149,7 @@ private fun SettingsRow(item: SettingsListItem) {
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 68.dp)
+            .recordSettingsTapOrigin()
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
